@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { repository } from './src/data/site.ts';
 
 // No inline scripts or styles: public/_headers only allows files of our own.
 // /docs has some of Starlight, that scripts/headers.mjs allows one by one.
@@ -11,6 +12,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     starlight({
+      social: [{ icon: 'github', label: 'GitHub', href: repository }],
       title: 'Alertfold',
       disable404Route: true,
       credits: false,

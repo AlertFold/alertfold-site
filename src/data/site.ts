@@ -1,9 +1,9 @@
+export const repository = 'https://github.com/AlertFold/alertfold';
 /**
- * One switch for the whole page. While the code is not public there is nothing
- * to download, so the page says so. Set the address of
- * the repository on the day it opens.
+ * One switch for the whole page. Until the code is in the repository there is
+ * nothing to download, so the page says so. Set it to true on that day.
  */
-export const repository: string | null = null;
+export const released: boolean = false;
 export const email = 'hello@alertfold.com';
 export const tagline = 'Every alert, folded into the right place.';
 export const description =
