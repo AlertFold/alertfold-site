@@ -5,7 +5,7 @@ sidebar:
   order: 13
 ---
 
-<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
 
 Create `/etc/fail2ban/action.d/alertfold.conf`:
 

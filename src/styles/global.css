@@ -135,8 +135,8 @@ main > .wrap + .wrap { padding-top: 0; }
 .from { margin-bottom: auto; color: #fff; font-size: 1.125rem; font-weight: 600; }
 /* Topics against channels. A chosen cell takes the colour of its topic. */
 .channels { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 2.5rem; align-items: stretch; }
-.matrix { display: grid; grid-template-columns: minmax(0, 2.7fr) repeat(6, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; border: 0; }
-.to { align-self: end; padding-bottom: .7rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.matrix { display: grid; grid-template-columns: minmax(0, 2.7fr) repeat(7, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; border: 0; }
+.to { align-self: end; padding-bottom: .7rem; font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center; }
 .pick { display: none; }
 .kind { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 4.1rem; background: #fff; }
 .kind b { font-size: 1.1rem; font-weight: 600; }
@@ -263,6 +263,12 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .head { margin-bottom: 2.25rem; }
   .chats { min-height: 24rem; }
 }
+@media (min-width: 40.01rem) and (max-width: 48rem) {
+  .matrix { grid-template-columns: minmax(0, 3.6fr) repeat(7, minmax(0, 1fr)); }
+  .matrix .kind { gap: .75rem; }
+  .matrix .kind b { font-size: 1rem; }
+  .to { font-size: .8125rem; }
+}
 @media (max-width: 40rem) {
   body { font-size: 1.0625rem; }
   .bar nav { display: none; }
@@ -274,6 +280,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
   .pick legend { padding: 0 0 .8rem; color: var(--soft); }
   .pick label { display: grid; place-content: center; justify-items: center; min-height: 3.5rem; background: #fff; line-height: 1.2; cursor: pointer; }
+  /* Alone in its row. */
+  .pick label:last-child { grid-column: 1 / -1; }
   .pick b { font-weight: 600; }
   .pick input { position: absolute; opacity: 0; }
   .pick label:has(:checked) { background: var(--ink); color: #fff; }
@@ -284,6 +292,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .channels:has([value=slack]:checked) .in-slack,
   .channels:has([value=discord]:checked) .in-discord,
   .channels:has([value=ntfy]:checked) .in-ntfy,
+  .channels:has([value=gotify]:checked) .in-gotify,
   .channels:has([value=email]:checked) .in-email,
   .channels:has([value=webhook]:checked) .in-webhook { display: grid; }
   .kind { min-height: 3.5rem; }

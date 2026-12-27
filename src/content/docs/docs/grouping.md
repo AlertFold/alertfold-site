@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
 
 When a server goes down, everything that runs on it starts to fail. Enable `grouping` on
 a destination to combine alerts that arrive close together into one message:
@@ -36,7 +36,7 @@ separately.
 | `max_minutes` | `15` | Maximum age of a group. Later alerts start a new one |
 | `max_alerts` | `50` | Maximum number of alerts in a group |
 | `wait_seconds` | `0` | How long to hold the first alert so that others can join it. Alerts at or above `tell_from` are sent immediately |
-| `update_seconds` | `10` | Minimum time between updates to a message. Defaults to `60` for email and for ntfy with `updates = false`. Button presses are applied immediately |
+| `update_seconds` | `10` | Minimum time between updates to a message. Defaults to `60` for email, for Gotify and for ntfy with `updates = false`. Button presses are applied immediately |
 | `tell_from` | `"critical"` | Send the message again when an alert of this severity or higher joins: `"critical"`, `"warning"`, `"info"` or `"never"` |
 | `alone_from` | `"never"` | Send alerts of this severity or higher in a message of their own |
 | `list` | `15` | Maximum number of alerts listed in the message. The rest are shown as a count |
@@ -61,8 +61,9 @@ window_seconds = 43200
 - The message is also sent again when an alert becomes more severe or its silence
   expires.
 - Buttons apply to every open alert in the group.
-- Emails can't be edited, so Alertfold sends another one to the same thread when alerts
-  are added or resolved. Increase `update_seconds` to receive fewer.
+- Emails and Gotify messages can't be edited, so Alertfold sends another one when alerts
+  are added or resolved. Emails stay in the same thread. Increase `update_seconds` to
+  receive fewer.
 - Alerts that couldn't be delivered, for example during a network outage, are grouped
   when delivery resumes.
 - Webhook destinations don't support grouping and receive each alert separately.

@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
 
 Scripts and other tools can send alerts through the HTTP API, using a source of kind
 `events`:

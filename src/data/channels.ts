@@ -5,6 +5,7 @@ export const channels = [
   { id: 'slack', name: 'Slack', about: 'For the team that already works there. Each problem is one message that changes, and you can send some kinds to another channel.' },
   { id: 'discord', name: 'Discord', about: 'For your homelab or your community. Each problem is one message that changes, and in a forum each kind has a post of its own.' },
   { id: 'ntfy', name: 'ntfy', about: 'Straight to your phone, by ntfy.sh or by your own server. Critical alerts get the highest priority, and changes come without a sound. An iPhone shows each change as a new notification.' },
+  { id: 'gotify', name: 'Gotify', about: 'Straight to your phone, by your own server. Critical alerts get a high priority, and you can give some kinds an application of their own. Each change is a new message.' },
   { id: 'email', name: 'Email', about: 'By any mail server, or by Resend. You get one when a problem starts and one when it ends, with other recipients for some kinds if you want.' },
   { id: 'webhook', name: 'Webhook', about: 'Every alert as signed JSON, for your own programs or for a tool that Alertfold does not know yet.' },
 ] as const;
@@ -16,6 +17,7 @@ export const start: Record<Channel, Nature[]> = {
   slack: ['outage', 'degradation'],
   discord: ['update'],
   ntfy: ['outage', 'degradation'],
+  gotify: [],
   email: ['security', 'vulnerability'],
   webhook: [],
 };

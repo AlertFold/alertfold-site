@@ -2,10 +2,10 @@
 title: "Webhook"
 description: "Send alerts as signed JSON to your own programs."
 sidebar:
-  order: 6
+  order: 7
 ---
 
-<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
 
 Use a webhook to send alerts to your own programs:
 

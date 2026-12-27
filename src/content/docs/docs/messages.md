@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
 
 Telegram messages can be customized with `template`, or with `templates.NATURE` for a
 specific nature:
