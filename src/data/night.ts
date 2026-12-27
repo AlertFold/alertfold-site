@@ -25,13 +25,13 @@ const said: Record<Nature, string[]> = {
 };
 
 /** What is left of them. */
-export const messages: { nature: Nature; icon: string; title: string; detail: string }[] = [
-  { nature: 'outage', icon: '🔴', title: 'shop is failing', detail: 'Status 503' },
-  { nature: 'degradation', icon: '🟠', title: 'Disk space is low on db-2', detail: '8% left, 14 GB' },
-  { nature: 'security', icon: '🔴', title: 'Many failed logins on gateway', detail: 'As root, over SSH' },
-  { nature: 'vulnerability', icon: '🔴', title: 'nginx 1.30.8: 1.30.9 fixes 2 critical', detail: 'CVE-2026-1183, CVE-2026-1190' },
-  { nature: 'update', icon: '🔵', title: 'grafana 13.0.15 is available', detail: 'You run 13.0.14' },
-  { nature: 'task', icon: '🟠', title: 'Backup of db-1 failed', detail: 'Exit code 1' },
+export const messages: { nature: Nature; title: string; detail: string }[] = [
+  { nature: 'outage', title: 'shop is failing', detail: 'Status 503' },
+  { nature: 'degradation', title: 'Disk space is low on db-2', detail: '8% left, 14 GB' },
+  { nature: 'security', title: 'Many failed logins on gateway', detail: 'As root, over SSH' },
+  { nature: 'vulnerability', title: 'nginx 1.30.8: 1.30.9 fixes 2 critical', detail: 'CVE-2026-1183, CVE-2026-1190' },
+  { nature: 'update', title: 'grafana 13.0.15 is available', detail: 'You run 13.0.14' },
+  { nature: 'task', title: 'Backup of db-1 failed', detail: 'Exit code 1' },
 ];
 
 const letters: Record<string, Nature> = { o: 'outage', d: 'degradation', s: 'security', v: 'vulnerability', u: 'update', t: 'task' };

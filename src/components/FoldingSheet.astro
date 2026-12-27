@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { names, sheet, total } from '../data/night';
 ---
 <div class="stage">
@@ -8,12 +9,12 @@ import { names, sheet, total } from '../data/night';
         <div class:list={['keep', `paper-${message.nature}`]}>
           <p class="raw"><span>{line.time}</span> {line.text}</p>
           <div class="card">
-            <div class="tab"></div>
+            <div class="tab"><Icon nature={message.nature} /></div>
             <div class="what">
-              <strong>{message.icon} {message.title}</strong>
+              <strong>{message.title}</strong>
               <span>{message.detail}</span>
             </div>
-            <div class="where"><b>{names[message.nature]}</b><span>{count} alerts</span></div>
+            <div class="where"><span>{names[message.nature]}</span><b>{count}<small> alerts</small></b></div>
           </div>
         </div>
         {repeats.length > 0 && (

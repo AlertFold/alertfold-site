@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { names, type Nature } from '../data/night';
 const topics: { nature: Nature; about: string; from: string; messages: { icon: string; title: string; lines: string[]; foot: string; time: string }[] }[] = [
   { nature: 'outage', about: 'Something is down', from: 'Gatus and Alertmanager', messages: [
@@ -24,7 +25,7 @@ const topics: { nature: Nature; about: string; from: string; messages: { icon: s
     {topics.map(({ nature, about }, i) => (
       <label class:list={['topic', `paper-${nature}`]}>
         <input type="radio" name="topic" value={nature} checked={i === 0} />
-        <span class="swatch"></span>
+        <span class="tab"><Icon nature={nature} /></span>
         <span><b>{names[nature]}</b><small>{about}</small></span>
       </label>
     ))}

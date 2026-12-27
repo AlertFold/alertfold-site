@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && pnpm types && tsc -p worker && astro build",
     "preview": "astro preview",
-    "deploy": "pnpm build && wrangler deploy"
+    "deploy": "pnpm build && wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "types": "wrangler types worker/worker-configuration.d.ts",
+    "serve": "pnpm build && wrangler d1 migrations apply DB --local && wrangler dev --port 4391",
+    "test": "node --test test/"
   },
   "dependencies": {
     "@fontsource-variable/special-gothic": "^6.0.0",

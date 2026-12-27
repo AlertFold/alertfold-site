@@ -1,0 +1,16 @@
+---
+import { repository } from '../data/site';
+interface Props { id: string }
+const { id } = Astro.props;
+---
+{repository ? <a class="button" href={repository}>Get it on GitHub</a> : (
+  <form class="notify" action="/api/notify" method="post">
+    <label for={id}>Your email</label>
+    <div class="line">
+      <input id={id} name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com" aria-describedby={`${id}-note`} />
+      <button class="button">Email me when it is out</button>
+    </div>
+    <div class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <p class="note" id={`${id}-note`} role="status">One email, and then your address is deleted. <a href="/privacy">Privacy</a></p>
+  </form>
+)}

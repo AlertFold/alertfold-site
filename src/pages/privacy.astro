@@ -1,0 +1,18 @@
+---
+import Base from '../components/Base.astro';
+import Logo from '../components/Logo.astro';
+import { email } from '../data/site';
+---
+<Base title="Privacy, Alertfold">
+  <main class="wrap text">
+    <a class="brand" href="/"><Logo />Alertfold</a>
+    <h1>Privacy</h1>
+    <h2>If you leave your email</h2>
+    <p>We keep your address and the day you left it, to send you one email when the first version of Alertfold is out. You agree to that when you send the form. Nobody else gets it, and we use it for nothing else.</p>
+    <p>After that email we delete the list. To be taken off it before, or to know what we have about you, write to <a href={`mailto:${email}`}>{email}</a>. If you think that we do it wrong, you can complain to the data protection authority of your country.</p>
+    <h2>If you only visit</h2>
+    <p>This site sets no cookies, has no analytics and loads nothing from other sites.</p>
+    <h2>Who else is involved</h2>
+    <p>Cloudflare serves this site and holds the list for us. To deliver and protect the site, it handles your IP address. We use it to limit how many times the form is sent in a minute, and do not save it.</p>
+  </main>
+</Base>
