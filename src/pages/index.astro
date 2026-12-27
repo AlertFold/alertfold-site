@@ -3,11 +3,12 @@ import Base from '../components/Base.astro';
 import Channels from '../components/Channels.astro';
 import Footer from '../components/Footer.astro';
 import FoldingSheet from '../components/FoldingSheet.astro';
+import GitHubLink from '../components/GitHubLink.astro';
 import LiveMessage from '../components/LiveMessage.astro';
 import Logo from '../components/Logo.astro';
 import Night from '../components/Night.astro';
 import Topics from '../components/Topics.astro';
-import { released, repository, tagline } from '../data/site';
+import { released, tagline } from '../data/site';
 
 const sources = [
   ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
@@ -53,13 +54,13 @@ create_topics = true`;
       <nav aria-label="Main">
         <a href="#topics">Topics</a><a href="#channels">Channels</a><a href="#tools">Tools</a><a href="#security">Security</a><a href="#setup">Setup</a><a href="/docs">Docs</a>
       </nav>
-      <a class="button small" href={repository}>GitHub</a>
+      <GitHubLink small>GitHub</GitHubLink>
     </header>
     <div class="wrap opening" id="main">
       <div class="pitch">
         <h1><span>42 alerts overnight.</span> <span>Six things to know.</span></h1>
         <p>Alertfold takes the alerts of all your tools, folds the repeats into one message, and sorts them by what they are. It is open source and runs on your own server.</p>
-        <div class="actions">{released && <a class="button" href={repository}>Get it on GitHub</a>}<a class:list={[released ? 'plain' : 'button']} href="#topics">See how it works</a></div>
+        <div class="actions">{released && <GitHubLink>Get it on GitHub</GitHubLink>}<a class:list={[released ? 'plain' : 'button']} href="#topics">See how it works</a></div>
       </div>
       <FoldingSheet />
     </div>
@@ -152,7 +153,7 @@ create_topics = true`;
       <div class="wrap">
         <h2>{released ? 'Read it, run it, change it' : 'The first version is almost here'}</h2>
         <p>The server is AGPL-3.0: use it for anything, and share your changes if you offer them to others. The SDK is Apache-2.0, so what you connect can have any license.</p>
-        <a class="button" href={repository}>{released ? 'Get it on GitHub' : 'Follow it on GitHub'}</a>
+        <GitHubLink>{released ? 'Get it on GitHub' : 'Follow it on GitHub'}</GitHubLink>
       </div>
     </section>
   </main>
