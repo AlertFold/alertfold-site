@@ -2,12 +2,12 @@
 import Icon from '../Icon.astro';
 import type { Nature } from '../../data/night';
 const natures: [Nature, string, string][] = [
-  ['outage', 'Something is down', 'The shop does not answer'],
-  ['degradation', 'It works, but not well', 'The disk is almost full'],
-  ['security', 'Somebody is trying something', 'Many failed logins'],
-  ['vulnerability', 'A hole that needs a patch', 'An image with a critical CVE'],
-  ['update', 'A newer version is out', 'Grafana has a new release'],
-  ['task', 'A job that did not finish', 'The backup failed'],
+  ['outage', 'A service is down', 'The shop returns 503'],
+  ['degradation', 'A service works, but not normally', 'Disk space is low'],
+  ['security', 'Suspicious or blocked activity', 'Repeated failed logins'],
+  ['vulnerability', 'A known vulnerability', 'An image with a critical CVE'],
+  ['update', 'A new version is available', 'Grafana has a new release'],
+  ['task', 'A job failed or did not run', 'The nightly backup failed'],
 ];
 ---
 <ul class="natures not-content">

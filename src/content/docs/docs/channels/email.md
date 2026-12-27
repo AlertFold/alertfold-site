@@ -1,13 +1,14 @@
 ---
 title: "Email"
-description: "Alerts by email, with any mail server or with Resend."
+description: "Send alerts by email through SMTP or Resend."
 sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-A second way, for when Telegram is down or somebody does not use it:
+Email works through any SMTP server or [Resend](https://resend.com). It makes a good
+backup for a chat destination. This example only emails critical alerts:
 
 ```toml
 [[destinations]]
@@ -15,7 +16,7 @@ name = "mail"
 [destinations.email]
 from = "Alertfold <alerts@example.com>"
 to = ["ops@example.com"]
-[destinations.email.smtp]             # any mail server
+[destinations.email.smtp]
 host = "smtp.example.com"
 username = "alerts@example.com"
 password = { env = "ALERTFOLD_SMTP_PASSWORD" }
@@ -25,34 +26,39 @@ min_severity = "critical"
 destinations = ["mail"]
 ```
 
-With [Resend](https://resend.com), use this instead of `smtp`, and a `from` of a
-domain that is verified there:
+To use Resend, verify your domain there and replace the `smtp` section with:
 
 ```toml
 [destinations.email.resend]
 api_key = { env = "ALERTFOLD_RESEND_KEY" }
 ```
 
-- An email cannot change after it is sent. There is one when a problem starts, one
-  if its severity changes and one when it ends, in the same conversation. Choose
-  with a route what is worth one.
-- SMTP uses STARTTLS on port 587. For TLS from the start, on port 465, set
-  `security = "tls"`. Without encryption nothing is sent, unless `security = "none"`.
-- Everything about who is up to you: `from`, with or without a name, and lists of
-  addresses in `to`, `cc`, `bcc` and `reply_to`. Those in `to` and `cc` see each
-  other, and **nobody sees those in `bcc`**. There can be 50 in all.
-- With SMTP, `to` can be left out to have everybody in `bcc`. Resend needs at least
-  one address in `to`.
-- Set them once for everything, and change only what is different for some
-  natures. An empty list is nobody:
+Alertfold sends an email when an alert opens, when its severity changes and when it is
+resolved. All of them belong to the same thread.
 
-  ```toml
-  [destinations.email.natures.security]
-  from = "Security <security@example.com>"
-  to = ["security-team@example.com"]
-  bcc = []
-  ```
-- To keep them out of the spam folder, the domain of `from` needs SPF, DKIM and
-  DMARC. Whoever sends your email says how.
+## Encryption
 
-`/playground` shows the text and sends a test.
+SMTP uses STARTTLS on port 587 by default. For implicit TLS on port 465, set
+`security = "tls"`. Alertfold refuses to send over an unencrypted connection unless you
+set `security = "none"`.
+
+## Recipients
+
+`to`, `cc`, `bcc` and `reply_to` take lists of addresses, with up to 50 recipients in
+total. With SMTP you can leave out `to` and only use `bcc`. Resend requires at least one
+address in `to`.
+
+You can override the sender and recipients for each nature. Anything you leave out is
+inherited, and an empty list clears the inherited value:
+
+```toml
+[destinations.email.natures.security]
+from = "Security <security@example.com>"
+to = ["security-team@example.com"]
+bcc = []
+```
+
+## Deliverability
+
+Configure SPF, DKIM and DMARC for the domain in `from`, or your alerts may end up in the
+spam folder. Your email provider's documentation explains which DNS records to add.

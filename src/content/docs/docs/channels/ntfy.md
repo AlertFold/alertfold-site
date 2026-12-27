@@ -1,33 +1,40 @@
 ---
 title: "ntfy"
-description: "Notifications on your phone, with ntfy.sh or your own server."
+description: "Send push notifications with ntfy.sh or your own server."
 sidebar:
   order: 4
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-Notifications on the phone, with [ntfy.sh](https://ntfy.sh) or
-[a server of your own](https://docs.ntfy.sh/install/):
+Send push notifications to your phone with [ntfy.sh](https://ntfy.sh) or a
+[self-hosted server](https://docs.ntfy.sh/install/):
 
 ```toml
 [[destinations]]
 name = "phone"
 [destinations.ntfy]
-url = "https://ntfy.example.com"      # without it, https://ntfy.sh
+url = "https://ntfy.example.com"           # defaults to https://ntfy.sh
 topic = "alerts"
-token = { env = "ALERTFOLD_NTFY_TOKEN" }   # if the server asks for one
-topics.security = "alerts-security"   # another topic for some natures
+token = { env = "ALERTFOLD_NTFY_TOKEN" }   # if the server requires authentication
+topics.security = "alerts-security"        # optional, overrides the topic by nature
 ```
 
-- **On ntfy.sh, whoever knows the topic reads it**: use one that nobody can guess, or
-  reserve it. There are 250 messages a day for free, and each change is one.
-- **On an iPhone, set `updates = false`.** Its app cannot change a notification, and
-  would show another one for each change. This way there is one when a problem starts,
-  one if its severity changes and one when it ends. Android and the web can change
-  them, with version 2.16 of the server or later.
-- Critical alerts have the highest priority, warnings the usual one, and the rest, like
-  what changes or ends, make no sound.
-- Touching one opens the page of its alert, if `[web]` has its `url`. The links of the
-  alert are buttons, up to three. In that page you can say that you are on it or
-  silence it.
+:::caution
+Topics on ntfy.sh are public. Anyone who knows the name can read your alerts, so choose
+one that is hard to guess, or reserve it.
+:::
+
+The free tier of ntfy.sh allows 250 messages a day, and every update to an alert counts
+as a message.
+
+**iPhone:** set `updates = false`. The iOS app can't update a notification and shows a new
+one for every change. With updates disabled, you get a notification when an alert opens,
+when its severity changes and when it is resolved. Updating notifications on Android and
+the web requires ntfy server 2.16 or later.
+
+Critical alerts are sent with the highest priority and warnings with the default one.
+Everything else, including updates and resolutions, is silent.
+
+If `url` is set in `[web]`, tapping a notification opens the alert, where you can
+acknowledge or silence it. Up to three of the alert's links are shown as buttons.

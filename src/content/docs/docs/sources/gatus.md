@@ -1,11 +1,13 @@
 ---
 title: "Gatus"
-description: "Send the alerts of Gatus to Alertfold."
+description: "Receive alerts from Gatus health checks."
 sidebar:
-  order: 3
+  order: 4
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+
+Add a custom alerting provider to the Gatus configuration:
 
 ```yaml
 alerting:
@@ -28,6 +30,8 @@ alerting:
       send-on-resolved: true
 ```
 
-These are lines and not JSON because Gatus does not escape what it fills in.
-`errors` goes last. `probe` is optional, and tells apart several Gatus that
-watch the same things.
+The body uses plain text because Gatus doesn't escape placeholders, which could produce
+invalid JSON. Keep `errors` as the last line.
+
+`probe` is optional. Use it to tell instances apart when several of them monitor the same
+endpoints.

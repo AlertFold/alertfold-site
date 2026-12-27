@@ -1,25 +1,26 @@
 ---
-title: Backups and updates
-description: What to keep a copy of, and how to change to another version.
+title: Backup and upgrade
+description: Back up the database and upgrade to a new version.
 ---
 
-## What to keep
+## What to back up
 
-- **`alertfold.toml`**, which has no secrets, so it can be in Git.
-- **The secrets**, wherever you keep yours.
-- **The database.** It has the alerts, who silenced what, and which Telegram chats are
-  connected. Without it Alertfold works, but you have to connect the chats again.
+- `alertfold.toml`. It doesn't contain secrets, so you can keep it in version control.
+- Your secrets, such as the `.env` file. Store them separately.
+- The database. It contains the alert history, active silences and connected Telegram chats.
+  If you lose it, you need to connect the chats again.
 
-## Copy the database
+## Backing up the database
 
-It is a SQLite file, and its latest changes may be in another one next to it. Do not copy only
-`alertfold.db` while Alertfold is running. With `sqlite3` it can be running:
+Alertfold uses SQLite, which can keep recent changes in a separate file next to the database.
+Copying only `alertfold.db` while Alertfold is running can produce an incomplete backup. Use
+the `sqlite3` command instead:
 
 ```sh
-sqlite3 alertfold.db ".backup alertfold-copy.db"
+sqlite3 alertfold.db ".backup alertfold-backup.db"
 ```
 
-With Docker, stop it for a moment and copy the folder:
+With Docker, you can also stop the container and copy the data directory:
 
 ```sh
 docker compose stop alertfold
@@ -27,20 +28,24 @@ docker cp alertfold:/data ./alertfold-data
 docker compose start alertfold
 ```
 
-What your tools send while it is stopped does not arrive. Many try again, but not all: GitHub,
-for example, does not.
+Alertfold can't receive alerts while it is stopped. Many tools retry failed requests, but
+some, such as GitHub, don't.
 
-## Update
+## Upgrading
 
-1. Read what changed, and copy the database.
-2. Change the version in `compose.yaml`.
-3. Check the configuration with the new version, and start it:
+1. Read the release notes and back up the database.
+2. Update the image version in `compose.yaml`.
+3. Validate the configuration with the new version and restart:
 
-```sh
-docker compose pull
-docker compose run --rm alertfold check --config /etc/alertfold/alertfold.toml
-docker compose up -d
-```
+   ```sh
+   docker compose pull
+   docker compose run --rm alertfold check --config /etc/alertfold/alertfold.toml
+   docker compose up -d
+   ```
 
-The first time that a new version starts, it changes the database if it has to. **An older version
-does not open a database that a newer one changed.** To go back, restore your copy as well.
+Database migrations run automatically at startup.
+
+:::caution
+Older versions can't open a database that has been migrated by a newer one. To downgrade,
+restore the backup you made before upgrading.
+:::

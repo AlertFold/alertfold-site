@@ -1,14 +1,14 @@
 ---
-title: "Many alerts at once"
-description: "Alerts that come together can share one message."
+title: "Grouping alerts"
+description: "Combine alerts that arrive close together into one message."
 sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-When a server goes down, everything on it complains. With `grouping`, the alerts of
-a destination that come together share a message:
+When a server goes down, everything that runs on it starts to fail. Enable `grouping` on
+a destination to combine alerts that arrive close together into one message:
 
 ```toml
 [destinations.grouping]
@@ -19,54 +19,68 @@ a destination that come together share a message:
 > 🟠 Shop is slow · shop\
 > ✅ Login is failing · login
 
-The first one is sent at once, as always. The next ones are added to its message,
-which changes as they end. If a critical one joins, the message is sent again, with
-its sound, and the one before is deleted. Alerts of different natures never share
-one, and the page still has each alert on its own.
+The first alert is sent immediately. Later alerts are added to the same message, which is
+updated as they are resolved. If a critical alert joins the group, Alertfold sends the
+message again to trigger a notification and deletes the previous one.
 
-Everything can be changed. These are the defaults:
+Only alerts of the same nature are grouped. The web interface always lists every alert
+separately.
 
-| | Default | |
+## Options
+
+| Option | Default | Description |
 |---|---|---|
-| `enabled` | `true` | `false` to turn it off, or to turn it on only for some natures |
-| `by` | `[]` | What they need in common, besides the nature: `"source"`, `"service"`, `"severity"` or `"labels.NAME"` |
-| `window_seconds` | `120` | An alert joins if the last one did less than this ago |
-| `max_minutes` | `15` | After this, a new alert starts another message |
-| `max_alerts` | `50` | The same, when it has this many |
-| `wait_seconds` | `0` | How long the first one waits for others, to send them together. One from `tell_from` does not wait |
-| `update_seconds` | `10`, or `60` for email and for ntfy without `updates` | The message changes at most this often. A button changes it at once |
-| `tell_from` | `"critical"` | An alert this severe that joins has the message sent again. `"warning"`, `"info"` or `"never"` |
-| `alone_from` | `"never"` | An alert this severe has a message of its own |
-| `list` | `15` | How many it names, if they fit. The rest are counted |
+| `enabled` | `true` | Enables grouping. Set it to `false` to turn grouping on only for certain natures |
+| `by` | `[]` | Additional fields that must match: `"source"`, `"service"`, `"severity"` or `"labels.NAME"` |
+| `window_seconds` | `120` | Maximum time since the last alert for a new one to join the group |
+| `max_minutes` | `15` | Maximum age of a group. Later alerts start a new one |
+| `max_alerts` | `50` | Maximum number of alerts in a group |
+| `wait_seconds` | `0` | How long to hold the first alert so that others can join it. Alerts at or above `tell_from` are sent immediately |
+| `update_seconds` | `10` | Minimum time between updates to a message. Defaults to `60` for email and for ntfy with `updates = false`. Button presses are applied immediately |
+| `tell_from` | `"critical"` | Send the message again when an alert of this severity or higher joins: `"critical"`, `"warning"`, `"info"` or `"never"` |
+| `alone_from` | `"never"` | Send alerts of this severity or higher in a message of their own |
+| `list` | `15` | Maximum number of alerts listed in the message. The rest are shown as a count |
 
-Any of them can be different for a nature:
+You can override any option for a specific nature:
 
 ```toml
 [destinations.grouping]
 by = ["labels.cluster"]
+
 [destinations.grouping.natures.security]
-enabled = false                     # each one matters
+enabled = false
+
 [destinations.grouping.natures.update]
-wait_seconds = 300                  # no hurry
+wait_seconds = 300
 max_minutes = 720
 window_seconds = 43200
 ```
 
-- An alert that gets worse, or whose silence is over, always has the message sent
-  again.
-- The buttons are for all the open alerts of the message.
-- An email cannot change, so there is another one, in the same conversation, when
-  something new comes or ends. Raise `update_seconds` to get fewer.
-- What could not be sent for a while, as when the network is down, goes together
-  when it is back.
-- A webhook has no `grouping`: it gets each alert.
+## Behavior
 
-In Telegram, `group_template` says what these messages look like, and
-`group_templates.NATURE` for some natures. They are written as
-[the others](/docs/messages), with `icon`, `title` (such as "Outages"),
-`nature`, `state` ("2 open, 1 resolved"), `total`, `open`, `resolved`, `more` (how
-many are not named) and `alerts`. Each of these has the variables of an alert, and
-the `url` of its page:
+- The message is also sent again when an alert becomes more severe or its silence
+  expires.
+- Buttons apply to every open alert in the group.
+- Emails can't be edited, so Alertfold sends another one to the same thread when alerts
+  are added or resolved. Increase `update_seconds` to receive fewer.
+- Alerts that couldn't be delivered, for example during a network outage, are grouped
+  when delivery resumes.
+- Webhook destinations don't support grouping and receive each alert separately.
+
+## Group templates
+
+For Telegram, use `group_template` to customize grouped messages, or
+`group_templates.NATURE` for a specific nature. The syntax is the same as in
+[message templates](/docs/messages).
+
+| Variable | Description |
+|---|---|
+| `icon`, `nature` | Icon and nature of the group |
+| `title` | Name of the nature, such as `Outages` |
+| `state` | Summary, such as `2 open, 1 resolved` |
+| `total`, `open`, `resolved` | Number of alerts |
+| `alerts` | Listed alerts. Each one has the variables of a message template, plus `url` |
+| `more` | Number of alerts that aren't listed |
 
 ```toml
 [destinations.telegram]

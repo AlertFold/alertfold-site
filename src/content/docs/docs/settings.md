@@ -1,11 +1,13 @@
 ---
-title: All the settings
-description: Everything that alertfold.toml can have, with its default.
+title: Configuration reference
+description: All the settings in alertfold.toml and their defaults.
 ---
 
-Alertfold reads `alertfold.toml` when it starts, or the file that `--config` says. A setting
-that does not exist is an error, so a typing mistake is never ignored. After a change, check
-it and start Alertfold again:
+Alertfold reads its configuration from `alertfold.toml` in the working directory, or from the
+file passed with `--config`. Unknown settings are treated as errors, so typos don't go
+unnoticed.
+
+The file is only read at startup. After a change, validate it and restart Alertfold:
 
 ```sh
 alertfold check --config alertfold.toml
@@ -13,110 +15,159 @@ alertfold check --config alertfold.toml
 
 ## Secrets
 
-A secret is never written in the file. You say where it is:
+Secrets can't be written directly in the configuration file. Reference an environment
+variable or a file instead:
 
 ```toml
-token = { env = "ALERTFOLD_GATUS_TOKEN" }        # a variable
-token = { file = "/run/secrets/gatus_token" }    # a file
+token = { env = "ALERTFOLD_GATUS_TOKEN" }
+token = { file = "/run/secrets/gatus_token" }
 ```
 
 ## General
 
-These go at the top, before any `[section]`.
+These settings go at the top of the file, before any section.
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `listen` | `"127.0.0.1:8080"` | In a container, `"0.0.0.0:8080"` |
-| `database` | `"alertfold.db"` | The file with the alerts. In the container, `"/data/alertfold.db"` |
-| `retention_days` | `90` | Alerts that ended before this are deleted |
+| `listen` | `"127.0.0.1:8080"` | Address and port to listen on. Use `"0.0.0.0:8080"` in a container |
+| `database` | `"alertfold.db"` | Path to the SQLite database. Use `"/data/alertfold.db"` in the container |
+| `retention_days` | `90` | Days to keep resolved alerts and notices. The minimum is 1 |
 
 ## `[web]`
 
-It needs `password` or `no_password = true`.
+Either `password` or `no_password = true` is required.
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `password` | | A secret, to open the page |
-| `no_password` | `false` | `true` if [something else protects it](/docs/hardening) |
-| `username` | `"admin"` | |
-| `url` | | Where you open the page. With it, each message links to its alert |
-| `user_header` | | The header where your proxy says who it is |
+| `password` | | Secret. Password for the web interface |
+| `no_password` | `false` | Disables the password. Only use it if [something else protects the web interface](/docs/hardening) |
+| `username` | `"admin"` | Username for the web interface |
+| `url` | | Public URL of Alertfold, used to link messages to their alerts |
+| `user_header` | | Header in which your reverse proxy sends the username |
 
 ## `[[sources]]`
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `name` | | Letters, digits, `-` and `_` |
-| `kind` | | `events`, `alertmanager`, `gatus`, `diun`, `trivy`, `crowdsec`, `fail2ban`, `beszel` or `github` |
-| `token` | | A secret of 16 characters or more, different for each source |
-| `nature` | depends on the kind | For alerts that do not say theirs |
-| `allowed_natures` | all | The only ones that it may send. Only for `events` |
-| `allowed_destinations` | all | The only ones that its alerts may reach |
-| `stale_after_hours` | | Closes what the source [has not repeated](/docs/sources/alertmanager) for this long |
-| `metrics_url` | | Only for [`crowdsec`](/docs/sources/crowdsec) |
+| `name` | Required | Letters, digits, `-` and `_` |
+| `kind` | Required | `events`, `jobs`, `alertmanager`, `gatus`, `beszel`, `healthchecks`, `github`, `trivy`, `diun`, `crowdsec` or `fail2ban` |
+| `token` | Required | Secret. At least 16 characters, unique for each source |
+| `nature` | Depends on `kind` | Nature of alerts that don't specify one |
+| `allowed_natures` | All | Natures the source can send. Only for `events` |
+| `allowed_destinations` | All | Destinations the source's alerts can reach |
+| `stale_after_hours` | | Closes alerts the source [has stopped reporting](/docs/sources/alertmanager#stale-alerts). Not available for `jobs` |
+| `metrics_url` | | Prometheus endpoint of [CrowdSec](/docs/sources/crowdsec#health-metrics). Only for `crowdsec` |
+
+### `[[sources.jobs]]`
+
+Required for sources of kind [`jobs`](/docs/sources/jobs), with one block for each job.
+
+| Setting | Default | Description |
+|---|---|---|
+| `name` | Required | Name the job uses to report |
+| `max_silence` | Required | Maximum time between reports, such as `"90m"`, `"26h"` or `"8d"` |
+| `severity` | `"warning"` | Severity of the alert when the job fails or is overdue |
 
 ## `[[destinations]]`
 
-Each one has a `name`, exactly one of the channels below, and
-[`grouping`](/docs/grouping) if you want it.
+Each destination needs a `name` and exactly one of the sections below. All of them except
+webhooks support [`grouping`](/docs/grouping).
+
+Settings that end in `NATURE` accept any nature, for example `topics.security`.
+
+:::caution
+If Alertfold starts and a destination is missing from the file or has been renamed, its pending
+notifications and saved settings, including the connected Telegram chat, are permanently deleted.
+The alert history is kept.
+
+When you change where a destination sends its alerts, for example to a different `chat_id`, give it
+a new name.
+:::
 
 ### `[destinations.telegram]`
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `token` | | A secret: the one of the bot |
-| `chat_id` | | Without it, Alertfold shows a link to connect the chat |
-| `create_topics` | `true` | A topic for each nature |
-| `topics` | | Topics that already exist, such as `{ outage = 12 }` |
-| `sound_from` | `"critical"` | Anything less severe arrives without a sound |
-| `buttons` | `true` without `chat_id` | To take an alert or silence it |
-| `webhook_url` | | The public address of Alertfold, for Telegram to call it |
-| `template`, `templates.NATURE` | | [What the messages say](/docs/messages) |
-| `group_template`, `group_templates.NATURE` | | The same, for [shared messages](/docs/grouping) |
+| `token` | Required | Secret. Bot token |
+| `chat_id` | | ID of the chat. If it isn't set, Alertfold generates a link to connect one |
+| `create_topics` | `true` | Creates a topic for each nature |
+| `topics.NATURE` | | ID of an existing topic |
+| `sound_from` | `"critical"` | Minimum severity that makes a sound |
+| `buttons` | `true` without `chat_id` | Adds buttons to acknowledge and silence alerts |
+| `webhook_url` | | Public URL of Alertfold. Receives Telegram updates through a webhook instead of polling |
+| `template`, `templates.NATURE` | | [Message templates](/docs/messages) |
+| `group_template`, `group_templates.NATURE` | | [Group templates](/docs/grouping#group-templates) |
+
+### `[destinations.slack]`
+
+| Setting | Default | Description |
+|---|---|---|
+| `token` | Required | Secret. Bot token, starting with `xoxb-` |
+| `channel` | Required | Channel ID or name |
+| `channels.NATURE` | | Channel for a specific nature |
+
+### `[destinations.discord]`
+
+| Setting | Default | Description |
+|---|---|---|
+| `webhook_url` | Required | Secret. URL of the channel's webhook |
+| `threads.NATURE` | | ID of an existing thread |
+| `sound_from` | `"critical"` | Minimum severity that makes a sound |
 
 ### `[destinations.ntfy]`
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `topic` | | Up to 64 letters, digits, `-` and `_` |
-| `topics.NATURE` | | Another topic for some natures |
-| `url` | `"https://ntfy.sh"` | |
-| `token` | | A secret, if the server asks for one |
-| `updates` | `true` | `false` for an iPhone, which cannot change a notification |
+| `topic` | Required | Up to 64 letters, digits, `-` and `_` |
+| `topics.NATURE` | | Topic for a specific nature |
+| `url` | `"https://ntfy.sh"` | URL of the ntfy server |
+| `token` | | Secret. Access token, if the server requires one |
+| `updates` | `true` | Updates existing notifications. Set it to `false` for iPhone |
 
 ### `[destinations.email]`
 
-It needs `[destinations.email.smtp]` or `[destinations.email.resend]`.
+Requires either an `smtp` or a `resend` section.
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `from` | | `"alerts@example.com"` or `"Alertfold <alerts@example.com>"` |
-| `to`, `cc`, `bcc` | | Lists, with 1 to 50 addresses in all |
-| `reply_to` | | Who gets the answers |
-| `natures.NATURE` | | Any of the above, different for a nature |
-| `smtp.host` | | |
-| `smtp.security` | `"starttls"` | `"tls"`, or `"none"` for a server nearby and without a password |
-| `smtp.port` | 587, 465 or 25 | It depends on `security` |
-| `smtp.username`, `smtp.password` | | Both or neither. The password is a secret |
-| `resend.api_key` | | A secret |
+| `from` | Required | `"alerts@example.com"` or `"Alertfold <alerts@example.com>"` |
+| `to`, `cc`, `bcc` | | Lists of recipients, with 1 to 50 addresses in total |
+| `reply_to` | | List of addresses that receive replies |
+| `natures.NATURE` | | Overrides any of the settings above for a specific nature |
+| `smtp.host` | Required | Hostname of the SMTP server |
+| `smtp.security` | `"starttls"` | `"starttls"`, `"tls"` or `"none"`. Only use `"none"` with a local server that doesn't require a password |
+| `smtp.port` | `587`, `465` or `25` | Depends on `smtp.security` |
+| `smtp.username`, `smtp.password` | | Credentials. Set both or neither. The password is a secret |
+| `resend.api_key` | Required | Secret. Resend API key |
 
 ### `[destinations.webhook]`
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `url` | | |
-| `secret` | | A secret, to [sign what is sent](/docs/channels/webhook) |
+| `url` | Required | URL that receives the alerts |
+| `secret` | | Secret. Key used to [sign requests](/docs/channels/webhook#verifying-the-signature) |
 
 ## `[[routes]]`
 
-They have [a page of their own](/docs/routes).
+See [Routing](/docs/routes).
 
-## Commands
+## `[[places]]`
 
-| | |
+Server locations for the [CrowdSec attack map](/docs/sources/crowdsec#server-locations).
+
+| Setting | Default | Description |
+|---|---|---|
+| `name` | Required | Name of the location |
+| `latitude`, `longitude` | Required | Coordinates in decimal degrees |
+| `servers` | Required | Names of the servers at this location |
+
+## Command line
+
+| Command | Description |
 |---|---|
-| `alertfold` | Starts it |
-| `alertfold check` | Reads the configuration and its secrets, and starts nothing |
-| `alertfold unlink NAME` | Forgets the Telegram chat of a destination, to connect another |
+| `alertfold` | Starts the server |
+| `alertfold check` | Validates the configuration and its secrets without starting the server |
+| `alertfold unlink NAME` | Disconnects the Telegram chat of a destination so that you can connect another one |
 
-All of them take `--config FILE`. The variable `RUST_LOG=debug` makes the log say more.
+All commands accept `--config FILE`. To enable debug logging, set the environment variable
+`RUST_LOG=debug`.

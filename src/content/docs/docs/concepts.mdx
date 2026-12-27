@@ -1,50 +1,57 @@
 ---
-title: How it works
-description: Natures, severities, repeats, and what happens to an alert from beginning to end.
+title: Concepts
+description: Sources, destinations, natures, severities and the lifecycle of an alert.
 ---
 
 import Natures from '../../../components/docs/Natures.astro';
 
-A **source** is a tool that sends alerts. A **destination** is where they go, such as a
-chat or a mailbox. In between, Alertfold decides which reports are the same problem, what
-kind of problem it is and who has to know.
+Alertfold receives events from **sources**, such as Alertmanager or a backup script. It
+turns them into alerts and delivers them to **destinations**, such as a chat or a mailbox.
+[Routes](/docs/routes) decide which alerts go to each destination.
 
-## Nature: what it is
+## Nature
 
-Every alert has one of six natures. In Telegram, each one is a topic.
+The nature describes what kind of problem an alert is about. There are six, and in Telegram
+each one has its own topic:
 
 <Natures />
 
-The source decides the nature, and most need nothing from you. With Alertmanager you can
-[say it in the rule](/docs/sources/alertmanager).
+Most sources set the nature automatically. For Alertmanager, you can set it with a
+[label in the alerting rule](/docs/sources/alertmanager#nature-and-severity).
 
-## Severity: how bad it is
+## Severity
 
-`info`, `warning` or `critical`. [Routes](/docs/routes) can use it, and so does the sound: in
-Telegram only critical alerts have one, unless you change `sound_from`.
+The severity is `info`, `warning` or `critical`. You can use it to filter alerts in routes.
+It also controls notification sounds: by default, only critical alerts make a sound in
+Telegram and Discord. Change this with `sound_from`.
 
-## Key: whether it is the same one
+## Keys and deduplication
 
-Each report has a `key`. While a problem is open, another report with the same key from the
-same source is a repeat: it is counted, and nobody gets a new message. If it gets worse,
-you are told.
+Every event has a `key` that identifies the problem. While an alert is open, new events with
+the same key and source increase its counter and don't send another message. You are only
+notified again if the severity increases.
 
-Two tools that see the same problem are two alerts, because their keys are not the same.
-They can [share a message](/docs/grouping).
+Alerts from different sources are never merged, even if they are about the same problem.
+You can [group them](/docs/grouping) into a single message.
 
-## From beginning to end
+## Alert lifecycle
 
-1. **It arrives.** Alertfold saves it before it answers, so what it accepted is not lost
-   if the server restarts.
-2. **It goes out**, to every destination that a route says.
-3. **It changes.** Repeats are counted. Where a message can change, it does; by email, there
-   is another one in the same conversation.
-4. **It ends**, when the source says so. An alert that somebody silenced still ends.
-5. **It is deleted**, 90 days after it ended, or what `retention_days` says.
+1. **Received.** The event is written to the database before Alertfold responds, so accepted
+   events survive a restart.
+2. **Delivered.** The alert is sent to every destination that matches its routes.
+3. **Updated.** Repeated events, severity changes, acknowledgements and silences update the
+   alert. Destinations that support editing update the original message, and email sends a
+   new one in the same thread when the severity changes.
+4. **Resolved.** The source reports that the problem is over. Silenced alerts are resolved
+   too.
+5. **Deleted.** Alerts are removed 90 days after their last activity. Change this with
+   `retention_days`.
 
-A `notice` is different: it happened once, such as a ban or a new version, and it has no end.
+One-off events, such as a ban or a new release, are **notices**. They are delivered once and
+are never open or resolved.
 
-## If a destination does not answer
+## Delivery retries
 
-Alertfold tries again, first after 5 seconds and then less often, up to every 15 minutes. It
-gives up after 100 times, which is about a day. The others do not wait for the one that fails.
+If a destination is unavailable, Alertfold retries after 5 seconds and doubles the interval
+up to 15 minutes. It keeps retrying until the alert is deleted. Each destination has its own
+queue, so a failure in one doesn't delay the others.

@@ -1,32 +1,32 @@
 ---
 title: "GitHub"
-description: "Send Dependabot, code scanning, leaked secrets and failed workflows to Alertfold."
+description: "Receive Dependabot, code scanning, secret scanning and workflow alerts."
 sidebar:
-  order: 5
+  order: 7
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-In a repository, in Settings → Webhooks, add one:
+In your repository, go to **Settings → Webhooks** and add a webhook:
 
-- **Payload URL:** `https://alerts.example.com/api/v1/events`. GitHub has to be
-  able to reach it from the internet.
+- **Payload URL:** `https://alerts.example.com/api/v1/events`. It must be reachable from
+  the internet.
 - **Content type:** `application/json`.
-- **Secret:** the token of the source. GitHub signs with it what it sends, so
-  several webhooks can share a source.
-- **Events:** choose "Let me select individual events" and the ones of the table.
-  The others are taken and ignored.
+- **Secret:** the token of the source. You can use the same source for several
+  repositories.
+- **Events:** choose **Let me select individual events** and select the ones in this
+  table. Any other event is ignored.
 
 | Event | Nature | Severity |
 |---|---|---|
-| Dependabot alerts | `vulnerability` | `critical`, `warning` if it is high, `info` for the rest |
-| Code scanning alerts | `vulnerability` | The same. If the rule is not about security, `warning` for an error and `info` for the rest |
-| Secret scanning alerts | `security` | `critical`. It says what kind of secret, never which one |
+| Dependabot alerts | `vulnerability` | `critical` for critical, `warning` for high, `info` for the rest |
+| Code scanning alerts | `vulnerability` | Same as Dependabot. For rules that aren't about security, `warning` for errors and `info` for the rest |
+| Secret scanning alerts | `security` | `critical`. The message includes the type of secret but never its value |
 | Workflow runs | `task` | `warning` |
 
-They end when GitHub says that they are fixed or closed, and a workflow when it
-works again. Workflows and code scanning only count in the default branch: those
-of a pull request are already told there.
+Alerts are resolved when GitHub reports them as fixed or closed. A workflow alert is
+resolved when the workflow succeeds again. Workflow runs and code scanning alerts are only
+reported for the default branch.
 
-GitHub does not try again if Alertfold does not answer. What was lost can be sent
-again from "Recent deliveries", in the settings of the webhook.
+GitHub doesn't retry failed deliveries. If Alertfold was unavailable, you can resend them
+from **Recent deliveries** in the webhook settings.

@@ -1,64 +1,86 @@
 ---
-title: If something does not work
-description: What to look at first, and what the usual problems mean.
+title: Troubleshooting
+description: Common problems and how to fix them.
 ---
 
-Start with these three:
+Before looking at a specific problem:
 
-- `alertfold check` says what is wrong in the configuration.
-- The page shows which source or destination does not work, and why.
-- The log has a line for each delivery that failed: `docker compose logs alertfold`.
+- Run `alertfold check` to validate the configuration.
+- Open the web interface, which shows failing sources and destinations with the last error.
+- Check the logs with `docker compose logs alertfold`. Failed deliveries are logged there.
 
-## It does not start
+## Alertfold doesn't start
 
-**"secret in variable … "**: the variable is not there or is empty. With Docker, it has to be in
-`.env`, and `compose.yaml` needs `env_file: .env`.
+### Missing secret
 
-**"unknown field"**: a setting is misspelled or in another section. In TOML, everything after
-`[web]` belongs to it until the next section, so `listen` and `database` go at the top.
+An error that mentions a `secret in variable` means that the environment variable is missing or
+empty. With Docker Compose, add it to `.env` and make sure `compose.yaml` contains
+`env_file: .env`.
 
-**It cannot open the database**: the container does not run as root. A Docker volume works as it is.
-A folder of your own has to belong to its user:
+### Unknown field
+
+A setting is misspelled or in the wrong section. In TOML, every setting after `[web]` belongs to
+that section until the next one starts, so `listen` and `database` must be at the top of the
+file.
+
+### Can't open the database
+
+The container runs as an unprivileged user. Named volumes work without changes, but if you use a
+bind mount, the directory must be owned by that user:
 
 ```sh
 sudo chown 65532:65532 ./data
 ```
 
-## I cannot open the page
+## The web interface isn't reachable
 
-In a container, `listen` has to be `"0.0.0.0:8080"`. With `127.0.0.1` only the container itself
-can reach it.
+In a container, set `listen` to `"0.0.0.0:8080"`. With `127.0.0.1`, Alertfold only accepts
+connections from inside the container.
 
-## My tool gets an error
+## A source gets an error
 
-| Answer | What to look at |
+| Status | Solution |
 |---|---|
-| 401 | The token is not the one of any source. The header is `Authorization: Bearer the-token` |
-| 403 | The source has `allowed_natures`, and this one is not there |
-| 413 | It is over 16 MB |
-| 422 | It is not what that `kind` sends. The answer says why |
+| 401 | Check the token and that the header is `Authorization: Bearer your-token` |
+| 403 | Add the nature to `allowed_natures` in the source |
+| 413 | Send less data. The limit is 16 MB |
+| 422 | Check that `kind` matches the tool. The response body describes the error |
 
-## It answers 202, but no message comes
+## An alert was accepted but no message arrived
 
-- Look for the alert in the page. If it is there, look at which destinations it has: maybe no
-  [route](/docs/routes) matches it.
-- If it was already open, this is a repeat: it is counted, and there is no new message.
-- If somebody silenced it, it only tells if it gets worse.
-- In Telegram, only critical alerts have a sound. See `sound_from` in
-  [the settings](/docs/settings#destinationstelegram).
+Find the alert in the web interface, then check these causes:
 
-## An alert never ends
+- No [route](/docs/routes) matches the alert.
+- The alert was already open. Repeated events increase the counter and don't send a new message.
+- The alert is silenced. You are only notified if its severity increases.
+- The message arrived without a sound. By default, Telegram and Discord only make a sound for
+  critical alerts. See `sound_from` in the
+  [configuration reference](/docs/settings#destinationstelegram).
 
-The source did not say that it was over. With Alertmanager, that happens if it is muted when
-it ends: see [`stale_after_hours`](/docs/sources/alertmanager). With your own scripts, send
-`resolved` with exactly the same `key`.
+## An alert stays open
+
+The source never reported that it was resolved. In Alertmanager, this happens when an alert ends
+while it is muted. Set [`stale_after_hours`](/docs/sources/alertmanager#stale-alerts) to close
+these alerts automatically.
+
+If you send events from a script, make sure the `resolved` event uses exactly the same `key`.
 
 ## Telegram
 
-**The link does not work**: each one works once. To get another, run
-`docker compose exec alertfold alertfold unlink NAME --config /etc/alertfold/alertfold.toml`.
+### The link doesn't work
 
-**A group has no topics**: turn on Topics in the group, and make the bot an administrator that can
-manage them. Until then, everything goes to General.
+Each link can only be used once. Generate a new one with:
 
-**The buttons do nothing**: another program is reading the same bot. Use one only for Alertfold.
+```sh
+docker compose exec alertfold alertfold unlink NAME --config /etc/alertfold/alertfold.toml
+```
+
+### Topics aren't created in a group
+
+Enable **Topics** in the group settings and make the bot an administrator with permission to
+manage topics. Until then, alerts are sent to General.
+
+### Buttons don't respond
+
+Another program is probably reading updates from the same bot. Create a dedicated bot for
+Alertfold.

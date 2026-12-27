@@ -1,11 +1,13 @@
 ---
 title: "Alertmanager"
-description: "Send the alerts of Prometheus and Loki to Alertfold."
+description: "Receive alerts from Prometheus and Loki through Alertmanager."
 sidebar:
-  order: 2
+  order: 3
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+
+Add a webhook receiver to the Alertmanager configuration:
 
 ```yaml
 receivers:
@@ -13,13 +15,16 @@ receivers:
     webhook_configs:
       - url: https://alerts.example.com/api/v1/events
         send_resolved: true
-        # The message changes by itself, so there is no need to group.
         http_config:
           authorization:
             credentials_file: /run/secrets/alertfold_token
 ```
 
-Say what an alert is with a label in its rule:
+Alertfold deduplicates alerts itself, so you don't need to group them in Alertmanager.
+
+## Nature and severity
+
+Set the nature of an alert with a label in its rule:
 
 ```yaml
 - alert: DiskSpaceLow
@@ -28,31 +33,43 @@ Say what an alert is with a label in its rule:
     nature: degradation
 ```
 
-Without a `nature` label it is the `nature` of the source, if it has one, and
-otherwise an outage if it is critical and degradation if not.
+If a rule has no `nature` label, Alertfold uses the `nature` configured in the source. If
+that isn't set either, critical alerts are treated as an `outage` and the rest as
+`degradation`.
 
-Some rules find something that happened, such as a login, and not a problem that
-lasts. Their end only means that time passed. With the label `once: "true"` they
-are a notice, which is never resolved, and the next time is a new one.
+## One-off events
 
-An alert that ends while Alertmanager mutes it, with a silence or an
-`inhibit_rule`, is never resolved, because Alertmanager does not tell. What is
-going on is repeated every `repeat_interval`, so `stale_after_hours` in the
-source closes what is not. Make it more than twice that interval:
+Some rules detect an event, such as a login, rather than an ongoing problem. Add the
+label `once: "true"` to these rules. Each occurrence is then sent as a notice, which is
+never resolved.
+
+## Stale alerts
+
+Alertmanager doesn't send a resolved notification if the alert ends while it is muted by
+a silence or an inhibition rule. In Alertfold, that alert would stay open forever.
+
+To avoid this, set `stale_after_hours` in the source. Alertmanager resends active alerts
+every `repeat_interval`, so Alertfold can close the ones it hasn't received for a while.
+Use a value greater than twice your `repeat_interval`:
 
 ```toml
 [[sources]]
 name = "prometheus"
 kind = "alertmanager"
-stale_after_hours = 12 # repeat_interval: 4h
+token = { env = "ALERTFOLD_ALERTMANAGER_TOKEN" }
+stale_after_hours = 12   # for a repeat_interval of 4h
 ```
 
-- The message says that there is no news of it, and not that it is resolved.
-- It is closed when the source sends something else. If the source is down,
-  nothing is closed.
-- If it is still going on, the next time it is a new alert.
+The message states that the source stopped reporting the alert, not that it was resolved.
+If the source reports it again later, a new alert is opened.
 
-Leave it out for a source that does not repeat, such as Gatus or Trivy.
+Stale alerts are only closed while the source keeps sending other alerts, so an
+Alertmanager outage doesn't close anything.
 
-The link to Prometheus is only there if it opens from outside: start it with
-`--web.external-url=https://prometheus.example.com`.
+Don't use this option with sources that don't resend active alerts, such as Gatus or
+Trivy.
+
+## Prometheus links
+
+Alerts include a link to Prometheus only if its URL is reachable from outside. Start
+Prometheus with `--web.external-url=https://prometheus.example.com`.

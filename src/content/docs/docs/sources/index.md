@@ -1,20 +1,22 @@
 ---
-title: "How sources work"
-description: "Every tool sends to the same address, with a token of its own."
+title: "Sources overview"
+description: "How tools authenticate and send alerts to Alertfold."
 sidebar:
+  label: Overview
   order: 0
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-Each source has a token of its own, sent as `Authorization: Bearer ...`. They
-all post to `/api/v1/events`: the token says which source it is, and `kind`
-says how to read what it sends. GitHub is different: it signs with the token.
+A source is a tool that sends alerts to Alertfold. Every source posts to
+`/api/v1/events` and authenticates with its own token in the `Authorization: Bearer`
+header. The token identifies the source, and its `kind` determines how the request is
+parsed. GitHub is the exception: it signs requests with the token instead of sending it.
 
-| Answer | Meaning |
+| Status | Meaning |
 |---|---|
-| 202 | Kept. It will reach its destinations |
-| 401 | No source has that token, or signed it |
-| 403 | The source may not send that nature |
-| 413 | Over 16 MB |
-| 422 | It cannot be read; the body says why |
+| 202 | The alert was stored and will be delivered |
+| 401 | The token or signature doesn't match any source |
+| 403 | The source isn't allowed to send alerts of this nature |
+| 413 | The request is larger than 16 MB |
+| 422 | The request couldn't be parsed. The response body explains why |

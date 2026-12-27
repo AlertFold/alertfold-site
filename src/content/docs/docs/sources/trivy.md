@@ -1,13 +1,13 @@
 ---
 title: "Trivy"
-description: "Send the vulnerabilities of your images to Alertfold."
+description: "Track vulnerabilities in your container images."
 sidebar:
-  order: 6
+  order: 8
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-One report for each image:
+Scan each image and send the JSON report:
 
 ```sh
 trivy image --scanners vuln --severity HIGH,CRITICAL --list-all-pkgs=false \
@@ -16,22 +16,30 @@ curl --fail -H "Authorization: Bearer $TOKEN" --data-binary @report.json \
   https://alerts.example.com/api/v1/events
 ```
 
-Each image has up to two alerts, which end when a later report no longer has
-those vulnerabilities:
+Alertfold opens up to two alerts per image and resolves them when a later report no
+longer contains the vulnerabilities:
 
-- **With a fix**, as severe as the worst one: critical, warning for high, and
-  information for the rest.
-- **Without a fix yet**, always information. A route with
-  `min_severity = "warning"` leaves these only in the page.
+- **Fixable vulnerabilities.** The severity depends on the worst one: `critical` for
+  critical, `warning` for high and `info` for the rest.
+- **Vulnerabilities without a fix.** Always `info`. To see these only in the web
+  interface, use a route with `min_severity = "warning"`.
 
-For Trivy, a fix is a newer version of the library. That does not mean that the
-image has a version with it. To be told only of what an update really fixes, send
-the reports of both, or `null` if there is no update:
+## Comparing with an update
+
+Trivy considers a vulnerability fixable when the affected package has a patched version.
+The image itself may not have been rebuilt with it yet. To be alerted only about
+vulnerabilities that an image update fixes, scan both versions and send the two reports
+together:
 
 ```sh
 jq -n --slurpfile current old.json --slurpfile update new.json \
   '{current: $current[0], update: $update[0]}'
 ```
 
-An image is the same one in every version, so scan the one that runs. For one
-that is no longer used, send `{"ArtifactName": "nginx:1.30.9"}`.
+If no update is available, set `update` to `null`.
+
+## Removing an image
+
+Alerts are tracked by image name, regardless of the tag, so scan the version you are
+running. When you stop using an image, resolve its alerts by sending
+`{"ArtifactName": "nginx:1.30.9"}`.

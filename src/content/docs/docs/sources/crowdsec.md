@@ -1,13 +1,13 @@
 ---
 title: "CrowdSec"
-description: "Send what CrowdSec sees and blocks to Alertfold."
+description: "Receive CrowdSec decisions and monitor its health."
 sidebar:
-  order: 8
+  order: 10
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-In `/etc/crowdsec/notifications/alertfold.yaml`:
+Create `/etc/crowdsec/notifications/alertfold.yaml`:
 
 ```yaml
 type: http
@@ -24,29 +24,38 @@ headers:
   Authorization: Bearer the-token
 ```
 
-And in each profile of `profiles.yaml` that should tell:
+Then enable it in each profile of `profiles.yaml` that should send alerts:
 
 ```yaml
 notifications:
   - alertfold
 ```
 
-`cscli notifications test alertfold` sends an example. Each alert is a notice,
-told once. Nobody is told when a ban ends.
+Run `cscli notifications test alertfold` to send a test alert.
 
-| CrowdSec | The message | Severity |
+CrowdSec alerts are sent as notices. You aren't notified when a ban expires.
+
+| Decision | Example message | Severity |
 |---|---|---|
-| Decided something | "198.51.100.23 was banned: ssh-bf" | `info` |
-| Is simulating | "198.51.100.23 would have been banned: ssh-bf" | `info` |
-| Only saw it | "198.51.100.23 was not blocked: ssh-bf" | `warning` |
+| Applied | 198.51.100.23 was banned: ssh-bf | `info` |
+| Simulated | 198.51.100.23 would have been banned: ssh-bf | `info` |
+| None | 198.51.100.23 was not blocked: ssh-bf | `warning` |
 
-The last one needs a profile without decisions: with the standard ones, CrowdSec
-only tells what it decides. What its `contexts` add is in the message.
+CrowdSec's default profiles only notify about alerts that result in a decision. To
+receive the others, add a profile without decisions. Any context you have configured in
+CrowdSec is included in the message.
 
-The page has an area for CrowdSec: who attacks, from where, what and how. Its
-bans are only there, and not in the lists of all the alerts. To tell apart the
-servers of an attack that is not on a website, such as SSH, add a context named
-`server`, for example in `/etc/crowdsec/contexts/alertfold.yaml`:
+A server exposed to the internet can generate many bans a day. To see them only in the
+web interface, use a route with `min_severity = "warning"`.
+
+## CrowdSec dashboard
+
+The web interface has a section for CrowdSec that shows the source addresses, countries,
+targets and scenarios of each attack. Bans are listed there instead of in the main alert
+list.
+
+To identify the server targeted by attacks that aren't against a website, such as SSH,
+add a `server` context, for example in `/etc/crowdsec/contexts/alertfold.yaml`:
 
 ```yaml
 context:
@@ -54,9 +63,10 @@ context:
     - evt.Meta.machine
 ```
 
-CrowdSec's own counters say if it works: whether it reads the logs and
-understands them, and whether the servers ask it for the addresses to block. For
-that, tell Alertfold where its Prometheus metrics are:
+## Health metrics
+
+Alertfold can read CrowdSec's Prometheus metrics to check that it is parsing your logs
+and that your bouncers are requesting decisions. Set `metrics_url` in the source:
 
 ```toml
 [[sources]]
@@ -66,10 +76,23 @@ token = { env = "ALERTFOLD_CROWDSEC_TOKEN" }
 metrics_url = "http://crowdsec:6060/metrics"
 ```
 
-Alertfold reads them every minute, and keeps a day of them in memory. CrowdSec
-only listens on 127.0.0.1 unless its `config.yaml` says otherwise in
-`prometheus.listen_addr`. Nobody but Alertfold and Prometheus has to reach that
-port: it has no password.
+The metrics are read every minute, and the last 24 hours are kept in memory.
 
-On a server that anyone can reach, this is many messages a day. A route with
-`min_severity = "warning"` leaves the bans only in the page.
+CrowdSec exposes metrics on `127.0.0.1` by default. To change this, set
+`prometheus.listen_addr` in its `config.yaml`. The endpoint has no authentication, so
+only make it reachable from Alertfold and Prometheus.
+
+## Server locations
+
+To show your servers on the attack map, add their coordinates:
+
+```toml
+[[places]]
+name = "Lisbon"
+latitude = 38.72
+longitude = -9.14
+servers = ["edge-1", "db-1"]
+```
+
+If `metrics_url` is set and a server has the same name as its CrowdSec bouncer, the map
+also marks it when it stops requesting decisions.

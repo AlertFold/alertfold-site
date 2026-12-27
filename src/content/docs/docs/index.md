@@ -1,21 +1,21 @@
 ---
-title: Get started
-description: Run Alertfold with Docker, connect a chat and send the first alert.
+title: Getting started
+description: Install Alertfold with Docker, connect a Telegram chat and send your first alert.
 ---
 
-Alertfold is one program with one file of configuration. You need a server with
-Docker and, for this example, a Telegram account. With [another channel](/docs/channels/ntfy)
-only the last block of the file changes.
+This guide sets up Alertfold with Docker Compose and sends alerts to Telegram. You need a
+server with Docker and a Telegram account. To use a different
+[destination](/docs/channels/slack), replace the last block of the configuration file.
 
 :::caution[Alpha]
-It works, but anything can change from one version to the next. Read what changed
-before you update, and [keep a copy of the database](/docs/backups).
+Alertfold is in alpha, and releases may contain breaking changes. Read the release notes
+and [back up the database](/docs/backups) before upgrading.
 :::
 
-## 1. Write the configuration
+## 1. Create the configuration
 
-Create a bot with [@BotFather](https://t.me/BotFather) in Telegram, and copy its token.
-Then, in a new folder, write `alertfold.toml`:
+Create a bot with [@BotFather](https://t.me/BotFather) in Telegram and copy its token.
+Then create `alertfold.toml` in an empty directory:
 
 ```toml
 # alertfold.toml
@@ -36,16 +36,19 @@ name = "me"
 token = { env = "ALERTFOLD_TELEGRAM_TOKEN" }
 ```
 
-The secrets are not in that file. They go in `.env`, next to it:
+The configuration only references secrets. Put their values in a `.env` file in the same
+directory. You can generate the source token with `openssl rand -hex 32`:
 
 ```sh
 # .env
-ALERTFOLD_WEB_PASSWORD=a-long-password
-ALERTFOLD_SCRIPTS_TOKEN=the-output-of-openssl-rand-hex-32
-ALERTFOLD_TELEGRAM_TOKEN=what-BotFather-gave-you
+ALERTFOLD_WEB_PASSWORD=your-password
+ALERTFOLD_SCRIPTS_TOKEN=your-generated-token
+ALERTFOLD_TELEGRAM_TOKEN=your-bot-token
 ```
 
-## 2. Start it
+## 2. Start Alertfold
+
+Create `compose.yaml`:
 
 ```yaml
 # compose.yaml
@@ -64,38 +67,45 @@ volumes:
   alertfold:
 ```
 
+Validate the configuration, then start the container:
+
 ```sh
 docker compose run --rm alertfold check --config /etc/alertfold/alertfold.toml
 docker compose up -d
-docker compose logs alertfold
 ```
-
-The first command reads the configuration and its secrets, and says what is wrong.
 
 ## 3. Connect your chat
 
-The log shows two links: one for a private chat and one for a group. Open the first one
-and press **Start**. The topics appear by themselves, and a button sends you a test.
-Each link works once.
+Alertfold logs a link for a private chat and another one for a group:
+
+```sh
+docker compose logs alertfold
+```
+
+Open the private chat link and press **Start**. Topics are created automatically, and the
+bot offers to send a test alert.
 
 ## 4. Send an alert
 
-With the token of the `scripts` source:
+Use the token of the `scripts` source to send an event:
 
 ```sh
 curl http://127.0.0.1:8080/api/v1/events \
-  -H "Authorization: Bearer $ALERTFOLD_SCRIPTS_TOKEN" \
+  -H "Authorization: Bearer your-generated-token" \
   -d '{"status": "firing", "key": "backup/db-1", "nature": "task",
        "severity": "warning", "title": "Backup of db-1 failed"}'
 ```
 
-The message arrives in Tasks. Send the same `key` with `"status": "resolved"`, and that
-message changes to say that it is over.
+The alert appears in the Tasks topic. To resolve it, send the same `key` with
+`"status": "resolved"`. The original message is updated.
 
-## What to do next
+You can also open `http://127.0.0.1:8080` and sign in as `admin` with the password from
+your `.env` file.
 
-- [Connect your tools](/docs/sources): Alertmanager, Gatus, GitHub and others.
-- [Choose what goes where](/docs/routes).
-- [Protect it](/docs/hardening): Alertfold speaks plain HTTP, so put a reverse proxy with
-  TLS in front of it before anybody else can reach it.
-- [Have something outside watch it](/docs/watching).
+## Next steps
+
+- [Connect your tools](/docs/sources)
+- [Configure routes](/docs/routes) to send alerts to different destinations
+- [Secure the web interface](/docs/hardening) before exposing Alertfold. It serves plain
+  HTTP, so you need a reverse proxy with TLS
+- [Monitor Alertfold](/docs/watching) from another server

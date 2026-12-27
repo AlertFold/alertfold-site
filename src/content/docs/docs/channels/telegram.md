@@ -1,45 +1,64 @@
 ---
 title: "Telegram"
-description: "A topic for each kind of alert, for you or for a group."
+description: "Send alerts to a private chat or a group, sorted into topics."
 sidebar:
   order: 1
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-1. Create a bot with [@BotFather](https://t.me/BotFather) and put its token in
-   the configuration.
-2. Start Alertfold. It shows two links, and so does its page if it has a
-   password:
-   - **For you:** a private chat with the bot. It turns on the topics by itself.
-   - **For a group:** so that several people see the alerts. Turn on **Topics**
-     in the group to have it sorted too.
-3. Open one and press **Start**. There is a button to send a test alert.
+1. Create a bot with [@BotFather](https://t.me/BotFather) and add its token to the
+   configuration:
 
-A link works once. To move to another chat, `alertfold unlink NAME` gives a new
-one. Alerts that arrive before there is a chat wait for it.
+   ```toml
+   [[destinations]]
+   name = "ops"
+   [destinations.telegram]
+   token = { env = "ALERTFOLD_TELEGRAM_TOKEN" }
+   ```
 
-The chat is kept under the name of the destination, so a destination that is
-renamed has to be linked again.
+2. Start Alertfold. It logs two links, which also appear in the web interface if it has
+   a password:
+   - **Private chat:** topics are enabled automatically.
+   - **Group:** use this one to share alerts with your team. To sort them into topics,
+     enable **Topics** in the group settings and make the bot an administrator with
+     permission to manage topics.
+3. Open one of the links and press **Start**. You can then send a test alert from the
+   chat.
 
-To get the alerts yourself and in a group, or in several groups, add a
-destination for each with the same token. Each one has its own link, and the
-routes say which alerts go where: for example, all to the group and only the
-critical ones to you.
+Each link works once. To connect a different chat, run `alertfold unlink NAME` to get a
+new link. Alerts received before a chat is connected are delivered once it is.
 
-An open alert has buttons, for anyone in the chat:
+The chat is stored under the destination's name. If you rename the destination, you need
+to connect it again.
 
-- **I'm on it:** every chat that has the alert, and the page, show who.
-- **🔕 1 hour, 1 day or until it ends:** nobody gets new messages about that
-  problem, even if it ends and comes back. The messages there are still change.
-  If it gets worse than it was, it tells anyway. If it is still there when the
-  time is over, it tells again.
+## Multiple chats
 
-Use a bot only for Alertfold: Telegram gives each message to one reader. For a
-bot that something else already reads, write the `chat_id` in the configuration.
-Then there are no buttons, unless you set `buttons = true` because nothing else
-reads it.
+To send alerts to several chats, add one destination per chat with the same bot token.
+Each destination gets its own link. Use routes to decide what goes where, for example
+everything to the group and only critical alerts to you.
 
-Alertfold asks Telegram for what people write to the bot, so it can run where
-nobody can reach it. If it has a public address, `webhook_url` has Telegram send
-it there instead. See [Hardening](/docs/hardening).
+## Buttons
+
+Open alerts have buttons that anyone in the chat can use:
+
+- **I'm on it** acknowledges the alert. Your name appears in every chat that received it
+  and in the web interface.
+- **1 hour**, **1 day** and **Until it ends** silence the alert. Existing messages keep
+  updating, but no new ones are sent, even if the problem is resolved and comes back.
+  You are notified again if the severity increases, or if the problem is still open when
+  the silence expires.
+
+## Using an existing bot
+
+Use a dedicated bot if you can. Telegram delivers each update to a single consumer, so
+two programs can't read from the same bot. If another program already uses it, set
+`chat_id` in the configuration. Buttons are then disabled. Set `buttons = true` only if
+nothing else reads from the bot.
+
+## Polling and webhooks
+
+By default, Alertfold polls Telegram for updates and doesn't need to be reachable from
+the internet. If it has a public address, you can set `webhook_url` to receive updates
+through a webhook instead. See
+[Securing the Telegram webhook](/docs/hardening#securing-the-telegram-webhook).

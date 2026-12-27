@@ -1,37 +1,50 @@
 ---
-title: "Your own scripts"
-description: "Send an alert from a script, a cron job or your own program."
+title: "Custom events"
+description: "Send alerts from scripts and applications with the HTTP API."
 sidebar:
   order: 1
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+
+Scripts and other tools can send alerts through the HTTP API, using a source of kind
+`events`:
 
 ```sh
 curl https://alerts.example.com/api/v1/events \
   -H "Authorization: Bearer $TOKEN" \
   -d '{"status": "firing", "key": "backup/db-1", "nature": "task",
        "severity": "critical", "title": "Backup failed"}'
+```
 
+To resolve the alert, send the same key again:
+
+```sh
 curl https://alerts.example.com/api/v1/events \
   -H "Authorization: Bearer $TOKEN" \
   -d '{"status": "resolved", "key": "backup/db-1"}'
 ```
 
-In Rust, there is `alertfold-sdk`.
+For Rust programs, use the `alertfold-sdk` crate.
 
-One event, or a list of them, which is taken whole or not at all.
+## Event format
 
-| Field | |
-|---|---|
-| `status` | `firing`, `resolved`, or `notice` for what happens once and has no end |
-| `key` | What identifies the problem. The same key is the same problem |
-| `nature` | `outage`, `degradation`, `security`, `vulnerability`, `update`, `task` |
-| `severity` | `info`, `warning`, `critical` |
-| `title` | |
-| `summary`, `service` | Optional |
-| `labels` | Optional, an object of texts |
-| `links` | Optional, a list of `{"title", "url"}` |
+The request body is a JSON event or an array of events. If any event in an array is
+invalid, the whole request is rejected.
 
-`resolved` only needs the `key`. A `notice` is told once per key: give each
-occurrence its own, such as `deploy/1.4.2`.
+| Field | Required | Description |
+|---|---|---|
+| `status` | Yes | `firing`, `resolved`, or `notice` for one-off events that are never resolved |
+| `key` | Yes | Identifies the problem. Events with the same key belong to the same alert |
+| `nature` | Yes | `outage`, `degradation`, `security`, `vulnerability`, `update` or `task` |
+| `severity` | Yes | `info`, `warning` or `critical` |
+| `title` | Yes | Short description of the problem |
+| `summary` | No | Additional details |
+| `service` | No | Affected service |
+| `labels` | No | Object with string values |
+| `links` | No | Array of objects with a `title` and a `url` |
+
+A `resolved` event only needs `status` and `key`.
+
+A `notice` is delivered once per key. Use a different key for each occurrence, such as
+`deploy/1.4.2`.

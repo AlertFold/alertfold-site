@@ -1,33 +1,36 @@
 ---
-title: "The page and the playground"
-description: "See every alert, take it or silence it, and try your messages."
+title: "Web interface"
+description: "Browse and silence alerts, and preview message templates."
 sidebar:
   order: 7
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-The page filters by status , category, severity and source, all at once, and the
-address keeps the filter: save `/?nature=security&status=open` as a bookmark.
-Choose the title of an alert to see all about it.
+The dashboard shows open alerts, a timeline of recent ones and the health of your sources
+and destinations. From an alert's page you can acknowledge or silence it while it is open.
 
-While an alert is open, its page has the same buttons as Telegram: to say that you are
-on it and to silence it. Every message that can change shows who did it.
+The list at `/alerts` can be filtered by status, category, severity and source. Filters
+are kept in the URL, so you can bookmark a view such as `/alerts?nature=security`.
 
-**`/playground`** shows how a message looks while you write its template, and sends
-a test to the destination you choose:
+## Linking messages to alerts
 
-- **Visual** shows the format as it is and each variable as a piece to move or
-  delete. **Code** is the same template as text. The few that Visual cannot show,
-  such as those that open one tag or another depending on a condition, are only for
-  Code.
-- **Values** come from an example or a real alert. Change any of them to see what
-  happens with a long title, without a service or after three days. The real alert
-  stays as it is.
+Set `url` in `[web]` to the public address of Alertfold, and every message will include a
+link to its alert:
 
-It saves nothing: the **Configuration** tab has what to copy.
+```toml
+[web]
+url = "https://alerts.example.com"
+```
 
-Set `url` in `[web]` to the address where you open the page, and each message
-will link to the page of its alert, `/alerts/2`, which is there until the alert is
-deleted. Alertfold cannot find the address out: when it sends an alert, nobody is
-visiting the page.
+## Playground
+
+Use `/playground` to preview a message template as you write it and to send a test
+message to any destination.
+
+- Edit the template in the **Visual** or **Code** tab. Some templates, such as those with
+  conditional HTML tags, can only be edited as code.
+- Under **Values**, pick a sample or a real alert and change its fields to see how the
+  message handles long titles or missing values. This doesn't modify the alert.
+- The playground doesn't save anything. When you are done, copy the result from the
+  **Configuration** tab into `alertfold.toml`.

@@ -1,17 +1,17 @@
 ---
 title: "fail2ban"
-description: "Send the bans of fail2ban to Alertfold."
+description: "Receive a notice for every address that fail2ban bans."
 sidebar:
-  order: 9
+  order: 11
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
 
-In `/etc/fail2ban/action.d/alertfold.conf`:
+Create `/etc/fail2ban/action.d/alertfold.conf`:
 
 ```ini
 [Definition]
-# Not again for each address when fail2ban restarts.
+# Don't report existing bans again when fail2ban restarts.
 norestored = 1
 actionban = curl -sSf --max-time 10 -o /dev/null -H @/etc/fail2ban/alertfold.header \
             --data-urlencode "host=<fq-hostname>" \
@@ -24,14 +24,14 @@ actionban = curl -sSf --max-time 10 -o /dev/null -H @/etc/fail2ban/alertfold.hea
             https://alerts.example.com/api/v1/events
 ```
 
-The token goes in `/etc/fail2ban/alertfold.header`, that only root can read, so
-that it is not in the list of processes:
+Store the token in `/etc/fail2ban/alertfold.header`, readable only by root, so that it
+doesn't appear in the process list:
 
 ```
 Authorization: Bearer the-token
 ```
 
-And in `jail.local`, after the action that bans:
+Then add the action to `jail.local`, after the one that applies the ban:
 
 ```ini
 [DEFAULT]
@@ -39,7 +39,8 @@ action = %(action_)s
          alertfold
 ```
 
-Each ban is a notice with severity `info`, and nobody is told when it ends.
-`host` tells apart several servers that share a source. `matches` are the lines
-of the log that caused it: leave it out if they should not reach your
-destinations. Only `jail`, `ip` and `time` are needed.
+Each ban is sent as a notice with severity `info`. You aren't notified when it expires.
+
+Only `jail`, `ip` and `time` are required. Use `host` to tell servers apart when several
+of them share a source. `matches` contains the log lines that triggered the ban, so remove
+it if you don't want them to reach your destinations.

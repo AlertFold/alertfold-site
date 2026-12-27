@@ -13,8 +13,8 @@ const sources = [
   ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
   ['Gatus', 'Websites and services that stop answering', 'Outages'],
   ['Beszel', 'Servers that go down, or run out of disk or memory', 'Outages, degradation and tasks'],
-  ['GitHub', 'Holes in your dependencies, secrets in your code, workflows that fail', 'Vulnerabilities, security and tasks'],
-  ['Trivy', 'Holes in the images you run, and the version that fixes them', 'Vulnerabilities'],
+  ['GitHub', 'Vulnerable dependencies, leaked secrets and failed workflows', 'Vulnerabilities, security and tasks'],
+  ['Trivy', 'Vulnerabilities in the images you run, and the version that fixes them', 'Vulnerabilities'],
   ['Diun', 'New versions of your images', 'Updates'],
   ['CrowdSec', 'Attacks, and what was done about them', 'Security'],
   ['fail2ban', 'Addresses that were banned', 'Security'],
@@ -116,12 +116,12 @@ create_topics = true`;
       <div class="wrap">
         <div class="head">
           <h2>Your alerts say where you are weak. Guard them.</h2>
-          <p>Hosts, open holes, failed logins: a list worth guarding. Alertfold runs on your server, has no telemetry, and sends alerts only where you tell it to.</p>
+          <p>Hosts, vulnerabilities, failed logins: a list worth guarding. Alertfold runs on your server, has no telemetry, and sends alerts only where you tell it to.</p>
         </div>
         <dl class="facts">
           <div><dt>A token for each tool</dt><dd>If one leaks, you change that one. You can also limit it to some topics and destinations.</dd></div>
           <div><dt>No secrets in the file</dt><dd>The configuration only says which variable or file has them, so it can live in Git.</dd></div>
-          <div><dt>Saved first, sent later</dt><dd>Every alert is on disk before it goes out. If your chat or mail server is down, Alertfold tries again for about a day.</dd></div>
+          <div><dt>Saved first, sent later</dt><dd>Every alert is on disk before it goes out. If your chat or mail server is down, Alertfold keeps retrying.</dd></div>
           <div><dt>Very little to attack</dt><dd>One program in Rust, with unsafe code forbidden in ours. Its container has no shell and does not run as root.</dd></div>
         </dl>
         <p class="honest"><b>What it cannot do:</b> tell you that its own server is down. Run it away from what it watches. It has two health checks, so that something outside can watch it.</p>

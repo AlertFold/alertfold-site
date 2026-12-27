@@ -1,48 +1,43 @@
 ---
-title: Choose what goes where
-description: Send each kind of alert to one channel, to several or to none.
+title: Routing
+description: Choose which destinations receive each alert.
 sidebar:
   order: 4
 ---
 
-Without routes, every alert goes to every destination. With the first `[[routes]]`, an alert
-only goes where a route says.
+By default, every alert is sent to every destination. Once you add a route, alerts are only
+sent to the destinations of the routes they match.
 
 ```toml
-# Everything, to the chat of the team
+# Send everything to the team chat
 [[routes]]
 destinations = ["team"]
 
-# What is urgent, also to my phone
+# Also send critical outages and security alerts to my phone
 [[routes]]
 natures = ["outage", "security"]
 min_severity = "critical"
 destinations = ["phone"]
 ```
 
-**Every route that matches counts**, and not only the first one. A critical outage goes to
-`team` and to `phone`, once to each.
+All matching routes apply, not only the first one. In this example, a critical outage is
+sent to both `team` and `phone`. If several routes point to the same destination, it receives
+the alert once.
 
-| Setting | Default | |
+| Setting | Default | Description |
 |---|---|---|
-| `destinations` | | The names of one or more destinations |
-| `natures` | all | Only these: `outage`, `degradation`, `security`, `vulnerability`, `update`, `task` |
-| `sources` | all | Only from the sources with these names |
-| `min_severity` | `"info"` | This severe or more: `info`, `warning`, `critical` |
+| `destinations` | Required | Names of the destinations |
+| `natures` | All | Natures to match: `outage`, `degradation`, `security`, `vulnerability`, `update` or `task` |
+| `sources` | All | Names of the sources to match |
+| `min_severity` | `"info"` | Minimum severity to match: `info`, `warning` or `critical` |
 
-An alert that no route matches is not lost: it is in the page.
+Alerts that don't match any route are still stored and shown in the web interface.
 
-## Some examples
+## Examples
 
-Only in the page, and in no chat, what fail2ban bans:
+### Send updates by email
 
-```toml
-[[routes]]
-sources = ["prometheus", "gatus", "backups"]
-destinations = ["team"]
-```
-
-New versions by email, and the rest to the chat:
+New versions go to email and everything else goes to the team chat:
 
 ```toml
 [[routes]]
@@ -54,10 +49,21 @@ natures = ["outage", "degradation", "security", "vulnerability", "task"]
 destinations = ["team"]
 ```
 
-## Limit what a source can do
+### Keep a source in the web interface only
 
-A route says where alerts go. To make sure that a token which leaks cannot be used for more
-than its job, put the limit in the source:
+If you have a `fail2ban` source and leave it out of every route, its alerts are only shown
+in the web interface:
+
+```toml
+[[routes]]
+sources = ["prometheus", "gatus", "backups"]
+destinations = ["team"]
+```
+
+## Restricting a source
+
+You can also limit what each source is allowed to do. If its token is leaked, these limits
+apply regardless of the routes:
 
 ```toml
 [[sources]]
@@ -68,4 +74,4 @@ allowed_natures = ["task"]
 allowed_destinations = ["team"]
 ```
 
-`allowed_natures` is only for `kind = "events"`. The page shows the alerts of every source.
+`allowed_natures` is only available for sources of kind `events`.

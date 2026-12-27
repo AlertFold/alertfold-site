@@ -1,11 +1,13 @@
 ---
 title: "Diun"
-description: "Send the new versions of your images to Alertfold."
+description: "Get notified about new versions of your container images."
 sidebar:
-  order: 7
+  order: 9
 ---
 
-<!-- From Alertfold 4c26dfe84b8d, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+
+Add a webhook notifier to the Diun configuration:
 
 ```yaml
 notif:
@@ -16,13 +18,13 @@ notif:
       authorization: Bearer the-token
 ```
 
-Each version of an image is told once, however many Diun report it.
+You are notified once per image version, even if several Diun instances report it.
 
-| Diun says | The message | |
+| Diun status | Example message | Meaning |
 |---|---|---|
-| `new` | "nginx 1.30.9 is available" | A tag that Diun had not seen |
-| `update` | "nginx 1.30.9 was rebuilt" | The same version, often with security fixes |
-| `update` | "nginx 1.30 has changed" | A tag that moves: a newer version, or a rebuild |
+| `new` | nginx 1.30.9 is available | Diun found a tag it hadn't seen before |
+| `update` | nginx 1.30.9 was rebuilt | The same version was published again, often with security fixes |
+| `update` | nginx 1.30 has changed | A floating tag now points to a newer version or a rebuild |
 
-On its own, Diun only looks at the tag that runs. To hear of newer versions, set
-its `watchMode` to `semver`.
+By default, Diun only watches the tag that is running. To be notified of newer versions,
+set `watchMode` to `semver`.
