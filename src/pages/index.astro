@@ -1,5 +1,6 @@
 ---
 import Base from '../components/Base.astro';
+import Channels from '../components/Channels.astro';
 import Footer from '../components/Footer.astro';
 import FoldingSheet from '../components/FoldingSheet.astro';
 import LiveMessage from '../components/LiveMessage.astro';
@@ -43,7 +44,7 @@ create_topics = true`;
     <header class="wrap bar">
       <a class="brand" href="/" aria-label="Alertfold, home"><Logo />Alertfold</a>
       <nav aria-label="Main">
-        <a href="#topics">Topics</a><a href="#tools">Tools</a><a href="#security">Security</a><a href="#setup">Setup</a>
+        <a href="#topics">Topics</a><a href="#channels">Channels</a><a href="#tools">Tools</a><a href="#security">Security</a><a href="#setup">Setup</a>
       </nav>
       {repository && <a class="button small" href={repository}>GitHub</a>}
     </header>
@@ -61,15 +62,23 @@ create_topics = true`;
     <section class="wrap" id="topics">
       <div class="head">
         <h2>Sorted by what it is, not by who sent it</h2>
-        <p>An outage can wake you up. A new version can wait until Monday. In Telegram each kind is a topic of its own, so you can mute one without missing another.</p>
+        <p>An outage can wake you up. A new version can wait until Monday. Each kind has a place of its own, so you can mute one without missing another.</p>
       </div>
       <Topics />
+    </section>
+
+    <section class="wrap" id="channels">
+      <div class="head">
+        <h2>Sent where somebody will read it</h2>
+        <p>The topic says what an alert is. The channel is where it goes. Send each kind to one, to several or to none: try it.</p>
+      </div>
+      <Channels />
     </section>
 
     <section class="wrap" id="message">
       <div class="head">
         <h2>One problem, one message</h2>
-        <p>The message changes while the problem does. Press the buttons: this is how it behaves in your chat.</p>
+        <p>The message changes while the problem does. Press the buttons: this is how it behaves in a chat. By email you get one when it starts and one when it ends.</p>
       </div>
       <LiveMessage />
     </section>
@@ -87,7 +96,6 @@ create_topics = true`;
         <div>
           <h3>And anything that can send JSON</h3>
           <p>A script, a cron job, your own app. Send the same key with <code>resolved</code> and the alert ends.</p>
-          <p>Messages go out by Telegram, email and signed webhooks. Slack and Discord are planned.</p>
         </div>
         <pre tabindex="0"><code>{curl}</code></pre>
       </div>
@@ -102,7 +110,7 @@ create_topics = true`;
         <dl class="facts">
           <div><dt>A token for each tool</dt><dd>If one leaks, you change that one. You can also limit it to some topics and destinations.</dd></div>
           <div><dt>No secrets in the file</dt><dd>The configuration only says which variable or file has them, so it can live in Git.</dd></div>
-          <div><dt>Saved first, sent later</dt><dd>Every alert is on disk before it goes out. If Telegram is down, Alertfold tries again for about a day.</dd></div>
+          <div><dt>Saved first, sent later</dt><dd>Every alert is on disk before it goes out. If your chat or mail server is down, Alertfold tries again for about a day.</dd></div>
           <div><dt>Very little to attack</dt><dd>One program in Rust, with unsafe code forbidden in ours. Its container has no shell and does not run as root.</dd></div>
         </dl>
         <p class="honest"><b>What it cannot do:</b> tell you that its own server is down. Run it away from what it watches. It has two health checks, so that something outside can watch it.</p>
@@ -112,7 +120,7 @@ create_topics = true`;
     <section class="wrap" id="setup">
       <div class="head">
         <h2>One program, one file</h2>
-        <p>There is no database to run. This is a complete configuration.</p>
+        <p>There is no database to run. This is a complete configuration, here with Telegram. With email or a webhook, only the last block changes.</p>
       </div>
       <div class="setup">
         <pre tabindex="0"><code>{config}</code></pre>

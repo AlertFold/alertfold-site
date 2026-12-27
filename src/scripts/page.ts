@@ -1,3 +1,5 @@
+import { routes } from '../data/channels';
+
 // The sheet folds once by itself. After that, it is in the visitor's hands.
 const sheet = document.querySelector<HTMLElement>('#sheet');
 const slider = document.querySelector<HTMLInputElement>('#fold');
@@ -90,4 +92,20 @@ if (live) {
     moves[move]?.();
     show();
   });
+}
+
+// What goes where, and how to write it.
+const board = document.querySelector<HTMLElement>('#routes');
+if (board) {
+  const boxes = [...board.querySelectorAll<HTMLInputElement>('[data-channel]')];
+  const write = () => {
+    const choice: Record<string, string[]> = {};
+    for (const box of boxes) {
+      const natures = (choice[box.dataset.channel!] ??= []);
+      if (box.checked) natures.push(box.value);
+    }
+    board.querySelector('[data-routes]')!.textContent = routes(choice, boxes.length / Object.keys(choice).length);
+  };
+  board.addEventListener('change', write);
+  write();
 }

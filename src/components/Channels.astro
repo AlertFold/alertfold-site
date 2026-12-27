@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { names, type Nature } from '../data/night';
+import { channels, routes, start } from '../data/channels';
+const natures = Object.keys(names) as Nature[];
+---
+<div class="channels" id="routes">
+  <fieldset class="matrix">
+    <legend class="sr">Choose which topics go to each channel</legend>
+    <span></span>
+    {channels.map((c) => <b class="to">{c.name}</b>)}
+    {natures.map((nature) => (
+      <>
+        <div class:list={['kind', `paper-${nature}`]}><span class="tab"><Icon nature={nature} /></span><b>{names[nature]}</b></div>
+        {channels.map((c) => (
+          <label class:list={['cell', `paper-${nature}`]}>
+            <input type="checkbox" data-channel={c.id} value={nature} checked={start[c.id].includes(nature)} aria-label={`${names[nature]} to ${c.name}`} />
+            <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 6v12M6 12h12"></path><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg>
+          </label>
+        ))}
+      </>
+    ))}
+  </fieldset>
+  <div class="routes">
+    <h3>What you write for that</h3>
+    <pre tabindex="0"><code data-routes>{routes(start, natures.length)}</code></pre>
+  </div>
+</div>
+<dl class="facts about">
+  {channels.map((c) => <div><dt>{c.name}</dt><dd>{c.about}</dd></div>)}
+</dl>
+<p class="planned">Slack and Discord are planned. The page on your server always has every alert.</p>

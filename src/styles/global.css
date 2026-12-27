@@ -140,6 +140,27 @@ main > .wrap + .wrap { padding-top: 0; }
 .topics:has([value=update]:checked) .chat-update,
 .topics:has([value=task]:checked) .chat-task { visibility: visible; }
 .from { margin-bottom: auto; color: #fff; font-size: 1.125rem; font-weight: 600; }
+/* Topics against channels. A chosen cell takes the colour of its topic. */
+.channels { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 3rem; align-items: stretch; }
+.matrix { display: grid; grid-template-columns: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; border: 0; }
+.to { align-self: end; padding: 0 0 .7rem .1rem; font: 400 1.05rem/1.2 var(--display); }
+.kind { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 4.1rem; background: #fff; }
+.kind b { font-size: 1.1rem; font-weight: 600; }
+.cell { position: relative; display: grid; place-items: center; background: #fff; color: #17268c70; cursor: pointer; transition: background-color .15s; }
+.cell:hover { background: #f1f4f7; color: var(--ink); }
+.cell input { position: absolute; opacity: 0; }
+.cell:has(:checked) { background: var(--solid); color: #fff; }
+.cell:has(:focus-visible) { outline: 3px solid #ff9d2e; outline-offset: -3px; }
+.cell .icon { width: 1.7rem; height: 1.7rem; }
+.cell path + path, .cell :checked + .icon path:first-child { display: none; }
+.cell :checked + .icon path + path { display: inline; stroke-width: 2.6; }
+.routes { display: grid; grid-template-rows: auto 1fr; }
+.routes h3 { padding-bottom: .7rem; }
+.routes pre { min-height: 25.2rem; padding: 1.5rem; font-size: .875rem; }
+.facts.about { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 2.5rem; }
+.facts.about dd { color: var(--soft); }
+.planned { margin-top: 2rem; color: var(--soft); }
+
 /* A message, as a sheet with its corner folded. */
 .msg { --corner: 1.15rem; position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: .15rem 1rem; padding: 1.25rem 1.4rem 1.35rem; background: #fff; color: var(--ink); line-height: 1.35; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corner)), calc(100% - var(--corner)) 100%, 0 100%); }
 .msg::after { content: ''; position: absolute; right: 0; bottom: 0; width: var(--corner); height: var(--corner); background: var(--haze); }
@@ -213,7 +234,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .lost { display: grid; place-content: center; justify-items: start; gap: 1.4rem; min-height: 100svh; padding: 1.5rem; }
 
 @media (max-width: 60rem) {
-  .opening, .head, .live, .anything, .setup, .topics { grid-template-columns: minmax(0, 1fr); }
+  .opening, .head, .live, .anything, .setup, .topics, .channels, .facts.about { grid-template-columns: minmax(0, 1fr); }
   .opening { gap: 1.5rem; padding-block: 1.5rem 3rem; }
   .live, .anything, .setup { gap: 2.25rem; }
   .head { margin-bottom: 2.25rem; }
@@ -225,6 +246,11 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .bar .small { margin-left: auto; }
   .stage { min-height: 46rem; }
   .chats { min-height: 0; }
+  .matrix { grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr)); }
+  .to { font: 600 .95rem/1.2 var(--text); text-align: center; }
+  .kind { grid-template-columns: .5rem minmax(0, 1fr); gap: .6rem; min-height: 3.25rem; }
+  .kind .icon { display: none; }
+  .kind b { font-size: .95rem; }
   .from { margin-bottom: .25rem; }
   .msg { grid-template-columns: 2rem minmax(0, 1fr) auto; column-gap: .75rem; padding: 1rem 1rem 1.25rem; }
   .mark { width: 2rem; height: 2rem; }
