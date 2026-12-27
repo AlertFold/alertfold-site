@@ -1,52 +1,46 @@
 ---
 import Icon from './Icon.astro';
-import Mark, { type State } from './Mark.astro';
 import { names, type Nature } from '../data/night';
 
-/** From midnight to seven, in minutes. Without an end, it is still open. */
+/** From midnight to seven, in minutes. */
 const END = 7 * 60;
-const lanes: Record<Nature, { from: number; to?: number }[]> = {
-  outage: [{ from: 112, to: 116 }, { from: 134, to: 151 }],
-  degradation: [{ from: 40, to: 52 }, { from: 128, to: 160 }, { from: 145 }],
-  security: [{ from: 63, to: 63 }, { from: 211, to: 211 }, { from: 220, to: 262 }, { from: 305, to: 305 }],
-  vulnerability: [{ from: 250 }],
-  update: [{ from: 302, to: 302 }, { from: 309, to: 309 }],
-  task: [{ from: 180, to: 206 }, { from: 372 }],
+type Lane = { over: [from: number, to: number][]; rest: string; open?: { from: number; title: string; about: string } };
+const lanes: Record<Nature, Lane> = {
+  outage: { over: [[112, 116], [134, 151]], rest: '2, both resolved' },
+  degradation: { over: [[40, 52], [96, 118]], rest: '', open: { from: 145, title: 'Disk space is low on db-2', about: 'Since 02:25. Ana is on it' } },
+  security: { over: [[63, 63], [205, 205], [220, 262], [305, 305]], rest: '4, all resolved' },
+  vulnerability: { over: [], rest: '', open: { from: 250, title: 'nginx 1.30.9 fixes 2 critical', about: 'Since 04:10, from Trivy' } },
+  update: { over: [[302, 302], [314, 314]], rest: '2 new versions' },
+  task: { over: [[180, 206]], rest: '', open: { from: 372, title: 'Backup of db-1 failed', about: 'Since 06:12, from your script' } },
 };
-const open: { state: State; title: string; about: string; who?: string }[] = [
-  { state: 'critical', title: 'nginx 1.30.8: 1.30.9 fixes 2 critical', about: 'Since 04:10, from Trivy' },
-  { state: 'warning', title: 'Disk space is low on db-2', about: 'Since 02:25, from Alertmanager', who: 'Ana is on it' },
-  { state: 'warning', title: 'Backup of db-1 failed', about: 'Since 06:12, from your script' },
-];
 const hours = [0, 1, 2, 3, 4, 5, 6];
 const at = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-const said = (nature: Nature) => {
-  const now = lanes[nature].filter((bar) => bar.to === undefined).length;
-  return now ? `${now} open` : 'None open';
-};
+const said = ({ over, open }: Lane) =>
+  [...over.map(([from, to]) => (to === from ? `at ${at(from)}` : `from ${at(from)} to ${at(to)}`)), ...(open ? [`open since ${at(open.from)}`] : [])].join(', ');
 ---
 <figure class="night">
-  <div class="lanes">
-    {(Object.keys(lanes) as Nature[]).map((nature) => (
+  <div class="lane clock">
+    <div aria-hidden="true">{hours.map((hour) => <span>{at(hour * 60)}</span>)}</div>
+    <b>Still open at 07:00</b>
+  </div>
+  {(Object.keys(lanes) as Nature[]).map((nature) => {
+    const lane = lanes[nature];
+    return (
       <div class:list={['lane', `paper-${nature}`]}>
         <span class="tab"><Icon nature={nature} /></span>
-        <b>{names[nature]}</b>
-        <svg class="strip" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none" role="img" aria-label={lanes[nature].map(({ from, to }) => to === undefined ? `open since ${at(from)}` : to === from ? `at ${at(from)}` : `from ${at(from)} to ${at(to)}`).join(', ')}>
-          {hours.slice(1).map((hour) => <path class="hour" d={`M${hour * 60} 0v10`}></path>)}
-          {lanes[nature].map(({ from, to = END }) => <rect class:list={[to < END && 'over']} x={from} y="2" width={Math.max(4, to - from)} height="6"></rect>)}
-        </svg>
-        <small>{said(nature)}</small>
+        <b class="kind">{names[nature]}</b>
+        <div class="strip" role="img" aria-label={said(lane)}>
+          <svg class="hours" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none">{hours.map((hour) => <path d={`M${hour * 60} 0v10`}></path>)}</svg>
+          <svg class="bars" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none">
+            {lane.over.map(([from, to]) => <rect class="over" x={from} y="2.6" width={Math.max(4, to - from)} height="4.8"></rect>)}
+            {lane.open && <rect x={lane.open.from} y="0" width={END - lane.open.from} height="10"></rect>}
+          </svg>
+        </div>
+        {lane.open
+          ? <div class="still"><b>{lane.open.title}</b><span>{lane.open.about}</span></div>
+          : <small>{lane.rest}</small>}
       </div>
-    ))}
-    <div class="lane clock" aria-hidden="true"><span></span><span></span><div>{hours.map((hour) => <span>{at(hour * 60)}</span>)}</div></div>
-  </div>
-  <div class="open">
-    <h3>Still open at seven</h3>
-    <ul>
-      {open.map(({ state, title, about, who }) => (
-        <li><Mark state={state} /><div><b>{title}</b><span>{about}</span>{who && <em>{who}</em>}</div></li>
-      ))}
-    </ul>
-  </div>
+    );
+  })}
   <figcaption>A simple drawing of the page, with invented alerts.</figcaption>
 </figure>
