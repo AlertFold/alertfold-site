@@ -2,10 +2,10 @@
 title: "fail2ban"
 description: "Receive a notice for every address that fail2ban bans."
 sidebar:
-  order: 12
+  order: 13
 ---
 
-<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
 
 Create `/etc/fail2ban/action.d/alertfold.conf`:
 

@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
 
 Email works through any SMTP server or [Resend](https://resend.com). It makes a good
 backup for a chat destination. This example only emails critical alerts:
