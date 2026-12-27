@@ -108,6 +108,7 @@ create_topics = true`;
         <thead><tr><th scope="col">Tool</th><th scope="col">Tells you about</th><th scope="col">Goes to</th></tr></thead>
         <tbody>{sources.map(([tool, about, to]) => <tr><th scope="row">{tool}</th><td>{about}</td><td>{to}</td></tr>)}</tbody>
       </table>
+      <p class="planned">More tools are on the way.</p>
       <div class="anything">
         <div>
           <h3>And anything that can send JSON</h3>
