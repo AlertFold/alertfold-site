@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import FoldingSheet from '../components/FoldingSheet.astro';
 import LiveMessage from '../components/LiveMessage.astro';
 import Logo from '../components/Logo.astro';
+import Night from '../components/Night.astro';
 import Topics from '../components/Topics.astro';
 import { email, repository, tagline } from '../data/site';
 
@@ -83,6 +84,14 @@ create_topics = true`;
         <p>The message changes while the problem does. Press the buttons to try it. Not every channel can do all of this: an email cannot change, so you get one when it starts and one when it ends.</p>
       </div>
       <LiveMessage />
+    </section>
+
+    <section class="wrap" id="page">
+      <div class="head">
+        <h2>See how the night went</h2>
+        <p>Your server has a page with every alert: what is still open, what happened at the same time, and who is on it. You can take an alert or silence it from there too.</p>
+      </div>
+      <Night />
     </section>
 
     <section class="wrap" id="tools">

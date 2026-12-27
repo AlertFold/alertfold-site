@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import Mark, { type State } from './Mark.astro';
+import { names, type Nature } from '../data/night';
+
+/** From midnight to seven, in minutes. Without an end, it is still open. */
+const END = 7 * 60;
+const lanes: Record<Nature, { from: number; to?: number }[]> = {
+  outage: [{ from: 112, to: 116 }, { from: 134, to: 151 }],
+  degradation: [{ from: 40, to: 52 }, { from: 128, to: 160 }, { from: 145 }],
+  security: [{ from: 63, to: 63 }, { from: 211, to: 211 }, { from: 220, to: 262 }, { from: 305, to: 305 }],
+  vulnerability: [{ from: 250 }],
+  update: [{ from: 302, to: 302 }, { from: 309, to: 309 }],
+  task: [{ from: 180, to: 206 }, { from: 372 }],
+};
+const open: { state: State; title: string; about: string; who?: string }[] = [
+  { state: 'critical', title: 'nginx 1.30.8: 1.30.9 fixes 2 critical', about: 'Since 04:10, from Trivy' },
+  { state: 'warning', title: 'Disk space is low on db-2', about: 'Since 02:25, from Alertmanager', who: 'Ana is on it' },
+  { state: 'warning', title: 'Backup of db-1 failed', about: 'Since 06:12, from your script' },
+];
+const hours = [0, 1, 2, 3, 4, 5, 6];
+const at = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+const said = (nature: Nature) => {
+  const now = lanes[nature].filter((bar) => bar.to === undefined).length;
+  return now ? `${now} open` : 'None open';
+};
+---
+<figure class="night">
+  <div class="lanes">
+    {(Object.keys(lanes) as Nature[]).map((nature) => (
+      <div class:list={['lane', `paper-${nature}`]}>
+        <span class="tab"><Icon nature={nature} /></span>
+        <b>{names[nature]}</b>
+        <svg class="strip" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none" role="img" aria-label={lanes[nature].map(({ from, to }) => to === undefined ? `open since ${at(from)}` : to === from ? `at ${at(from)}` : `from ${at(from)} to ${at(to)}`).join(', ')}>
+          {hours.slice(1).map((hour) => <path class="hour" d={`M${hour * 60} 0v10`}></path>)}
+          {lanes[nature].map(({ from, to = END }) => <rect class:list={[to < END && 'over']} x={from} y="2" width={Math.max(4, to - from)} height="6"></rect>)}
+        </svg>
+        <small>{said(nature)}</small>
+      </div>
+    ))}
+    <div class="lane clock" aria-hidden="true"><span></span><span></span><div>{hours.map((hour) => <span>{at(hour * 60)}</span>)}</div></div>
+  </div>
+  <div class="open">
+    <h3>Still open at seven</h3>
+    <ul>
+      {open.map(({ state, title, about, who }) => (
+        <li><Mark state={state} /><div><b>{title}</b><span>{about}</span>{who && <em>{who}</em>}</div></li>
+      ))}
+    </ul>
+  </div>
+  <figcaption>A simple drawing of the page, with invented alerts.</figcaption>
+</figure>

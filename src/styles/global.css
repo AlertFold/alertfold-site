@@ -208,6 +208,27 @@ main > .wrap + .wrap { padding-top: 0; }
 .bench dd { font: 400 1.6rem/1.2 var(--display); }
 .log { min-height: 4.5em; margin-top: 1rem; color: var(--soft); }
 
+/* The night, one lane for each topic. What is over is lighter. */
+.night { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); margin: 0; background: #fff; }
+.lanes { border-right: 1px solid var(--line); }
+.lane { display: grid; grid-template-columns: 3.75rem 9.5rem minmax(0, 1fr) 6.5rem; gap: 1rem; align-items: center; min-height: 3.9rem; border-bottom: 1px solid var(--line); }
+.lane b, .open b { font-weight: 600; }
+.strip { width: 100%; height: 100%; }
+.lane rect { fill: var(--solid); }
+.lane .over { opacity: .45; }
+.hour { fill: none; stroke: var(--line); vector-effect: non-scaling-stroke; }
+.lane small, .open span, .clock { color: var(--soft); font-size: .95rem; }
+.clock { min-height: 2.6rem; border: 0; font-variant-numeric: tabular-nums; }
+.clock div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.clock div span { white-space: nowrap; }
+.open { padding: 1.6rem 1.75rem; }
+.open ul { display: grid; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.open li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; line-height: 1.35; }
+.open li > div { display: grid; gap: .15rem; }
+.open li > .mark, .open li > .mark span { color: #fff; }
+.open em { font-style: normal; font-weight: 600; }
+.night figcaption { grid-column: 1 / -1; padding: .9rem 1.75rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .95rem; }
+
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 1.05rem 1.5rem 1.05rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 thead th { padding-top: 0; color: var(--soft); font-weight: 400; }
@@ -240,7 +261,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .routes pre { height: 25rem; min-height: 0; }
 }
 @media (max-width: 60rem) {
-  .opening, .head, .live, .anything, .setup, .topics, .facts.about { grid-template-columns: minmax(0, 1fr); }
+  .opening, .head, .live, .anything, .setup, .topics, .facts.about, .night { grid-template-columns: minmax(0, 1fr); }
+  .lanes { border: 0; }
   .opening { gap: 1.5rem; padding-block: 1.5rem 3rem; }
   .live, .anything, .setup { gap: 2.25rem; }
   .head { margin-bottom: 2.25rem; }
@@ -275,6 +297,17 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .msg { grid-template-columns: 2rem minmax(0, 1fr) auto; column-gap: .75rem; padding: 1rem 1rem 1.25rem; }
   .mark { width: 2rem; height: 2rem; }
   .msg > b, .phone .msg > b { font-size: 1.2rem; }
+  .lane { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0 .8rem; padding-right: .9rem; }
+  .lane .tab { grid-row: 1 / 3; }
+  .lane b { padding-top: .5rem; }
+  .lane small { grid-area: 1 / 3; padding-top: .5rem; }
+  .strip { grid-area: 2 / 2 / 3 / 4; height: 1.9rem; margin-bottom: .3rem; }
+  .clock { min-height: 2rem; }
+  .clock > span:nth-child(2) { display: none; }
+  .clock div { grid-area: 1 / 2 / 2 / 4; }
+  .clock div span:nth-child(even) { visibility: hidden; }
+  .open { padding: 1.25rem 1rem; }
+  .night figcaption { padding-inline: 1rem; }
   .phone { min-height: 24rem; padding: 1.5rem 1rem; }
   .stage { --tile: 3.6rem; }
   .raw { padding-right: .6rem; column-gap: .55rem; }
