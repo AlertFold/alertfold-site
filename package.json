@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro check && pnpm types && tsc -p worker && astro build",
     "preview": "astro preview",
-    "deploy": "pnpm build && wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "deploy": "node scripts/ready.mjs && pnpm build && wrangler deploy && wrangler d1 migrations apply DB --remote",
     "types": "wrangler types worker/worker-configuration.d.ts",
     "serve": "pnpm build && wrangler d1 migrations apply DB --local && wrangler dev --port 4391",
     "test": "node --test test/"

@@ -1,0 +1,10 @@
+---
+import Logo from './Logo.astro';
+import { email } from '../data/site';
+---
+<footer class="wrap">
+  <a class="brand" href="/" aria-label="Alertfold, home"><Logo />Alertfold</a>
+  <nav class="links" aria-label="Policies">
+    <a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/security">Report a vulnerability</a><a href={`mailto:${email}`}>{email}</a>
+  </nav>
+</footer>

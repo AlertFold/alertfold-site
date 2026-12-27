@@ -1,0 +1,29 @@
+---
+import Policy from '../components/Policy.astro';
+import { securityEmail } from '../data/site';
+---
+<Policy title="Report a vulnerability" summary="If you find a way to break Alertfold or this website, tell us first and in private. Thank you.">
+  <h2>How to tell us</h2>
+  <p>Write to <a href={`mailto:${securityEmail}`}>{securityEmail}</a>. Please do not open a public issue about it. It helps us to know:</p>
+  <ul>
+    <li>What can be done with it, and by whom.</li>
+    <li>The steps to repeat it, or a small example.</li>
+    <li>The version, and the part of the configuration that matters, without its secrets.</li>
+  </ul>
+
+  <h2>What we do</h2>
+  <p>We tell you that we got it, whether we could repeat it, and when it is fixed. Once there is a fixed version we publish what happened, with your name if you want.</p>
+  <p>Please give us time to fix it before you publish it. There is no paid reward.</p>
+
+  <h2>What you can test</h2>
+  <p>The program, on a server of your own. On this website, only what does not harm it or other people.</p>
+  <ul>
+    <li>Do not overload anything or send spam.</li>
+    <li>Do not look at, change or keep data of other people. If you come across it, stop and tell us.</li>
+    <li>Do not try to trick people, or attack Cloudflare, Telegram or other services.</li>
+  </ul>
+  <p>If you act in good faith and follow this page, we will not take legal action against you for it.</p>
+
+  <h2>Which versions</h2>
+  <p>We fix the latest one.</p>
+</Policy>

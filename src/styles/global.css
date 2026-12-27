@@ -58,11 +58,17 @@ button.button:disabled { opacity: .6; cursor: default; }
 .notify.wrong .note, .notify.done .note { font-weight: 600; }
 .notify.done :is(label, .line) { display: none; }
 .notify.done .note { font-size: 1.25rem; }
-.text { max-width: 44rem; padding-block: 1.5rem 5rem; }
-.text h1 { margin: 4rem 0 0; }
-.text h2 { margin: 2.5rem 0 .6rem; font: 600 1.375rem/1.2 var(--text); letter-spacing: 0; }
-.text p + p { margin-top: .9rem; }
-.links { display: flex; gap: 1.5rem; }
+.policy-head { padding-block: 3rem 3.5rem; }
+.policy-head p { max-width: 40rem; margin-top: 1.2rem; font-size: 1.25rem; line-height: 1.45; }
+.text { padding-block: 1rem 5rem; }
+.text > * { max-width: 42rem; }
+.text h2 { margin: 2.75rem 0 .6rem; font: 600 1.375rem/1.2 var(--text); letter-spacing: 0; }
+.text p + p, .text ul + p { margin-top: .9rem; }
+.text ul { display: grid; gap: .4rem; margin: .7rem 0 0; padding-left: 1.3rem; }
+.text b { font-weight: 600; }
+.text .changed { margin-top: 3.5rem; color: var(--soft); }
+.links { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; }
+.text + footer { border-top: 1px solid var(--line); }
 
 /* Ink on paper, with two large folds. */
 .ink { position: relative; isolation: isolate; background: var(--ink); color: #fff; }

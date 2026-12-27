@@ -3,8 +3,8 @@ import '@fontsource-variable/special-gothic/wdth.css';
 import '@fontsource/special-gothic-expanded-one/latin-400.css';
 import '../styles/global.css';
 import { description } from '../data/site';
-interface Props { title: string; index?: boolean }
-const { title, index = true } = Astro.props;
+interface Props { title: string; index?: boolean; about?: string }
+const { title, index = true, about = description } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -12,14 +12,14 @@ const { title, index = true } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={about} />
     {!index && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#17268c" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={about} />
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline src="/js.js"></script>

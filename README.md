@@ -23,5 +23,7 @@ pnpm run deploy # publishes it
 - **The form:** `worker/index.ts` keeps the addresses in D1, table `waiting`. It is
   tested with `pnpm test` while `pnpm serve` runs. After the email of the first
   version, delete them: `/privacy` promises it.
+- **Policies:** `/privacy`, `/terms` and `/security`. Set `owner` in
+  `src/data/site.ts`, or it does not deploy. Renew `security.txt` before it expires.
 - **Claims:** say only what Alertfold does today. No invented numbers, logos or
   quotes.

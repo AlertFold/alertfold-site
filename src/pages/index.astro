@@ -1,11 +1,12 @@
 ---
 import Base from '../components/Base.astro';
+import Footer from '../components/Footer.astro';
 import FoldingSheet from '../components/FoldingSheet.astro';
 import LiveMessage from '../components/LiveMessage.astro';
 import Logo from '../components/Logo.astro';
 import Notify from '../components/Notify.astro';
 import Topics from '../components/Topics.astro';
-import { email, repository, tagline } from '../data/site';
+import { repository, tagline } from '../data/site';
 
 const sources = [
   ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
@@ -132,10 +133,6 @@ create_topics = true`;
       </div>
     </section>
   </main>
-  <footer class="wrap">
-    <span class="brand"><Logo />Alertfold</span>
-    <p>This page sets no cookies and loads nothing from other sites.</p>
-    <span class="links"><a href="/privacy">Privacy</a><a href={`mailto:${email}`}>{email}</a></span>
-  </footer>
+  <Footer />
 </Base>
 <script src="../scripts/page.ts"></script>
