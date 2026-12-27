@@ -1,46 +1,97 @@
 ---
 import Icon from './Icon.astro';
+import Mark, { type State } from './Mark.astro';
 import { names, type Nature } from '../data/night';
 
 /** From midnight to seven, in minutes. */
 const END = 7 * 60;
-type Lane = { over: [from: number, to: number][]; rest: string; open?: { from: number; title: string; about: string } };
+/** Without an end it is still open, and with the same one it was a notice. */
+type Alert = { from: number; to?: number; title: string; detail: string; tool: string; state?: State };
+type Lane = { alerts: Alert[]; rest?: string; about?: string };
 const lanes: Record<Nature, Lane> = {
-  outage: { over: [[112, 116], [134, 151]], rest: '2, both resolved' },
-  degradation: { over: [[40, 52], [96, 118]], rest: '', open: { from: 145, title: 'Disk space is low on db-2', about: 'Since 02:25. Ana is on it' } },
-  security: { over: [[63, 63], [205, 205], [220, 262], [305, 305]], rest: '4, all resolved' },
-  vulnerability: { over: [], rest: '', open: { from: 250, title: 'nginx 1.30.9 fixes 2 critical', about: 'Since 04:10, from Trivy' } },
-  update: { over: [[302, 302], [314, 314]], rest: '2 new versions' },
-  task: { over: [[180, 206]], rest: '', open: { from: 372, title: 'Backup of db-1 failed', about: 'Since 06:12, from your script' } },
+  outage: {
+    rest: '2, both resolved',
+    alerts: [
+      { from: 112, to: 116, title: 'api is failing', detail: 'No answer after 10 seconds', tool: 'Gatus' },
+      { from: 134, to: 151, title: 'shop is failing', detail: 'Status 503', tool: 'Gatus' },
+    ],
+  },
+  degradation: {
+    about: 'Since 02:25. Ana is on it',
+    alerts: [
+      { from: 40, to: 52, title: 'High load on app-1', detail: 'Load of 14 with 8 processors', tool: 'Alertmanager' },
+      { from: 96, to: 118, title: 'shop is slow', detail: 'Half of the pages take over 2 seconds', tool: 'Alertmanager' },
+      { from: 145, title: 'Disk space is low on db-2', detail: '8% left, 14 GB', tool: 'Alertmanager', state: 'warning' },
+    ],
+  },
+  security: {
+    rest: '4, all resolved',
+    alerts: [
+      { from: 63, to: 63, title: 'One address banned on gateway', detail: 'Failed logins over SSH', tool: 'fail2ban' },
+      { from: 205, to: 205, title: 'One address banned on gateway', detail: 'Failed logins over SSH', tool: 'fail2ban' },
+      { from: 220, to: 262, title: 'Many failed logins on gateway', detail: '64 in 10 minutes', tool: 'Alertmanager' },
+      { from: 305, to: 305, title: 'One address banned on gateway', detail: 'Failed logins over SSH', tool: 'fail2ban' },
+    ],
+  },
+  vulnerability: {
+    about: 'Since 04:10, from Trivy',
+    alerts: [{ from: 250, title: 'nginx 1.30.9 fixes 2 critical', detail: 'web-1 runs 1.30.8', tool: 'Trivy', state: 'critical' }],
+  },
+  update: {
+    rest: '2 new versions',
+    alerts: [
+      { from: 302, to: 302, title: 'Grafana 13.0.15 is out', detail: 'You run 13.0.14', tool: 'Diun' },
+      { from: 314, to: 314, title: 'PostgreSQL 18.4 is out', detail: 'You run 18.3', tool: 'Diun' },
+    ],
+  },
+  task: {
+    about: 'Since 06:12, from your script',
+    alerts: [
+      { from: 180, to: 206, title: 'Backup of db-2 failed', detail: 'It worked the second time', tool: 'your script' },
+      { from: 372, title: 'Backup of db-1 failed', detail: 'Exit status 1', tool: 'your script', state: 'warning' },
+    ],
+  },
 };
 const hours = [0, 1, 2, 3, 4, 5, 6];
 const at = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-const said = ({ over, open }: Lane) =>
-  [...over.map(([from, to]) => (to === from ? `at ${at(from)}` : `from ${at(from)} to ${at(to)}`)), ...(open ? [`open since ${at(open.from)}`] : [])].join(', ');
+const when = ({ from, to }: Alert) =>
+  to === undefined ? `Open since ${at(from)}` : to === from ? `At ${at(from)}` : `From ${at(from)} to ${at(to)}, ${to - from} minutes`;
+const state = ({ from, to, state }: Alert): State => state ?? (to === from ? 'info' : 'done');
 ---
-<figure class="night">
+<figure class="night" data-night>
   <div class="lane clock">
     <div aria-hidden="true">{hours.map((hour) => <span>{at(hour * 60)}</span>)}</div>
     <b>Still open at 07:00</b>
   </div>
   {(Object.keys(lanes) as Nature[]).map((nature) => {
-    const lane = lanes[nature];
+    const { alerts, rest, about } = lanes[nature];
+    const open = alerts.find((alert) => alert.to === undefined);
     return (
-      <div class:list={['lane', `paper-${nature}`]}>
+      <div class:list={['lane', `paper-${nature}`]} data-lane>
         <span class="tab"><Icon nature={nature} /></span>
         <b class="kind">{names[nature]}</b>
-        <div class="strip" role="img" aria-label={said(lane)}>
-          <svg class="hours" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none">{hours.map((hour) => <path d={`M${hour * 60} 0v10`}></path>)}</svg>
-          <svg class="bars" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none">
-            {lane.over.map(([from, to]) => <rect class="over" x={from} y="2.6" width={Math.max(4, to - from)} height="4.8"></rect>)}
-            {lane.open && <rect x={lane.open.from} y="0" width={END - lane.open.from} height="10"></rect>}
+        <div class="strip" data-strip role="group" aria-label={`${names[nature]}: ${alerts.map((alert) => `${alert.title}, ${when(alert).toLowerCase()}`).join('. ')}`}>
+          <svg class="hours" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none" aria-hidden="true">{hours.map((hour) => <path d={`M${hour * 60} 0v10`}></path>)}</svg>
+          <svg class="bars" viewBox={`0 0 ${END} 10`} preserveAspectRatio="none" aria-hidden="true">
+            {alerts.map((alert) => {
+              const { from, to } = alert;
+              const over = to !== undefined;
+              return <rect class:list={[over && 'over']} x={from} y={over ? 2.6 : 0} width={over ? Math.max(4, to - from) : END - from} height={over ? 4.8 : 10} data-title={alert.title} data-detail={alert.detail} data-when={when(alert)} data-tool={`From ${alert.tool}`} data-state={state(alert)}></rect>;
+            })}
           </svg>
         </div>
-        {lane.open
-          ? <div class="still"><b>{lane.open.title}</b><span>{lane.open.about}</span></div>
-          : <small>{lane.rest}</small>}
+        {open
+          ? <div class="still" data-still><b>{open.title}</b><span>{about}</span></div>
+          : <small>{rest}</small>}
       </div>
     );
   })}
-  <figcaption>A simple drawing of the page, with invented alerts.</figcaption>
+  <div class="peek" data-peek role="status" hidden>
+    <Mark state="critical" /><Mark state="warning" /><Mark state="info" /><Mark state="done" />
+    <b data-title></b>
+    <span data-detail></span>
+    <span data-when></span>
+    <small data-tool></small>
+  </div>
+  <figcaption>A simple drawing of the page, with invented alerts. <span data-hint hidden>Choose a bar to see its alert.</span></figcaption>
 </figure>

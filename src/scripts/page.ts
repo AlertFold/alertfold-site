@@ -1,4 +1,5 @@
 import { routes } from '../data/channels';
+import './night';
 
 // The sheet folds once by itself. After that, it is in the visitor's hands.
 const sheet = document.querySelector<HTMLElement>('#sheet');
