@@ -2,10 +2,10 @@
 title: "Beszel"
 description: "Receive server and container alerts from Beszel."
 sidebar:
-  order: 5
+  order: 6
 ---
 
-<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
 
 In Beszel, go to **Settings → Notifications** and add this webhook URL. You can test it
 from the same page:

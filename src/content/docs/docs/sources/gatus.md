@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
 
 Add a custom alerting provider to the Gatus configuration:
 

@@ -2,10 +2,10 @@
 title: "Trivy"
 description: "Track vulnerabilities in your container images."
 sidebar:
-  order: 8
+  order: 9
 ---
 
-<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
 
 Scan each image and send the JSON report:
 

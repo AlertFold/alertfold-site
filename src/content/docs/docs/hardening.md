@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
 
 ## Securing the web interface
 

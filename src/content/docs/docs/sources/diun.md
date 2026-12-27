@@ -2,10 +2,10 @@
 title: "Diun"
 description: "Get notified about new versions of your container images."
 sidebar:
-  order: 9
+  order: 10
 ---
 
-<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
 
 Add a webhook notifier to the Diun configuration:
 

@@ -2,10 +2,10 @@
 title: "CrowdSec"
 description: "Receive CrowdSec decisions and monitor its health."
 sidebar:
-  order: 10
+  order: 11
 ---
 
-<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
 
 Create `/etc/crowdsec/notifications/alertfold.yaml`:
 

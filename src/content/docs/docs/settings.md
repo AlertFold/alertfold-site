@@ -50,7 +50,7 @@ Either `password` or `no_password = true` is required.
 | Setting | Default | Description |
 |---|---|---|
 | `name` | Required | Letters, digits, `-` and `_` |
-| `kind` | Required | `events`, `jobs`, `alertmanager`, `gatus`, `beszel`, `healthchecks`, `github`, `trivy`, `diun`, `crowdsec` or `fail2ban` |
+| `kind` | Required | `events`, `jobs`, `alertmanager`, `gatus`, `uptimekuma`, `beszel`, `healthchecks`, `github`, `trivy`, `diun`, `crowdsec` or `fail2ban` |
 | `token` | Required | Secret. At least 16 characters, unique for each source |
 | `nature` | Depends on `kind` | Nature of alerts that don't specify one |
 | `allowed_natures` | All | Natures the source can send. Only for `events` |

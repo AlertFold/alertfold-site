@@ -2,10 +2,10 @@
 title: "GitHub"
 description: "Receive Dependabot, code scanning, secret scanning and workflow alerts."
 sidebar:
-  order: 7
+  order: 8
 ---
 
-<!-- From Alertfold 6281a6c0b595, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
 
 In your repository, go to **Settings → Webhooks** and add a webhook:
 
