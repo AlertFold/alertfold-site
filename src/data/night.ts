@@ -8,20 +8,20 @@ export const names: Record<Nature, string> = {
   task: 'Tasks',
 };
 
-/** What each tool said, again and again. */
-const said: Record<Nature, string[]> = {
+/** What each tool said, again and again: who, what, and the noise around it. */
+const said: Record<Nature, [tool: string, what: string, noise: string][]> = {
   outage: [
-    '[CRITICAL] Health check for shop has failed 3 times in a row: [STATUS] (503) == 200',
-    '[CRITICAL] Health check for shop is still failing: [STATUS] (503) == 200, [CONNECTED] == true',
+    ['Gatus', 'shop has failed 3 times in a row', '[STATUS] (503) == 200'],
+    ['Gatus', 'shop is still failing', '[STATUS] (503) == 200, [CONNECTED] == true'],
   ],
   degradation: [
-    '[FIRING:1] DiskSpaceLow (db-2:9100 node-exporter /dev/sda1 ext4 warning) 9% available',
-    '[FIRING:1] DiskSpaceLow (db-2:9100 node-exporter /dev/sda1 ext4 warning) 8% available',
+    ['Alertmanager', 'DiskSpaceLow db-2', 'node-exporter:9100 /dev/sda1 ext4, 9% available'],
+    ['Alertmanager', 'DiskSpaceLow db-2', 'node-exporter:9100 /dev/sda1 ext4, 8% available'],
   ],
-  security: ['[FIRING:1] ManyFailedLogins (gateway sshd root critical) 64 failures in the last 10 minutes'],
-  vulnerability: ['nginx:1.30.8 (debian 13.2) Total: 2 (HIGH: 0, CRITICAL: 2) CVE-2026-1183, CVE-2026-1190'],
-  update: ['New tag found: docker.io/grafana/grafana:13.0.15 (linux/amd64) provider: docker'],
-  task: ['Cron <root@db-1> /usr/local/bin/backup.sh: upload failed, exit code 1'],
+  security: [['Alertmanager', 'ManyFailedLogins gateway', 'sshd user=root, 64 in the last 10 minutes']],
+  vulnerability: [['Trivy', 'nginx:1.30.8 CRITICAL: 2', 'debian 13.2, CVE-2026-1183, CVE-2026-1190']],
+  update: [['Diun', 'New tag grafana:13.0.15', 'docker.io/grafana/grafana linux/amd64']],
+  task: [['Script', 'backup.sh failed on db-1', '/usr/local/bin/backup.sh: exit code 1']],
 };
 
 /** What is left of them. */
@@ -44,7 +44,8 @@ function line(nature: Nature) {
   const n = (seen[nature] = (seen[nature] ?? 0) + 1);
   const time = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
   minute += [3, 8, 5, 9, 4, 10, 6][(n + minute) % 7]!;
-  return { time, text: said[nature][(n - 1) % said[nature].length]! };
+  const [tool, what, noise] = said[nature][(n - 1) % said[nature].length]!;
+  return { nature, time, tool, what, noise };
 }
 export type Line = ReturnType<typeof line>;
 

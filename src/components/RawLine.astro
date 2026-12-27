@@ -1,0 +1,6 @@
+---
+import type { Line } from '../data/night';
+interface Props { line: Line }
+const { nature, time, tool, what, noise } = Astro.props.line;
+---
+<p class:list={['raw', `paper-${nature}`]}><i></i><span class="at">{time}</span><span class="said"><b>{what}</b> {noise}</span><span class="by">{tool}</span></p>

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import RawLine from './RawLine.astro';
 import { names, sheet, total } from '../data/night';
 ---
 <div class="stage">
@@ -7,9 +8,9 @@ import { names, sheet, total } from '../data/night';
     {sheet.map(({ message, line, repeats, count }, i) => (
       <>
         <div class:list={['keep', `paper-${message.nature}`]}>
-          <p class="raw"><span>{line.time}</span> {line.text}</p>
+          <RawLine line={line} />
+          <div class="tab"><Icon nature={message.nature} /></div>
           <div class="card">
-            <div class="tab"><Icon nature={message.nature} /></div>
             <div class="what">
               <strong>{message.title}</strong>
               <span>{message.detail}</span>
@@ -20,9 +21,9 @@ import { names, sheet, total } from '../data/night';
         {repeats.length > 0 && (
           <div class:list={['pleat', `pleat-${i}`, `rows-${repeats.length}`]}>
             <div class="half down">
-              {repeats.slice(0, repeats.length / 2).map((r) => <p class="raw"><span>{r.time}</span> {r.text}</p>)}
+              {repeats.slice(0, repeats.length / 2).map((r) => <RawLine line={r} />)}
               <div class="half up">
-                {repeats.slice(repeats.length / 2).map((r) => <p class="raw"><span>{r.time}</span> {r.text}</p>)}
+                {repeats.slice(repeats.length / 2).map((r) => <RawLine line={r} />)}
               </div>
             </div>
           </div>
