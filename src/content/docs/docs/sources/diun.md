@@ -12,7 +12,7 @@ Add a webhook notifier to the Diun configuration:
 ```yaml
 notif:
   webhook:
-    endpoint: https://alerts.example.com/api/v1/events
+    endpoint: https://alerts.alertfold.com/api/v1/events
     method: POST
     headers:
       authorization: Bearer the-token

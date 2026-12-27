@@ -12,7 +12,7 @@ Add a custom alerting provider to the Gatus configuration:
 ```yaml
 alerting:
   custom:
-    url: https://alerts.example.com/api/v1/events
+    url: https://alerts.alertfold.com/api/v1/events
     method: POST
     headers:
       Authorization: Bearer ${ALERTFOLD_TOKEN}

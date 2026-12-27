@@ -9,7 +9,7 @@ sidebar:
 
 In your repository, go to **Settings → Webhooks** and add a webhook:
 
-- **Payload URL:** `https://alerts.example.com/api/v1/events`. It must be reachable from
+- **Payload URL:** `https://alerts.alertfold.com/api/v1/events`. It must be reachable from
   the internet.
 - **Content type:** `application/json`.
 - **Secret:** the token of the source. You can use the same source for several

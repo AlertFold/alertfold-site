@@ -10,7 +10,7 @@ sidebar:
 In Healthchecks, go to **Integrations** and add a webhook. Use the same settings for the
 "down" and "up" events:
 
-- **Method and URL:** `POST https://alerts.example.com/api/v1/events`
+- **Method and URL:** `POST https://alerts.alertfold.com/api/v1/events`
 - **Request headers:** `Authorization: Bearer the-token`
 - **Request body:**
 

@@ -34,7 +34,7 @@ Report the result at the end of the job:
 curl -sS --fail --retry 5 --retry-connrefused --max-time 10 -o /dev/null \
   -H "Authorization: Bearer $TOKEN" \
   --data-urlencode "job=backup-db-1" --data-urlencode "status=$?" \
-  https://alerts.example.com/api/v1/events
+  https://alerts.alertfold.com/api/v1/events
 ```
 
 | Field | Required | Description |

@@ -10,7 +10,7 @@ sidebar:
 In Uptime Kuma, go to **Settings → Notifications** and add one of type **Webhook**. You can
 test it from the same page:
 
-- **Post URL:** `https://alerts.example.com/api/v1/events`
+- **Post URL:** `https://alerts.alertfold.com/api/v1/events`
 - **Request Body:** `Preset - application/json`
 - **Additional Headers:** `{"Authorization": "Bearer the-token"}`
 

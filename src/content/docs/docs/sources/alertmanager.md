@@ -13,7 +13,7 @@ Add a webhook receiver to the Alertmanager configuration:
 receivers:
   - name: alertfold
     webhook_configs:
-      - url: https://alerts.example.com/api/v1/events
+      - url: https://alerts.alertfold.com/api/v1/events
         send_resolved: true
         http_config:
           authorization:

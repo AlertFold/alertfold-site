@@ -13,7 +13,7 @@ Scan each image and send the JSON report:
 trivy image --scanners vuln --severity HIGH,CRITICAL --list-all-pkgs=false \
   --format json --output report.json nginx:1.30.9
 curl --fail -H "Authorization: Bearer $TOKEN" --data-binary @report.json \
-  https://alerts.example.com/api/v1/events
+  https://alerts.alertfold.com/api/v1/events
 ```
 
 Alertfold opens up to two alerts per image and resolves them when a later report no

@@ -11,7 +11,7 @@ In Beszel, go to **Settings → Notifications** and add this webhook URL. You ca
 from the same page:
 
 ```
-generic://alerts.example.com/api/v1/events?template=json&@Authorization=Bearer the-token
+generic://alerts.alertfold.com/api/v1/events?template=json&@Authorization=Bearer the-token
 ```
 
 If Alertfold isn't behind TLS, add `&disabletls=yes`. If it has a private address, only

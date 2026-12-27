@@ -11,7 +11,7 @@ Scripts and other tools can send alerts through the HTTP API, using a source of 
 `events`:
 
 ```sh
-curl https://alerts.example.com/api/v1/events \
+curl https://alerts.alertfold.com/api/v1/events \
   -H "Authorization: Bearer $TOKEN" \
   -d '{"status": "firing", "key": "backup/db-1", "nature": "task",
        "severity": "critical", "title": "Backup failed"}'
@@ -20,7 +20,7 @@ curl https://alerts.example.com/api/v1/events \
 To resolve the alert, send the same key again:
 
 ```sh
-curl https://alerts.example.com/api/v1/events \
+curl https://alerts.alertfold.com/api/v1/events \
   -H "Authorization: Bearer $TOKEN" \
   -d '{"status": "resolved", "key": "backup/db-1"}'
 ```

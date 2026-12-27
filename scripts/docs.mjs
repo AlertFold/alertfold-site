@@ -90,7 +90,8 @@ const links = {
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
 for (const { page, title, description, order, parts } of pages) {
-  let text = notes(parts.map(take).join('\n\n'));
+  // Nothing may ever answer at this address: people copy it with their tokens.
+  let text = notes(parts.map(take).join('\n\n')).replaceAll('alerts.example.com', 'alerts.alertfold.com');
   text = text.replace(/\]\((?!https?:|\/)([^)]+)\)/g, (_, link) => {
     // The address of the code is not public yet: the text stays, without a link.
     if (link.startsWith('crates/')) return ']';

@@ -21,7 +21,7 @@ link to its alert:
 
 ```toml
 [web]
-url = "https://alerts.example.com"
+url = "https://alerts.alertfold.com"
 ```
 
 ## Playground
