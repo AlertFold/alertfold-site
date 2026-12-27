@@ -1,9 +1,6 @@
 export const repository = 'https://github.com/AlertFold/alertfold';
-/**
- * One switch for the whole page. Until the code is in the repository there is
- * nothing to download, so the page says so. Set it to true on that day.
- */
-export const released: boolean = false;
+/** There is a version to download. Without one, the page says that it is almost here. */
+export const released: boolean = true;
 export const email = 'hello@alertfold.com';
 export const tagline = 'Every alert, folded into the right place.';
 export const description =

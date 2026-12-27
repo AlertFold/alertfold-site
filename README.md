@@ -11,8 +11,6 @@ pnpm build     # checks types and writes dist/
 pnpm run deploy # publishes it
 ```
 
-- **When the code is public:** set `repository` in `src/data/site.ts`. The
-  buttons and the closing text change by themselves.
 - **The sheet:** `--f` in `global.css` goes from 0 (flat) to 1 (folded), and
   everything else is computed from it. The build fails if there are not 42 alerts.
 - **Security:** `public/_headers` only allows files of our own, so there can be no
