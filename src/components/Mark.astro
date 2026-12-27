@@ -1,0 +1,7 @@
+---
+export type State = 'critical' | 'warning' | 'info' | 'done';
+interface Props { state: State }
+const { state } = Astro.props;
+const path = state === 'done' ? 'M5 12.500l4.500 4.500L19 7.500' : state === 'info' ? 'M12 11v7M12 6.500v.01' : 'M12 5.500v8M12 18v.01';
+---
+<span class:list={['mark', `is-${state}`]}><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={path}></path></svg></span>

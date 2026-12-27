@@ -1,22 +1,27 @@
 ---
 import Icon from './Icon.astro';
+import Mark, { type State } from './Mark.astro';
 import { names, type Nature } from '../data/night';
-const topics: { nature: Nature; about: string; from: string; messages: { icon: string; title: string; lines: string[]; foot: string; time: string }[] }[] = [
+type Message = { state: State; title: string; line: string; who: string; tool: string; time: string };
+const topics: { nature: Nature; about: string; from: string; messages: [Message, Message] }[] = [
   { nature: 'outage', about: 'Something is down', from: 'Gatus and Alertmanager', messages: [
-    { icon: '✅', title: 'login is failing', lines: ['Resolved after 4 min'], foot: 'login · gatus', time: '01:52' },
-    { icon: '🔴', title: 'shop is failing', lines: ['Status 503'], foot: 'shop · gatus', time: '02:14' } ] },
+    { state: 'done', title: 'login is failing', line: 'Resolved after 4 min', who: 'login', tool: 'Gatus', time: '01:52' },
+    { state: 'critical', title: 'shop is failing', line: 'Status 503', who: 'shop', tool: 'Gatus', time: '02:14' } ] },
   { nature: 'degradation', about: 'It works, but not well', from: 'Alertmanager', messages: [
-    { icon: '🟠', title: 'Disk space is low on db-2', lines: ['8% left, 14 GB'], foot: 'db-2 · prometheus', time: '02:25' } ] },
+    { state: 'done', title: 'Memory is high on web-1', line: 'Resolved after 12 min', who: 'web-1', tool: 'Alertmanager', time: '00:40' },
+    { state: 'warning', title: 'Disk space is low on db-2', line: '8% left, 14 GB', who: 'db-2', tool: 'Alertmanager', time: '02:25' } ] },
   { nature: 'security', about: 'Somebody is trying something', from: 'CrowdSec, fail2ban and Alertmanager', messages: [
-    { icon: '🔵', title: '192.0.2.7 was banned: ssh-bf', lines: ['Duration: 4h'], foot: 'gateway · crowdsec', time: '03:31' },
-    { icon: '🔴', title: 'Many failed logins on gateway', lines: ['As root, over SSH'], foot: 'gateway · prometheus', time: '03:40' } ] },
+    { state: 'info', title: '192.0.2.7 was banned: ssh-bf', line: 'Duration: 4h', who: 'gateway', tool: 'CrowdSec', time: '03:31' },
+    { state: 'critical', title: 'Many failed logins on gateway', line: 'As root, over SSH', who: 'gateway', tool: 'Alertmanager', time: '03:40' } ] },
   { nature: 'vulnerability', about: 'A hole that needs a patch', from: 'Trivy', messages: [
-    { icon: '🔴', title: 'nginx 1.30.8: 1.30.9 fixes 2 critical vulnerabilities', lines: ['CVE-2026-1183', 'CVE-2026-1190'], foot: 'nginx · trivy', time: '04:10' } ] },
+    { state: 'critical', title: 'shop-api 2.4.0: 2.4.1 fixes 1 critical vulnerability', line: 'CVE-2026-1207', who: 'shop-api', tool: 'Trivy', time: '04:10' },
+    { state: 'critical', title: 'nginx 1.30.8: 1.30.9 fixes 2 critical vulnerabilities', line: 'CVE-2026-1183, CVE-2026-1190', who: 'nginx', tool: 'Trivy', time: '04:10' } ] },
   { nature: 'update', about: 'A newer version is out', from: 'Diun', messages: [
-    { icon: '🔵', title: 'grafana 13.0.15 is available', lines: [], foot: 'grafana · diun', time: '05:02' },
-    { icon: '🔵', title: 'postgres 18.3 was rebuilt', lines: ['The same version, often with security fixes'], foot: 'postgres · diun', time: '05:02' } ] },
+    { state: 'info', title: 'grafana 13.0.15 is available', line: 'You run 13.0.14', who: 'grafana', tool: 'Diun', time: '05:02' },
+    { state: 'info', title: 'postgres 18.3 was rebuilt', line: 'The same version, often with security fixes', who: 'postgres', tool: 'Diun', time: '05:02' } ] },
   { nature: 'task', about: 'A job that did not finish', from: 'your own scripts', messages: [
-    { icon: '🟠', title: 'Backup of db-1 failed', lines: ['Exit code 1'], foot: 'db-1 · backups', time: '06:12' } ] },
+    { state: 'done', title: 'Cleanup of web-1 failed', line: 'Resolved after 26 min', who: 'web-1', tool: 'cleanup', time: '03:00' },
+    { state: 'warning', title: 'Backup of db-1 failed', line: 'Exit code 1', who: 'db-1', tool: 'backups', time: '06:12' } ] },
 ];
 ---
 <div class="topics">
@@ -35,11 +40,12 @@ const topics: { nature: Nature; about: string; from: string; messages: { icon: s
       <div class:list={['chat', `chat-${nature}`, `paper-${nature}`]}>
         <p class="from">Comes from {from}</p>
         {messages.map((m) => (
-          <div class="bubble">
-            <b>{m.icon} {m.title}</b>
-            {m.lines.map((l) => <span>{l}</span>)}
-            <i>{m.foot}</i>
+          <div class="msg">
+            <Mark state={m.state} />
+            <b>{m.title}</b>
             <time>{m.time}</time>
+            <span>{m.line}</span>
+            <small>{m.who}, from {m.tool}</small>
           </div>
         ))}
       </div>

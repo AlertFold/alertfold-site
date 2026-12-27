@@ -1,17 +1,22 @@
+---
+import Mark from './Mark.astro';
+---
 <div class="live" id="live">
-  <div class="phone paper-outage">
-    <div class="bubble">
-      <b><span data-icon>🔴</span> shop is failing</b>
+  <div class="phone" data-phone>
+    <div class="folds" data-folds aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="msg">
+      <Mark state="critical" /><Mark state="done" />
+      <b>shop is failing</b>
+      <time data-time>02:14</time>
       <span data-duration hidden></span>
       <span>Status 503</span>
-      <i>shop · gatus</i>
-      <span data-who hidden></span>
-      <span data-quiet hidden></span>
-      <time data-time>02:14</time>
+      <small>shop, from Gatus</small>
+      <em data-who hidden></em>
+      <em data-quiet hidden></em>
     </div>
     <div class="keys" data-keys>
-      <button type="button" data-do="ack">✋ I'm on it</button>
-      <button type="button" data-do="silence">🔕 1 hour</button>
+      <button type="button" data-do="ack"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 20a6.500 6.500 0 0 1 13 0M9.500 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M15.500 10l2 2 4-4"></path></svg><span>I'm on it</span></button>
+      <button type="button" data-do="silence"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6M4 17h16M10.500 20.500h3"></path><path d="M4 4l16 16"></path></svg><span>1 hour</span></button>
     </div>
   </div>
   <div class="bench">

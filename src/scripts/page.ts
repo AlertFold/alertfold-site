@@ -67,19 +67,21 @@ if (live) {
   };
 
   const show = () => {
-    at('icon').textContent = s.ended ? '✅' : '🔴';
+    at('phone').classList.toggle('ended', s.ended);
+    [...at('folds').children].forEach((fold, i) => fold.classList.toggle('in', i < s.received - 1));
     at('duration').hidden = !s.ended;
     at('duration').textContent = `Resolved after ${s.now - START} min`;
     at('who').hidden = !s.mine || s.ended;
-    at('who').textContent = '✋ Ana is on it';
+    at('who').textContent = 'Ana is on it';
     at('quiet').hidden = !s.until || s.ended;
-    at('quiet').textContent = `🔕 Silenced by Ana until Dec 27, ${clock(s.until)} UTC`;
+    at('quiet').textContent = `Silenced by Ana until Dec 27, ${clock(s.until)} UTC`;
     at('keys').hidden = s.ended;
     at('received').textContent = String(s.received);
     at('log').textContent = s.log;
     const button = (name: string) => live.querySelector<HTMLButtonElement>(`[data-do=${name}]`)!;
-    button('ack').textContent = s.mine ? '↩️ Release' : "✋ I'm on it";
-    button('silence').textContent = s.until ? '🔔 Unsilence' : '🔕 1 hour';
+    button('ack').querySelector('span')!.textContent = s.mine ? 'Release' : "I'm on it";
+    button('silence').querySelector('span')!.textContent = s.until ? 'Unsilence' : '1 hour';
+    button('silence').classList.toggle('on', s.until > 0);
     button('again').disabled = button('end').disabled = s.ended;
   };
   live.addEventListener('click', (event) => {
