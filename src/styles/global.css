@@ -36,6 +36,8 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .ink .button { background: #b4c0ff; color: var(--ink); }
 .ink .button:hover { background: #fff; }
 .button.small { padding: .5rem 1rem; }
+.button.with-icon { display: inline-flex; align-items: center; gap: .55rem; }
+.with-icon svg { flex: none; }
 
 .policy-head { padding-block: 3rem 3.5rem; }
 .policy-head p { max-width: 40rem; margin-top: 1.2rem; font-size: 1.25rem; line-height: 1.45; }
