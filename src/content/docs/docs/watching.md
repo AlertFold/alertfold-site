@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
 
 Alertfold can't alert you when the server it runs on goes down. If possible, run it on a
 different server from the ones it watches, and check it with an external monitor that

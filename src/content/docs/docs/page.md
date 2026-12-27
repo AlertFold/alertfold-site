@@ -5,11 +5,14 @@ sidebar:
   order: 7
 ---
 
-<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
 
 The dashboard shows open alerts, a timeline of recent ones and the health of your sources
 and destinations. You can acknowledge or silence an open alert there or on its own page. In
 a list of alerts, press `J` and `K` to go to the next and the previous one.
+
+The theme follows your system. To use the other one, press the button at the right of the top
+bar: your browser remembers it.
 
 The list at `/alerts` can be filtered by status, category, severity and source. Filters
 are kept in the URL, so you can bookmark a view such as `/alerts?nature=security`.

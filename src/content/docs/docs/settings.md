@@ -124,6 +124,14 @@ a new name.
 | `token` | | Secret. Access token, if the server requires one |
 | `updates` | `true` | Updates existing notifications. Set it to `false` for iPhone |
 
+### `[destinations.gotify]`
+
+| Setting | Default | Description |
+|---|---|---|
+| `url` | Required | URL of the Gotify server |
+| `token` | Required | Secret. Token of an application, not of a client |
+| `tokens.NATURE` | | Secret. Token of another application for a specific nature |
+
 ### `[destinations.email]`
 
 Requires either an `smtp` or a `resend` section.
