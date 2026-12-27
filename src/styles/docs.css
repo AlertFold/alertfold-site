@@ -1,0 +1,41 @@
+/* The documentation, with the paper and the ink of the site. */
+:root {
+  --sl-font: 'Special Gothic Variable', 'Helvetica Neue', Arial, sans-serif;
+  --sl-color-accent-low: #26379f;
+  --sl-color-accent: #b4c0ff;
+  --sl-color-accent-high: #dfe4ff;
+  --sl-color-white: #fff;
+  --sl-color-gray-1: #e8ebfb;
+  --sl-color-gray-2: #ccd3f3;
+  --sl-color-gray-3: #a3adde;
+  --sl-color-gray-4: #5d6ab5;
+  --sl-color-gray-5: #2b3a94;
+  --sl-color-gray-6: #131e6f;
+  --sl-color-black: #0d165a;
+  --sl-text-body: 1.0625rem;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dfe6fb;
+  --sl-color-accent: #17268c;
+  --sl-color-accent-high: #101b69;
+  --sl-color-white: #17268c;
+  --sl-color-gray-1: #1d2b8e;
+  --sl-color-gray-2: #24307f;
+  --sl-color-gray-3: #45508f;
+  --sl-color-gray-4: #6a73a6;
+  --sl-color-gray-5: #c0cad8;
+  --sl-color-gray-6: #e9eef2;
+  --sl-color-gray-7: #f3f6f8;
+  --sl-color-black: #fff;
+  --sl-color-bg-nav: #dfe6eb;
+  --sl-color-bg-sidebar: #e9eef2;
+}
+h1, .sl-markdown-content :is(h2, h3) { letter-spacing: -.015em; }
+h1#_top { font: 400 var(--sl-text-h1)/1.05 'Special Gothic Expanded One', 'Arial Black', sans-serif; }
+.docs-title { display: flex; align-items: center; gap: 1.1rem; }
+.docs-title a { color: var(--sl-color-white); text-decoration: none; }
+.docs-title a:first-child { display: inline-flex; align-items: center; gap: .55rem; font: 400 1.15rem 'Special Gothic Expanded One', 'Arial Black', sans-serif; }
+.logo .front { fill: currentColor; }
+.logo .back { fill: currentColor; opacity: .5; }
+/* Tables with long settings scroll inside of themselves. */
+.sl-markdown-content table code { white-space: nowrap; }

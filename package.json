@@ -4,12 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node scripts/headers.mjs",
     "preview": "astro preview",
     "deploy": "node scripts/ready.mjs && pnpm build && wrangler deploy",
-    "serve": "pnpm build && wrangler dev --port 4391"
+    "serve": "pnpm build && wrangler dev --port 4391",
+    "docs:sync": "node scripts/docs.mjs"
   },
   "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
     "@fontsource-variable/special-gothic": "^6.0.0",
     "@fontsource/special-gothic-expanded-one": "^6.0.0",
     "astro": "^7.5.3"

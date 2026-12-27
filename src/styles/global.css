@@ -250,6 +250,7 @@ p code { font: .9em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .setup li { padding-left: .6rem; }
 .setup li::marker { font-family: var(--display); }
 .setup b { font-weight: 600; }
+.setup .more { list-style: none; font-weight: 600; }
 
 .closing { background: #fff; }
 .closing p { max-width: 42rem; margin: 1.4rem 0 2.2rem; }
