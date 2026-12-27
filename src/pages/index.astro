@@ -11,6 +11,8 @@ import { email, repository, tagline } from '../data/site';
 const sources = [
   ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
   ['Gatus', 'Websites and services that stop answering', 'Outages'],
+  ['Beszel', 'Servers that go down, or run out of disk or memory', 'Outages, degradation and tasks'],
+  ['GitHub', 'Holes in your dependencies, secrets in your code, workflows that fail', 'Vulnerabilities, security and tasks'],
   ['Trivy', 'Holes in the images you run, and the version that fixes them', 'Vulnerabilities'],
   ['Diun', 'New versions of your images', 'Updates'],
   ['CrowdSec', 'Attacks, and what was done about them', 'Security'],
@@ -78,7 +80,7 @@ create_topics = true`;
     <section class="wrap" id="message">
       <div class="head">
         <h2>One problem, one message</h2>
-        <p>The message changes while the problem does. Press the buttons: this is how it behaves in a chat. By email you get one when it starts and one when it ends.</p>
+        <p>The message changes while the problem does. Press the buttons to try it. Not every channel can do all of this: an email cannot change, so you get one when it starts and one when it ends.</p>
       </div>
       <LiveMessage />
     </section>
@@ -120,7 +122,7 @@ create_topics = true`;
     <section class="wrap" id="setup">
       <div class="head">
         <h2>One program, one file</h2>
-        <p>There is no database to run. This is a complete configuration, here with Telegram. With email or a webhook, only the last block changes.</p>
+        <p>There is no database to run. This is a complete configuration, here with Telegram. For another channel, only the last block changes.</p>
       </div>
       <div class="setup">
         <pre tabindex="0"><code>{config}</code></pre>

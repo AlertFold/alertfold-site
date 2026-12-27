@@ -141,9 +141,13 @@ main > .wrap + .wrap { padding-top: 0; }
 .topics:has([value=task]:checked) .chat-task { visibility: visible; }
 .from { margin-bottom: auto; color: #fff; font-size: 1.125rem; font-weight: 600; }
 /* Topics against channels. A chosen cell takes the colour of its topic. */
-.channels { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 3rem; align-items: stretch; }
-.matrix { display: grid; grid-template-columns: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; border: 0; }
-.to { align-self: end; padding: 0 0 .7rem .1rem; font: 400 1.05rem/1.2 var(--display); }
+.channels { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 2.5rem; align-items: stretch; }
+.matrix { display: grid; grid-template-columns: minmax(0, 2.7fr) repeat(6, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; border: 0; }
+.to { align-self: end; padding-bottom: .7rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.to small { display: block; }
+.to small, .pick small, .about small { color: var(--soft); font-size: .95rem; font-weight: 400; }
+.about small { margin-left: .6rem; font-size: 1rem; }
+.pick { display: none; }
 .kind { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 4.1rem; background: #fff; }
 .kind b { font-size: 1.1rem; font-weight: 600; }
 .cell { position: relative; display: grid; place-items: center; background: #fff; color: #17268c70; cursor: pointer; transition: background-color .15s; }
@@ -156,7 +160,8 @@ main > .wrap + .wrap { padding-top: 0; }
 .cell :checked + .icon path + path { display: inline; stroke-width: 2.6; }
 .routes { display: grid; grid-template-rows: auto 1fr; }
 .routes h3 { padding-bottom: .7rem; }
-.routes pre { min-height: 25.2rem; padding: 1.5rem; font-size: .875rem; }
+/* As tall as the grid, whatever is chosen. */
+.routes pre { height: 0; min-height: 100%; padding: 1.5rem; font-size: .875rem; }
 .facts.about { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 2.5rem; }
 .facts.about dd { color: var(--soft); }
 .planned { margin-top: 2rem; color: var(--soft); }
@@ -233,8 +238,12 @@ p code { font: .9em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 2.5rem; }
 .lost { display: grid; place-content: center; justify-items: start; gap: 1.4rem; min-height: 100svh; padding: 1.5rem; }
 
+@media (max-width: 72rem) {
+  .channels { grid-template-columns: minmax(0, 1fr); }
+  .routes pre { height: 25rem; min-height: 0; }
+}
 @media (max-width: 60rem) {
-  .opening, .head, .live, .anything, .setup, .topics, .channels, .facts.about { grid-template-columns: minmax(0, 1fr); }
+  .opening, .head, .live, .anything, .setup, .topics, .facts.about { grid-template-columns: minmax(0, 1fr); }
   .opening { gap: 1.5rem; padding-block: 1.5rem 3rem; }
   .live, .anything, .setup { gap: 2.25rem; }
   .head { margin-bottom: 2.25rem; }
@@ -246,11 +255,25 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .bar .small { margin-left: auto; }
   .stage { min-height: 46rem; }
   .chats { min-height: 0; }
-  .matrix { grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr)); }
-  .to { font: 600 .95rem/1.2 var(--text); text-align: center; }
-  .kind { grid-template-columns: .5rem minmax(0, 1fr); gap: .6rem; min-height: 3.25rem; }
-  .kind .icon { display: none; }
-  .kind b { font-size: .95rem; }
+  /* Six columns do not fit: one channel at a time. */
+  .channels { gap: 1.25rem; }
+  .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .pick legend { padding: 0 0 .8rem; color: var(--soft); }
+  .pick label { display: grid; place-content: center; justify-items: center; min-height: 3.5rem; background: #fff; line-height: 1.2; cursor: pointer; }
+  .pick b { font-weight: 600; }
+  .pick input { position: absolute; opacity: 0; }
+  .pick label:has(:checked), .pick label:has(:checked) small { background: var(--ink); color: #fff; }
+  .pick label:has(:focus-visible) { outline: 3px solid #ff9d2e; outline-offset: -3px; }
+  .matrix { grid-template-columns: minmax(0, 1fr) 5rem; }
+  .matrix > span, .to, .cell { display: none; }
+  .channels:has([value=telegram]:checked) .in-telegram,
+  .channels:has([value=slack]:checked) .in-slack,
+  .channels:has([value=discord]:checked) .in-discord,
+  .channels:has([value=ntfy]:checked) .in-ntfy,
+  .channels:has([value=email]:checked) .in-email,
+  .channels:has([value=webhook]:checked) .in-webhook { display: grid; }
+  .kind { min-height: 3.5rem; }
+  .routes { margin-top: 1rem; }
   .from { margin-bottom: .25rem; }
   .msg { grid-template-columns: 2rem minmax(0, 1fr) auto; column-gap: .75rem; padding: 1rem 1rem 1.25rem; }
   .mark { width: 2rem; height: 2rem; }

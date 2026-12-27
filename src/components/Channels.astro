@@ -1,19 +1,23 @@
 ---
 import Icon from './Icon.astro';
 import { names, type Nature } from '../data/night';
-import { channels, routes, start } from '../data/channels';
+import { channels, isSoon, routes, start } from '../data/channels';
 const natures = Object.keys(names) as Nature[];
 ---
 <div class="channels" id="routes">
+  <fieldset class="pick">
+    <legend>Choose a channel, then what it gets</legend>
+    {channels.map((c, i) => <label><input type="radio" name="channel" value={c.id} checked={i === 0} /><b>{c.name}</b>{isSoon(c) && <small>soon</small>}</label>)}
+  </fieldset>
   <fieldset class="matrix">
     <legend class="sr">Choose which topics go to each channel</legend>
     <span></span>
-    {channels.map((c) => <b class="to">{c.name}</b>)}
+    {channels.map((c) => <b class="to">{c.name}{isSoon(c) && <small>soon</small>}</b>)}
     {natures.map((nature) => (
       <>
         <div class:list={['kind', `paper-${nature}`]}><span class="tab"><Icon nature={nature} /></span><b>{names[nature]}</b></div>
         {channels.map((c) => (
-          <label class:list={['cell', `paper-${nature}`]}>
+          <label class:list={['cell', `in-${c.id}`, `paper-${nature}`]}>
             <input type="checkbox" data-channel={c.id} value={nature} checked={start[c.id].includes(nature)} aria-label={`${names[nature]} to ${c.name}`} />
             <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 6v12M6 12h12"></path><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg>
           </label>
@@ -27,6 +31,6 @@ const natures = Object.keys(names) as Nature[];
   </div>
 </div>
 <dl class="facts about">
-  {channels.map((c) => <div><dt>{c.name}</dt><dd>{c.about}</dd></div>)}
+  {channels.map((c) => <div><dt>{c.name}{isSoon(c) && <small>soon</small>}</dt><dd>{c.about}</dd></div>)}
 </dl>
-<p class="planned">Slack and Discord are planned. The page on your server always has every alert.</p>
+<p class="planned">{channels.some(isSoon) && `We are working on ${new Intl.ListFormat('en').format(channels.filter(isSoon).map((c) => c.name))}. `}The page on your server always has every alert.</p>
