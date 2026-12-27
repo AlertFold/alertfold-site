@@ -4,9 +4,8 @@ import Footer from '../components/Footer.astro';
 import FoldingSheet from '../components/FoldingSheet.astro';
 import LiveMessage from '../components/LiveMessage.astro';
 import Logo from '../components/Logo.astro';
-import Notify from '../components/Notify.astro';
 import Topics from '../components/Topics.astro';
-import { repository, tagline } from '../data/site';
+import { email, repository, tagline } from '../data/site';
 
 const sources = [
   ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
@@ -52,7 +51,7 @@ create_topics = true`;
       <div class="pitch">
         <h1><span>42 alerts overnight.</span> <span>Six things to know.</span></h1>
         <p>Alertfold takes the alerts of all your tools, folds the repeats into one message, and sorts them by what they are. It is open source and runs on your own server.</p>
-        <div class="actions"><Notify id="email" /></div>
+        <div class="actions">{repository && <a class="button" href={repository}>Get it on GitHub</a>}<a class:list={[repository ? 'plain' : 'button']} href="#topics">See how it works</a></div>
       </div>
       <FoldingSheet />
     </div>
@@ -129,7 +128,7 @@ create_topics = true`;
       <div class="wrap">
         <h2>{repository ? 'Read it, run it, change it' : 'The first version is almost here'}</h2>
         <p>{!repository && 'The code opens with the first release. '}The server is AGPL-3.0: use it for anything, and share your changes if you offer them to others. The SDK is Apache-2.0, so what you connect can have any license.</p>
-        <Notify id="email-end" />
+        {repository ? <a class="button" href={repository}>Get it on GitHub</a> : <a class="button" href={`mailto:${email}`}>Write to us</a>}
       </div>
     </section>
   </main>

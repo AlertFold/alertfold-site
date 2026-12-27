@@ -3,4 +3,3 @@ dist/
 .astro/
 .wrangler/
 .env*
-worker/worker-configuration.d.ts

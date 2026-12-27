@@ -1,26 +1,16 @@
 ---
-import Owner from '../components/Owner.astro';
 import Policy from '../components/Policy.astro';
 import { email } from '../data/site';
 ---
-<Policy title="Privacy" summary="If you leave your email, we send you one message and delete it. If you only visit, we keep nothing about you.">
-  <h2>Who is responsible</h2>
-  <Owner />
-
-  <h2>If you leave your email</h2>
-  <p><b>What we keep:</b> your address and the date you left it.</p>
-  <p><b>What for:</b> to send you one email when the first version of Alertfold is out. Nothing else.</p>
-  <p><b>Why we may:</b> because you agree when you send the form. You can change your mind at any time.</p>
-  <p><b>How long:</b> until we send that email. Then we delete the whole list.</p>
+<Policy title="Privacy" summary="You can visit this site without telling us who you are, and we keep nothing about your visit.">
+  <h2>If you visit</h2>
+  <p>This site sets no cookies, has no analytics, no forms and loads nothing from other sites. That is why it does not ask you to accept anything.</p>
 
   <h2>If you write to us</h2>
-  <p>We get your message and your address, and use them to answer you.</p>
-
-  <h2>If you only visit</h2>
-  <p>This site sets no cookies, has no analytics and loads nothing from other sites. That is why it does not ask you to accept anything.</p>
+  <p>We get your message and your address. We use them to answer you and for nothing else, and delete them if you ask.</p>
 
   <h2>Who else is involved</h2>
-  <p>Cloudflare serves this site, holds the list and passes on the emails that you send us. To do that and to protect the site, it handles your IP address. We use it to limit how many times the form is sent in a minute, and do not save it.</p>
+  <p>Cloudflare serves this site and passes on the emails that you send us. To do that and to protect the site, it handles your IP address. We do not save it.</p>
   <p>Cloudflare is an American company with servers all over the world, so your data may be handled outside your country. <a href="https://www.cloudflare.com/privacypolicy/">Its privacy policy</a> says how.</p>
   <p>We do not sell your data or give it to anyone else, unless the law makes us.</p>
 

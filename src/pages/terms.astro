@@ -1,13 +1,10 @@
 ---
-import Owner from '../components/Owner.astro';
 import Policy from '../components/Policy.astro';
+import { email } from '../data/site';
 ---
 <Policy title="Terms of use" summary="For this website. The program has its own licenses, which say what you can do with it.">
-  <h2>Who runs this site</h2>
-  <Owner />
-
   <h2>The website</h2>
-  <p>You can visit it freely, without an account. Do not use it to harm it or others: for example, by overloading it or by leaving in the form an address that is not yours.</p>
+  <p>You can visit it freely, without an account. Do not do anything that harms it or other people, such as overloading it.</p>
   <p>We try to keep what it says correct and up to date, but we cannot promise that it always is, or that the site is always available. What is marked as planned may change.</p>
 
   <h2>The program</h2>
@@ -23,4 +20,7 @@ import Policy from '../components/Policy.astro';
 
   <h2>Links and changes</h2>
   <p>We do not control the sites that we link to. If these terms change, the new ones will be here with their date.</p>
+
+  <h2>Questions</h2>
+  <p>Write to <a href={`mailto:${email}`}>{email}</a>.</p>
 </Policy>

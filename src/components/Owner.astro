@@ -1,4 +1,0 @@
----
-import { email, owner } from '../data/site';
----
-<p>{owner ? `${[owner.name, owner.address].filter(Boolean).join(', ')}. ` : 'The people who make Alertfold. '}Write to <a href={`mailto:${email}`}>{email}</a>.</p>

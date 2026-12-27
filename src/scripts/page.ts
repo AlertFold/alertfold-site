@@ -89,31 +89,3 @@ if (live) {
     show();
   });
 }
-
-// The form, without leaving the page. Without scripts it works as any form.
-for (const form of document.querySelectorAll<HTMLFormElement>('.notify')) {
-  const note = form.querySelector<HTMLElement>('.note')!;
-  const button = form.querySelector('button')!;
-  const input = form.querySelector<HTMLInputElement>('[type=email]')!;
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    button.disabled = true;
-    let problem: string | undefined = 'It could not be sent. Check your connection and try again.';
-    try {
-      const response = await fetch(form.action, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new URLSearchParams([...new FormData(form)].map(([name, value]) => [name, String(value)])),
-      });
-      problem = ((await response.json()) as { problem?: string }).problem;
-    } catch {
-      // Said below.
-    }
-    button.disabled = false;
-    form.classList.toggle('wrong', Boolean(problem));
-    input.setAttribute('aria-invalid', String(Boolean(problem)));
-    note.textContent = problem ?? 'Saved. You will get one email when the first version is out.';
-    if (problem) input.focus();
-    else form.classList.add('done');
-  });
-}
