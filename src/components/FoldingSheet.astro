@@ -1,0 +1,37 @@
+---
+import { names, sheet, total } from '../data/night';
+---
+<div class="stage">
+  <div class="sheet" id="sheet" role="img" aria-label={`${total} raw alerts fold into six messages, one for each problem.`}>
+    {sheet.map(({ message, line, repeats, count }, i) => (
+      <>
+        <div class:list={['keep', `paper-${message.nature}`]}>
+          <p class="raw"><span>{line.time}</span> {line.text}</p>
+          <div class="card">
+            <div class="tab"></div>
+            <div class="what">
+              <strong>{message.icon} {message.title}</strong>
+              <span>{message.detail}</span>
+            </div>
+            <div class="where"><b>{names[message.nature]}</b><span>{count} alerts</span></div>
+          </div>
+        </div>
+        {repeats.length > 0 && (
+          <div class:list={['pleat', `pleat-${i}`, `rows-${repeats.length}`]}>
+            <div class="half down">
+              {repeats.slice(0, repeats.length / 2).map((r) => <p class="raw"><span>{r.time}</span> {r.text}</p>)}
+              <div class="half up">
+                {repeats.slice(repeats.length / 2).map((r) => <p class="raw"><span>{r.time}</span> {r.text}</p>)}
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    ))}
+  </div>
+  <label class="pull">
+    <span>{total} alerts</span>
+    <input id="fold" type="range" min="0" max="100" value="100" aria-label="Fold the sheet" />
+    <span>6 messages</span>
+  </label>
+</div>

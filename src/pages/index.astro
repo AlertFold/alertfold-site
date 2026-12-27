@@ -1,0 +1,140 @@
+---
+import Base from '../components/Base.astro';
+import FoldingSheet from '../components/FoldingSheet.astro';
+import LiveMessage from '../components/LiveMessage.astro';
+import Logo from '../components/Logo.astro';
+import Topics from '../components/Topics.astro';
+import { action, email, repository, tagline } from '../data/site';
+
+const sources = [
+  ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
+  ['Gatus', 'Websites and services that stop answering', 'Outages'],
+  ['Trivy', 'Holes in the images you run, and the version that fixes them', 'Vulnerabilities'],
+  ['Diun', 'New versions of your images', 'Updates'],
+  ['CrowdSec', 'Attacks, and what was done about them', 'Security'],
+  ['fail2ban', 'Addresses that were banned', 'Security'],
+];
+const curl = `curl https://alerts.example.com/api/v1/events \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -d '{"status": "firing", "key": "backup/db-1",
+       "nature": "task", "severity": "critical",
+       "title": "Backup failed"}'`;
+const config = `listen = "127.0.0.1:8080"
+database = "alertfold.db"
+
+[web]
+password = { env = "ALERTFOLD_WEB_PASSWORD" }
+
+[[sources]]
+name = "gatus"
+kind = "gatus"
+token = { env = "ALERTFOLD_GATUS_TOKEN" }
+
+[[destinations]]
+name = "me"
+[destinations.telegram]
+token = { env = "ALERTFOLD_TELEGRAM_TOKEN" }
+create_topics = true`;
+---
+<Base title={`Alertfold: ${tagline}`}>
+  <a class="skip" href="#main">Skip to the content</a>
+  <div class="hero ink">
+    <header class="wrap bar">
+      <a class="brand" href="/" aria-label="Alertfold, home"><Logo />Alertfold</a>
+      <nav aria-label="Main">
+        <a href="#topics">Topics</a><a href="#tools">Tools</a><a href="#security">Security</a><a href="#setup">Setup</a>
+      </nav>
+      {repository && <a class="button small" href={repository}>GitHub</a>}
+    </header>
+    <div class="wrap opening" id="main">
+      <div class="pitch">
+        <h1><span>42 alerts overnight.</span> <span>Six things to know.</span></h1>
+        <p>Alertfold takes the alerts of all your tools, folds the repeats into one message, and sorts them by what they are. It is open source and runs on your own server.</p>
+        <div class="actions"><a class="button" href={action.href}>{action.text}</a><a class="plain" href="#topics">See how it sorts</a></div>
+      </div>
+      <FoldingSheet />
+    </div>
+  </div>
+
+  <main>
+    <section class="wrap" id="topics">
+      <div class="head">
+        <h2>Sorted by what it is, not by who sent it</h2>
+        <p>An outage can wake you up. A new version can wait until Monday. In Telegram each kind is a topic of its own, so you can mute one without missing another.</p>
+      </div>
+      <Topics />
+    </section>
+
+    <section class="wrap" id="message">
+      <div class="head">
+        <h2>One problem, one message</h2>
+        <p>The message changes while the problem does. Press the buttons: this is how it behaves in your chat.</p>
+      </div>
+      <LiveMessage />
+    </section>
+
+    <section class="wrap" id="tools">
+      <div class="head">
+        <h2>The tools you already run</h2>
+        <p>Point them at Alertfold. It knows how each one speaks, and needs nothing installed next to them.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Tool</th><th scope="col">Tells you about</th><th scope="col">Goes to</th></tr></thead>
+        <tbody>{sources.map(([tool, about, to]) => <tr><th scope="row">{tool}</th><td>{about}</td><td>{to}</td></tr>)}</tbody>
+      </table>
+      <div class="anything">
+        <div>
+          <h3>And anything that can send JSON</h3>
+          <p>A script, a cron job, your own app. Send the same key with <code>resolved</code> and the alert ends.</p>
+          <p>Messages go out by Telegram, email and signed webhooks. Slack and Discord are planned.</p>
+        </div>
+        <pre tabindex="0"><code>{curl}</code></pre>
+      </div>
+    </section>
+
+    <section class="ink" id="security">
+      <div class="wrap">
+        <div class="head">
+          <h2>Your alerts say where you are weak. Guard them.</h2>
+          <p>Hosts, open holes, failed logins: a list worth guarding. Alertfold runs on your server, has no telemetry, and sends alerts only where you tell it to.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>A token for each tool</dt><dd>If one leaks, you change that one. You can also limit it to some topics and destinations.</dd></div>
+          <div><dt>No secrets in the file</dt><dd>The configuration only says which variable or file has them, so it can live in Git.</dd></div>
+          <div><dt>Saved first, sent later</dt><dd>Every alert is on disk before it goes out. If Telegram is down, Alertfold tries again for about a day.</dd></div>
+          <div><dt>Very little to attack</dt><dd>One program in Rust, with unsafe code forbidden in ours. Its container has no shell and does not run as root.</dd></div>
+        </dl>
+        <p class="honest"><b>What it cannot do:</b> tell you that its own server is down. Run it away from what it watches. It has two health checks, so that something outside can watch it.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="setup">
+      <div class="head">
+        <h2>One program, one file</h2>
+        <p>There is no database to run. This is a complete configuration.</p>
+      </div>
+      <div class="setup">
+        <pre tabindex="0"><code>{config}</code></pre>
+        <ol>
+          <li><b>Create a bot</b> with BotFather in Telegram. It takes a minute.</li>
+          <li><b>Start Alertfold.</b> It shows you a link that works once.</li>
+          <li><b>Open the link and press Start.</b> The topics appear by themselves, and a button sends you a test.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap">
+        <h2>{repository ? 'Read it, run it, change it' : 'The first version is almost here'}</h2>
+        <p>{!repository && 'The code opens with the first release. '}The server is AGPL-3.0: use it for anything, and share your changes if you offer them to others. The SDK is Apache-2.0, so what you connect can have any license.</p>
+        <a class="button" href={action.href}>{action.text}</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span class="brand"><Logo />Alertfold</span>
+    <p>This page sets no cookies and loads nothing from other sites.</p>
+    <a href={`mailto:${email}`}>{email}</a>
+  </footer>
+</Base>
+<script src="../scripts/page.ts"></script>

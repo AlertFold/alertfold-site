@@ -1,0 +1,31 @@
+<div class="live" id="live">
+  <div class="phone paper-outage">
+    <div class="bubble">
+      <b><span data-icon>🔴</span> shop is failing</b>
+      <span data-duration hidden></span>
+      <span>Status 503</span>
+      <i>shop · gatus</i>
+      <span data-who hidden></span>
+      <span data-quiet hidden></span>
+      <time data-time>02:14</time>
+    </div>
+    <div class="keys" data-keys>
+      <button type="button" data-do="ack">✋ I'm on it</button>
+      <button type="button" data-do="silence">🔕 1 hour</button>
+    </div>
+  </div>
+  <div class="bench">
+    <h3>Now play the server</h3>
+    <div class="moves">
+      <button type="button" data-do="again">Fail again</button>
+      <button type="button" data-do="end">Recover</button>
+      <button type="button" data-do="reset">Start over</button>
+    </div>
+    <dl aria-live="polite">
+      <div><dt>Alerts received</dt><dd data-received>1</dd></div>
+      <div><dt>Messages in your chat</dt><dd>1</dd></div>
+      <div><dt>Times your phone rang</dt><dd>1</dd></div>
+    </dl>
+    <p class="log" data-log aria-live="polite">02:14, the shop stops answering. One message, with sound.</p>
+  </div>
+</div>
