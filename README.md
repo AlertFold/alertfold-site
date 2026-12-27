@@ -8,9 +8,11 @@ pnpm install
 pnpm dev       # http://localhost:4321
 pnpm serve     # as Cloudflare serves it, http://localhost:4391
 pnpm build     # checks types and writes dist/
-pnpm run deploy # publishes it
+pnpm run deploy # publishes it by hand
 ```
 
+- **Publishing:** what is merged to `main` is published by
+  `.github/workflows/publish.yml`. Pull requests are only built.
 - **The sheet:** `--f` in `global.css` goes from 0 (flat) to 1 (folded), and
   everything else is computed from it. The build fails if there are not 42 alerts.
 - **Security:** `public/_headers` only allows files of our own, so there can be no
