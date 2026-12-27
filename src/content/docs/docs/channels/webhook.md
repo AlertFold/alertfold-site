@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
 
 Use a webhook to send alerts to your own programs:
 

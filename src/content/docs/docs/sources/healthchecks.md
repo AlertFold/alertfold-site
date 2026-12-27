@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
 
 In Healthchecks, go to **Integrations** and add a webhook. Use the same settings for the
 "down" and "up" events:

@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-<!-- From Alertfold 0fa2c45dbae2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 108412a3faa5, by scripts/docs.mjs. Change it there. -->
 
 Add a webhook receiver to the Alertmanager configuration:
 
