@@ -1,0 +1,9 @@
+Alertfold website and documentation
+Copyright 2026 Leon Alvarez
+
+The code is licensed under the Apache License 2.0: see LICENSE. The documentation, in
+src/content/docs, is licensed under CC BY 4.0: see src/content/docs/LICENSE.
+
+The name Alertfold, the logo and the brand images (src/components/Logo.astro,
+public/favicon.svg and public/og.png) are not covered by those licenses. You can use
+them to talk about Alertfold, but not as the brand of something else.
