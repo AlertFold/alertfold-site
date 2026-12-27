@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
 
 1. [Create a Slack app](https://api.slack.com/apps) from scratch in your workspace.
 2. Under **OAuth & Permissions**, add the `chat:write` bot token scope and install the

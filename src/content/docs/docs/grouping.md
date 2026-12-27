@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
 
 When a server goes down, everything that runs on it starts to fail. Enable `grouping` on
 a destination to combine alerts that arrive close together into one message:

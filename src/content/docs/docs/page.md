@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
 
 The dashboard shows open alerts, a timeline of recent ones and the health of your sources
 and destinations. You can acknowledge or silence an open alert there or on its own page. In
