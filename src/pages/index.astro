@@ -12,12 +12,15 @@ import { email, repository, tagline } from '../data/site';
 const sources = [
   ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
   ['Gatus', 'Websites and services that stop answering', 'Outages'],
+  ['Uptime Kuma', 'Websites and services that go down, and certificates about to expire', 'Outages and tasks'],
   ['Beszel', 'Servers that go down, or run out of disk or memory', 'Outages, degradation and tasks'],
+  ['Healthchecks', 'Cron jobs that fail or stop reporting', 'Tasks'],
   ['GitHub', 'Vulnerable dependencies, leaked secrets and failed workflows', 'Vulnerabilities, security and tasks'],
   ['Trivy', 'Vulnerabilities in the images you run, and the version that fixes them', 'Vulnerabilities'],
   ['Diun', 'New versions of your images', 'Updates'],
   ['CrowdSec', 'Attacks, and what was done about them', 'Security'],
   ['fail2ban', 'Addresses that were banned', 'Security'],
+  ['Scheduled jobs', 'Backups and scripts that report to Alertfold directly', 'Tasks'],
 ];
 const curl = `curl https://alerts.example.com/api/v1/events \\
   -H "Authorization: Bearer $TOKEN" \\
