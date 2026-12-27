@@ -25,11 +25,13 @@ pnpm run deploy # publishes it
 
 ## License
 
+Copyright 2026 Leon Alvarez. See [NOTICE](NOTICE).
+
 - **Code:** [Apache-2.0](LICENSE).
 - **Documentation**, in `src/content/docs`: [CC BY 4.0](src/content/docs/LICENSE).
   Credit "Alertfold" with a link to <https://alertfold.com/docs>.
 - **Not included:** the name Alertfold, the logo and the images of the brand
-  (`Logo.astro`, `Mark.astro`, `favicon.svg` and `og.png`). You can use them to talk
+  (`Logo.astro`, `favicon.svg` and `og.png`). You can use them to talk
   about Alertfold, but not as the brand of something else.
 
 The fonts and the other packages keep their own licenses.
