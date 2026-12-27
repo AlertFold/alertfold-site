@@ -15,8 +15,33 @@ export default defineConfig({
       disable404Route: true,
       credits: false,
       customCss: ['@fontsource-variable/special-gothic/wdth.css', '@fontsource/special-gothic-expanded-one/latin-400.css', './src/styles/docs.css'],
-      components: { SiteTitle: './src/components/DocsTitle.astro' },
-      expressiveCode: { styleOverrides: { borderRadius: '0', frames: { shadowColor: 'transparent' } } },
+      components: {
+        SiteTitle: './src/components/docs/SiteTitle.astro',
+        PageTitle: './src/components/docs/PageTitle.astro',
+        Footer: './src/components/docs/Footer.astro',
+      },
+      expressiveCode: {
+        useStarlightUiThemeColors: false,
+        // The name of a file stays. A command does not need a drawing of a window.
+        defaultProps: { overridesByLang: { 'sh,http': { frame: 'none' } } },
+        styleOverrides: {
+          borderRadius: '0',
+          borderWidth: '0',
+          codeBackground: 'var(--sheet)',
+          codeFontSize: '.9rem',
+          codePaddingInline: '1.5rem',
+          codePaddingBlock: '1.25rem',
+          frames: {
+            frameBoxShadowCssValue: 'none',
+            editorBackground: 'var(--sheet)',
+            editorTabBarBackground: 'transparent',
+            editorTabBarBorderBottomColor: 'transparent',
+            editorActiveTabBackground: 'var(--tab)',
+            editorActiveTabForeground: '#fff',
+            editorActiveTabIndicatorTopColor: 'transparent',
+          },
+        },
+      },
       sidebar: [
         { label: 'Start', items: ['docs', 'docs/concepts'] },
         { label: 'Where alerts come from', items: [{ autogenerate: { directory: 'docs/sources' } }] },

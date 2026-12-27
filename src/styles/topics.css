@@ -1,0 +1,7 @@
+/* The colour of each topic, for the site and for the documentation. */
+.paper-outage { --solid: #cf3522; --paper: #dc3b26; }
+.paper-degradation { --solid: #a65a00; --paper: #c26a00; }
+.paper-security { --solid: #3550e6; --paper: #3550e6; }
+.paper-vulnerability { --solid: #b0307f; --paper: #b8328c; }
+.paper-update { --solid: #0a7a5f; --paper: #0c8a6c; }
+.paper-task { --solid: #56637a; --paper: #5d6b80; }

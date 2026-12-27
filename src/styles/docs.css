@@ -1,41 +1,153 @@
-/* The documentation, with the paper and the ink of the site. */
+@import './topics.css';
+/* The documentation, made of the same things as the site: ink, paper and folds.
+   Text is on the field, and what can be used or copied is on a sheet. */
 :root {
+  --display: 'Special Gothic Expanded One', 'Arial Black', sans-serif;
+  --corner: 1.15rem;
+  --folded: polygon(0 0, 100% 0, 100% calc(100% - var(--corner)), calc(100% - var(--corner)) 100%, 0 100%);
+  --sheet: #131930;
+  --haze: #33406f;
+  --tab: #2c3b8f;
+  --rule: #ffffff1c;
   --sl-font: 'Special Gothic Variable', 'Helvetica Neue', Arial, sans-serif;
-  --sl-color-accent-low: #26379f;
-  --sl-color-accent: #b4c0ff;
-  --sl-color-accent-high: #dfe4ff;
-  --sl-color-white: #fff;
-  --sl-color-gray-1: #e8ebfb;
-  --sl-color-gray-2: #ccd3f3;
-  --sl-color-gray-3: #a3adde;
-  --sl-color-gray-4: #5d6ab5;
-  --sl-color-gray-5: #2b3a94;
-  --sl-color-gray-6: #131e6f;
-  --sl-color-black: #0d165a;
+  --sl-color-accent-low: #0a0d1a;
+  --sl-color-accent: #a9b6f5;
+  --sl-color-accent-high: #c3cdfb;
+  --sl-color-white: #f3f4fa;
+  --sl-color-gray-1: #e6e8f2;
+  --sl-color-gray-2: #cdd1e1;
+  --sl-color-gray-3: #a0a7c0;
+  --sl-color-gray-4: #6d7592;
+  --sl-color-gray-5: #2b3352;
+  --sl-color-gray-6: #131930;
+  --sl-color-black: #0a0d1a;
+  --sl-color-bg-nav: #10152a;
+  --sl-color-bg-sidebar: var(--sl-color-bg);
+  --sl-color-bg-inline-code: #1c2341;
+  --sl-color-hairline: transparent;
+  --sl-color-hairline-shade: transparent;
+  --sl-shadow-md: none;
+  --sl-shadow-lg: none;
   --sl-text-body: 1.0625rem;
+  --sl-line-height: 1.6;
+  --sl-content-width: 47rem;
 }
 :root[data-theme='light'] {
+  --sheet: #fff;
+  --haze: #c3ccf5;
+  --tab: #17268c;
+  --rule: #17268c2e;
   --sl-color-accent-low: #dfe6fb;
   --sl-color-accent: #17268c;
   --sl-color-accent-high: #101b69;
   --sl-color-white: #17268c;
-  --sl-color-gray-1: #1d2b8e;
-  --sl-color-gray-2: #24307f;
+  --sl-color-gray-1: #17268c;
+  --sl-color-gray-2: #17268c;
   --sl-color-gray-3: #45508f;
   --sl-color-gray-4: #6a73a6;
-  --sl-color-gray-5: #c0cad8;
-  --sl-color-gray-6: #e9eef2;
-  --sl-color-gray-7: #f3f6f8;
+  --sl-color-gray-5: #b3bfd6;
+  --sl-color-gray-6: #dfe6eb;
+  --sl-color-gray-7: #e9eef2;
   --sl-color-black: #fff;
-  --sl-color-bg-nav: #dfe6eb;
-  --sl-color-bg-sidebar: #e9eef2;
+  --sl-color-bg: #dfe6eb;
+  --sl-color-bg-nav: #17268c;
+  --sl-color-bg-sidebar: #dfe6eb;
+  --sl-color-bg-inline-code: #ffffffb0;
+  --sl-color-hairline: transparent;
+  --sl-color-hairline-shade: transparent;
 }
-h1, .sl-markdown-content :is(h2, h3) { letter-spacing: -.015em; }
-h1#_top { font: 400 var(--sl-text-h1)/1.05 'Special Gothic Expanded One', 'Arial Black', sans-serif; }
+:focus-visible { outline: 3px solid #ff9d2e; outline-offset: 2px; }
+
+/* The top is ink, and darker in the dark. */
+.page > .header { color: #fff; }
 .docs-title { display: flex; align-items: center; gap: 1.1rem; }
-.docs-title a { color: var(--sl-color-white); text-decoration: none; }
-.docs-title a:first-child { display: inline-flex; align-items: center; gap: .55rem; font: 400 1.15rem 'Special Gothic Expanded One', 'Arial Black', sans-serif; }
+.docs-title a { color: #fff; text-decoration: none; }
+.docs-title a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.docs-title a:first-child { display: inline-flex; align-items: center; gap: .55rem; font: 400 1.2rem var(--display); letter-spacing: -.01em; }
 .logo .front { fill: currentColor; }
 .logo .back { fill: currentColor; opacity: .5; }
-/* Tables with long settings scroll inside of themselves. */
-.sl-markdown-content table code { white-space: nowrap; }
+.page > .header button[data-open-modal] { border: 0; border-radius: 0; background: #ffffff1f; color: #fff; }
+.page > .header button[data-open-modal]:hover { background: #ffffff3d; color: #fff; }
+.page > .header kbd { border-radius: 0; background: none; }
+.page > .header starlight-theme-select * { color: #fff; }
+.page > .header starlight-theme-select option { color: #17268c; background: #fff; }
+.social-icons { display: none; }
+.page > .sidebar > button { border-radius: 0; box-shadow: none; background: #fff; color: #17268c; }
+
+/* The menu. The page that is open is a piece of folded paper. */
+.sidebar-pane .large { font-size: 1.0625rem; }
+.sidebar-pane .top-level > li + li { margin-top: 1.1rem; }
+.sidebar-pane ul ul li { margin: 0; padding: 0; border: 0; }
+.sidebar-pane a { border-radius: 0; padding: .35em .5rem; font-size: 1rem; }
+.sidebar-pane a:hover { background: var(--sheet); }
+.sidebar-pane a[aria-current='page'], .sidebar-pane a[aria-current='page']:hover { background: var(--sl-color-text-accent); clip-path: polygon(0 0, calc(100% - .7rem) 0, 100% .7rem, 100% 100%, 0 100%); }
+.sidebar-pane a[aria-current='page']:focus-visible { clip-path: none; }
+
+/* The text. */
+h1#_top { margin-top: 1.25rem; font: 400 clamp(2.1rem, 5vw, 3.25rem)/1 var(--display); letter-spacing: -.02em; text-wrap: balance; color: var(--sl-color-white); }
+.lead { max-width: 36rem; font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; color: var(--sl-color-gray-2); }
+.content-panel:has(.lead) { padding-bottom: .75rem; }
+.sl-markdown-content h2:not(:where(.not-content *)) { margin-top: 3.25rem; font: 400 1.7rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: balance; }
+.sl-markdown-content h3:not(:where(.not-content *)) { margin-top: 2.25rem; font-size: 1.375rem; }
+.sl-markdown-content :is(h2, h3) code:not(:where(.not-content *)) { padding: 0; background: none; font-size: .92em; letter-spacing: -.04em; }
+.sl-markdown-content :is(b, strong) { font-weight: 600; }
+.sl-markdown-content a:not(:where(.not-content *)) { text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.sl-markdown-content li::marker { color: var(--sl-color-gray-4); }
+.sl-markdown-content ol > li::marker { color: inherit; font-weight: 600; }
+
+/* Sheets. */
+.expressive-code { margin-block: 1.5rem; }
+.expressive-code .frame.has-title:not(.is-terminal) .title { clip-path: polygon(0 0, calc(100% - .7rem) 0, 100% .7rem, 100% 100%, 0 100%); padding-inline: 1.5rem; font-weight: 600; }
+.sl-markdown-content table:not(:where(.not-content *)) { margin-block: 1.5rem; background: var(--sheet); }
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) { padding: .75rem 1.25rem; border-color: var(--rule); }
+.sl-markdown-content :is(th, td):first-child:not(:where(.not-content *)) { padding-inline-start: 1.5rem; }
+.sl-markdown-content :is(th, td):last-child:not(:where(.not-content *)) { padding-inline-end: 1.5rem; }
+.sl-markdown-content th:not(:where(.not-content *)) { color: var(--sl-color-gray-3); font-weight: 400; }
+.sl-markdown-content tr:last-child td:not(:where(.not-content *)) { border-bottom: 0; }
+.sl-markdown-content table code:not(:where(.not-content *)) { padding: 0; background: none; white-space: nowrap; }
+.sl-markdown-content blockquote:not(:where(.not-content *)), .sl-markdown-content .starlight-aside { position: relative; padding: 1.35rem 1.6rem 1.45rem; border: 0; background: var(--sheet); color: var(--sl-color-white); clip-path: var(--folded); }
+.sl-markdown-content blockquote:not(:where(.not-content *))::after, .starlight-aside::after, .pagination-links a::after { content: ''; position: absolute; right: 0; bottom: 0; width: var(--corner); height: var(--corner); background: var(--haze); }
+.starlight-aside--note { --state: #3550e6; } .starlight-aside--tip { --state: #0c8a6c; } .starlight-aside--caution { --state: #c26a00; } .starlight-aside--danger { --state: #dc3b26; }
+.starlight-aside .starlight-aside__title { gap: .9rem; font-size: 1.3rem; color: inherit; }
+.starlight-aside .starlight-aside__icon { box-sizing: border-box; width: 2.25rem; height: 2.25rem; padding: .45rem; background: var(--state); color: #fff; }
+.starlight-aside .starlight-aside__content a { color: inherit; }
+
+/* The six topics, with the tiles of the site. */
+.natures { display: grid; gap: 3px; margin: 1.5rem 0; padding: 0; list-style: none; }
+.natures li { display: grid; grid-template-columns: 3.75rem 9.5rem minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.1rem; align-items: center; min-height: 3.75rem; padding-right: 1.25rem; background: var(--sheet); line-height: 1.3; }
+.natures .tab { display: grid; place-items: center; align-self: stretch; background: var(--paper); color: #fff; }
+.natures .icon { width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+.natures code { font: .95rem var(--__sl-font-mono); }
+.natures b { font-weight: 600; }
+.natures li > span:last-child { color: var(--sl-color-gray-3); }
+
+/* What comes next, and the end. */
+.pagination-links { margin-top: 1rem; }
+.pagination-links a { position: relative; padding: 1.25rem 1.6rem 1.4rem; border: 0; border-radius: 0; background: var(--sheet); color: var(--sl-color-gray-3); clip-path: var(--folded); }
+.pagination-links a:hover .link-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.pagination-links a:focus-visible { clip-path: none; outline-offset: -3px; }
+.pagination-links .link-title { font-size: 1.3rem; font-weight: 600; }
+.docs-end { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 3rem; padding-block: 1.5rem 1rem; border-top: 1px solid var(--rule); font-size: 1rem; }
+.docs-end a { color: var(--sl-color-gray-3); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+
+/* What is on this page, and the search. */
+.right-sidebar-panel h2 { font-size: 1.0625rem !important; }
+.right-sidebar-panel a { font-size: .95rem; }
+.right-sidebar-panel a[aria-current='true'] { color: var(--sl-color-white); font-weight: 600; }
+mobile-starlight-toc nav { border: 0; background: var(--sl-color-bg); }
+mobile-starlight-toc .toggle { border: 0; border-radius: 0; background: var(--sheet); }
+mobile-starlight-toc summary, mobile-starlight-toc .dropdown { font-size: 1rem; }
+site-search dialog { border: 0; border-radius: 0; }
+site-search dialog:focus-visible { outline: 0; }
+#starlight__search { --pagefind-ui-border-radius: 0; --sl-search-corners: 0px; }
+
+@media (max-width: 50rem) {
+  .sidebar-pane { background: var(--sl-color-bg); }
+  .natures li { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0 .9rem; padding-block: .7rem; }
+  .natures .tab { grid-row: 1 / 4; margin-block: -.7rem; }
+  .natures .icon { width: 1.5rem; height: 1.5rem; }
+  .natures li > :not(.tab) { grid-column: 2; }
+  .sl-markdown-content h2:not(:where(.not-content *)) { margin-top: 2.5rem; font-size: 1.4rem; }
+  .sl-markdown-content :is(th, td):not(:where(.not-content *)) { padding: .65rem .9rem; }
+  .lead { font-size: 1.125rem; }
+}

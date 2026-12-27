@@ -1,0 +1,17 @@
+---
+import Icon from '../Icon.astro';
+import type { Nature } from '../../data/night';
+const natures: [Nature, string, string][] = [
+  ['outage', 'Something is down', 'The shop does not answer'],
+  ['degradation', 'It works, but not well', 'The disk is almost full'],
+  ['security', 'Somebody is trying something', 'Many failed logins'],
+  ['vulnerability', 'A hole that needs a patch', 'An image with a critical CVE'],
+  ['update', 'A newer version is out', 'Grafana has a new release'],
+  ['task', 'A job that did not finish', 'The backup failed'],
+];
+---
+<ul class="natures not-content">
+  {natures.map(([nature, about, example]) => (
+    <li class={`paper-${nature}`}><span class="tab"><Icon nature={nature} /></span><code>{nature}</code><b>{about}</b><span>{example}</span></li>
+  ))}
+</ul>

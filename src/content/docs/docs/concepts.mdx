@@ -3,6 +3,8 @@ title: How it works
 description: Natures, severities, repeats, and what happens to an alert from beginning to end.
 ---
 
+import Natures from '../../../components/docs/Natures.astro';
+
 A **source** is a tool that sends alerts. A **destination** is where they go, such as a
 chat or a mailbox. In between, Alertfold decides which reports are the same problem, what
 kind of problem it is and who has to know.
@@ -11,14 +13,7 @@ kind of problem it is and who has to know.
 
 Every alert has one of six natures. In Telegram, each one is a topic.
 
-| Nature | What it means | For example |
-|---|---|---|
-| `outage` | Something is down | The shop does not answer |
-| `degradation` | It works, but not well | The disk is almost full |
-| `security` | Somebody is trying something | Many failed logins |
-| `vulnerability` | A hole that needs a patch | An image with a critical CVE |
-| `update` | A newer version is out | Grafana has a new release |
-| `task` | A job that did not finish | The backup failed |
+<Natures />
 
 The source decides the nature, and most need nothing from you. With Alertmanager you can
 [say it in the rule](/docs/sources/alertmanager).

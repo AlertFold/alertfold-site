@@ -1,3 +1,4 @@
+@import './topics.css';
 :root {
   --ink: #17268c;
   --deep: #101b69;
@@ -11,14 +12,6 @@
   color: var(--ink);
   background: var(--field);
 }
-.paper-outage { --solid: #cf3522; --paper: #dc3b26; }
-.paper-degradation { --solid: #a65a00; --paper: #c26a00; }
-.paper-security { --solid: #3550e6; --paper: #3550e6; }
-.paper-vulnerability { --solid: #b0307f; --paper: #b8328c; }
-.paper-update { --solid: #0a7a5f; --paper: #0c8a6c; }
-.paper-task { --solid: #56637a; --paper: #5d6b80; }
-
-
 *, ::before, ::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 400 1.125rem/1.5 var(--text); overflow-x: clip; }
