@@ -5,7 +5,7 @@ sidebar:
   order: 8
 ---
 
-<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
 
 In your repository, go to **Settings → Webhooks** and add a webhook:
 

@@ -54,7 +54,7 @@ Create `compose.yaml`:
 # compose.yaml
 services:
   alertfold:
-    image: ghcr.io/alertfold/alertfold:0.0.1
+    image: ghcr.io/alertfold/alertfold:0.0.2
     container_name: alertfold
     restart: unless-stopped
     env_file: .env

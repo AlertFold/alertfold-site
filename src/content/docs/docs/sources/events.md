@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
 
 Scripts and other tools can send alerts through the HTTP API, using a source of kind
 `events`:
@@ -25,7 +25,7 @@ curl https://alerts.alertfold.com/api/v1/events \
   -d '{"status": "resolved", "key": "backup/db-1"}'
 ```
 
-For Rust programs, use the `alertfold-sdk` crate.
+For Rust programs, use the [`alertfold-sdk`](https://github.com/AlertFold/alertfold/tree/main/crates/alertfold-sdk) crate.
 
 ## Event format
 

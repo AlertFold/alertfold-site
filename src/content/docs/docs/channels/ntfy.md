@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
 
 Send push notifications to your phone with [ntfy.sh](https://ntfy.sh) or a
 [self-hosted server](https://docs.ntfy.sh/install/):

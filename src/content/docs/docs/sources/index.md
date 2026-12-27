@@ -6,7 +6,7 @@ sidebar:
   order: 0
 ---
 
-<!-- From Alertfold 307fe4b3acbf, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
 
 A source is a tool that sends alerts to Alertfold. Every source posts to
 `/api/v1/events` and authenticates with its own token in the `Authorization: Bearer`
