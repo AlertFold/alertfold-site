@@ -144,9 +144,6 @@ main > .wrap + .wrap { padding-top: 0; }
 .channels { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 2.5rem; align-items: stretch; }
 .matrix { display: grid; grid-template-columns: minmax(0, 2.7fr) repeat(6, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; border: 0; }
 .to { align-self: end; padding-bottom: .7rem; font-weight: 600; line-height: 1.2; text-align: center; }
-.to small { display: block; }
-.to small, .pick small, .about small { color: var(--soft); font-size: .95rem; font-weight: 400; }
-.about small { margin-left: .6rem; font-size: 1rem; }
 .pick { display: none; }
 .kind { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 4.1rem; background: #fff; }
 .kind b { font-size: 1.1rem; font-weight: 600; }
@@ -262,7 +259,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .pick label { display: grid; place-content: center; justify-items: center; min-height: 3.5rem; background: #fff; line-height: 1.2; cursor: pointer; }
   .pick b { font-weight: 600; }
   .pick input { position: absolute; opacity: 0; }
-  .pick label:has(:checked), .pick label:has(:checked) small { background: var(--ink); color: #fff; }
+  .pick label:has(:checked) { background: var(--ink); color: #fff; }
   .pick label:has(:focus-visible) { outline: 3px solid #ff9d2e; outline-offset: -3px; }
   .matrix { grid-template-columns: minmax(0, 1fr) 5rem; }
   .matrix > span, .to, .cell { display: none; }

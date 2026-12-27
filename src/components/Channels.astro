@@ -1,18 +1,18 @@
 ---
 import Icon from './Icon.astro';
 import { names, type Nature } from '../data/night';
-import { channels, isSoon, routes, start } from '../data/channels';
+import { channels, routes, start } from '../data/channels';
 const natures = Object.keys(names) as Nature[];
 ---
 <div class="channels" id="routes">
   <fieldset class="pick">
     <legend>Choose a channel, then what it gets</legend>
-    {channels.map((c, i) => <label><input type="radio" name="channel" value={c.id} checked={i === 0} /><b>{c.name}</b>{isSoon(c) && <small>soon</small>}</label>)}
+    {channels.map((c, i) => <label><input type="radio" name="channel" value={c.id} checked={i === 0} /><b>{c.name}</b></label>)}
   </fieldset>
   <fieldset class="matrix">
     <legend class="sr">Choose which topics go to each channel</legend>
     <span></span>
-    {channels.map((c) => <b class="to">{c.name}{isSoon(c) && <small>soon</small>}</b>)}
+    {channels.map((c) => <b class="to">{c.name}</b>)}
     {natures.map((nature) => (
       <>
         <div class:list={['kind', `paper-${nature}`]}><span class="tab"><Icon nature={nature} /></span><b>{names[nature]}</b></div>
@@ -31,6 +31,6 @@ const natures = Object.keys(names) as Nature[];
   </div>
 </div>
 <dl class="facts about">
-  {channels.map((c) => <div><dt>{c.name}{isSoon(c) && <small>soon</small>}</dt><dd>{c.about}</dd></div>)}
+  {channels.map((c) => <div><dt>{c.name}</dt><dd>{c.about}</dd></div>)}
 </dl>
-<p class="planned">{channels.some(isSoon) && `We are working on ${new Intl.ListFormat('en').format(channels.filter(isSoon).map((c) => c.name))}. `}The page on your server always has every alert.</p>
+<p class="planned">The page on your server always has every alert.</p>

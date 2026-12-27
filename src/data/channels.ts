@@ -1,18 +1,14 @@
 import type { Nature } from './night';
 
-interface About { id: string; name: string; about: string; soon?: boolean }
-
-/** Take `soon` away from a channel on the day a release has it. */
 export const channels = [
   { id: 'telegram', name: 'Telegram', about: 'A topic for each kind, in your own chat or in a group. Each problem is one message that changes, with buttons to take it or to silence it.' },
-  { id: 'slack', name: 'Slack', soon: true, about: 'For the team that already works there. Outages can go to the channel of the people on call, and new versions to a quieter one.' },
-  { id: 'discord', name: 'Discord', soon: true, about: 'For your homelab or your community. Give each kind a channel on your server, and people follow only the ones they care about.' },
+  { id: 'slack', name: 'Slack', about: 'For the team that already works there. Each problem is one message that changes, and you can send some kinds to another channel.' },
+  { id: 'discord', name: 'Discord', about: 'For your homelab or your community. Each problem is one message that changes, and in a forum each kind has a post of its own.' },
   { id: 'ntfy', name: 'ntfy', about: 'Straight to your phone, by ntfy.sh or by your own server. Critical alerts get the highest priority, and changes come without a sound. An iPhone shows each change as a new notification.' },
   { id: 'email', name: 'Email', about: 'By any mail server, or by Resend. You get one when a problem starts and one when it ends, with other recipients for some kinds if you want.' },
   { id: 'webhook', name: 'Webhook', about: 'Every alert as signed JSON, for your own programs or for a tool that Alertfold does not know yet.' },
-] as const satisfies readonly About[];
+] as const;
 export type Channel = (typeof channels)[number]['id'];
-export const isSoon = (channel: About) => channel.soon === true;
 
 /** What the page starts with. */
 export const start: Record<Channel, Nature[]> = {
