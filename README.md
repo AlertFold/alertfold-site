@@ -24,3 +24,14 @@ pnpm run deploy # publishes it
   `security.txt` before it expires.
 - **Claims:** say only what Alertfold does today. No invented numbers, logos or
   quotes.
+
+## License
+
+- **Code:** [Apache-2.0](LICENSE).
+- **Documentation**, in `src/content/docs`: [CC BY 4.0](src/content/docs/LICENSE).
+  Credit "Alertfold" with a link to <https://alertfold.com/docs>.
+- **Not included:** the name Alertfold, the logo and the images of the brand
+  (`Logo.astro`, `Mark.astro`, `favicon.svg` and `og.png`). You can use them to talk
+  about Alertfold, but not as the brand of something else.
+
+The fonts and the other packages keep their own licenses.
