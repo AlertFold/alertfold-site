@@ -71,7 +71,9 @@
 .page > .header kbd { border-radius: 0; background: none; }
 .page > .header starlight-theme-select * { color: #fff; }
 .page > .header starlight-theme-select option { color: #17268c; background: #fff; }
-.social-icons { display: none; }
+.page > .header .social-icons a { color: #fff; }
+.page > .header .social-icons a:hover { color: #c3ccf5; }
+.page > .header .social-icons::after { border-color: #ffffff3d; }
 .page > .sidebar > button { border-radius: 0; box-shadow: none; background: #fff; color: #17268c; }
 
 /* The menu. The page that is open is a piece of folded paper. */
