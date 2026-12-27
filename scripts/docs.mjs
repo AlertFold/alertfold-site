@@ -102,6 +102,8 @@ for (const { page, title, description, order, parts } of pages) {
   const top = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\nsidebar:\n${label}  order: ${order}\n---\n\n<!-- From Alertfold ${commit}, by scripts/docs.mjs. Change it there. -->\n\n`;
   writeFileSync(`src/content/docs/docs/${page}.md`, `${top}${text}\n`);
 }
+// The guide for AI agents, as it is there: they look for it at /llms.txt.
+writeFileSync('public/llms.txt', git('show', `${ref}:llms.txt`));
 const left = Object.entries(sections).flatMap(([file, all]) => all.filter(({ used }) => !used).map(({ name }) => `${file}: ${name}`));
 if (left.length) {
   console.error(`On no page. Add them to scripts/docs.mjs:\n  ${left.join('\n  ')}`);
