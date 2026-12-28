@@ -75,7 +75,7 @@ const pages = [
   channel('email', 'Email', 'Send alerts by email through SMTP or Resend.', 6),
   { page: 'channels/webhook', title: 'Webhook', description: 'Send alerts as signed JSON to your own programs.', order: 7, parts: [{ file: 'sources', name: 'Webhook destination', whole: true }] },
   file('grouping', 'grouping', 'Grouping alerts', 'Combine alerts that arrive close together into one message.', 5),
-  file('messages', 'templates', 'Message templates', 'Customize the content of Telegram messages.', 6),
+  file('messages', 'templates', 'Message templates', 'Customize the content of the messages.', 6),
   file('page', 'web-interface', 'Web interface', 'Browse and silence alerts, and preview message templates.', 7),
   { page: 'hardening', title: 'Security', description: 'Protect the web interface and the Telegram webhook.', order: 1, parts: ['Securing the web interface', 'Securing the Telegram webhook'].map((name) => ({ file: 'deployment', name, heading: name })) },
   { page: 'watching', title: 'Monitoring Alertfold', description: 'Use the health endpoints to monitor Alertfold from outside.', order: 2, parts: [{ file: 'deployment', name: 'Monitoring Alertfold' }] },
