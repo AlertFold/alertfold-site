@@ -92,7 +92,9 @@ const links = {
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
 for (const { page, title, description, order, website, parts } of pages) {
-  if (website && !description.includes(title)) throw new Error(`${page}: the description has no "${title}" to link to ${website}`);
+  // The first one gets the link, so it cannot be a part of something else, like ntfy.sh.
+  const [before, after] = description.split(title);
+  if (website && (after === undefined || /\w$/.test(before) || /^\.?\w/.test(after))) throw new Error(`${page}: the description has no "${title}" on its own to link to ${website}`);
   // Nothing may ever answer at this address: people copy it with their tokens.
   let text = notes(parts.map(take).join('\n\n')).replaceAll('alerts.example.com', 'alerts.alertfold.com');
   text = text.replace(/\]\((?!https?:|\/)([^)]+)\)/g, (_, link) => {
@@ -101,7 +103,7 @@ for (const { page, title, description, order, website, parts } of pages) {
     return `](${links[link]})`;
   }).replace(/\[(`[^`]+`)\](?!\()/g, '$1');
   const label = page === 'sources/index' ? '  label: Overview\n' : '';
-  const top = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n${website ? `website: ${website}\n` : ''}sidebar:\n${label}  order: ${order}\n---\n\n<!-- From Alertfold ${commit}, by scripts/docs.mjs. Change it there. -->\n\n`;
+  const top = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n${website ? `website: ${JSON.stringify(website)}\n` : ''}sidebar:\n${label}  order: ${order}\n---\n\n<!-- From Alertfold ${commit}, by scripts/docs.mjs. Change it there. -->\n\n`;
   writeFileSync(`src/content/docs/docs/${page}.md`, `${top}${text}\n`);
 }
 // The guide for AI agents, as it is there: they look for it at /llms.txt.

@@ -1,7 +1,7 @@
 ---
 title: "CrowdSec"
 description: "Receive CrowdSec decisions and monitor its health."
-website: https://www.crowdsec.net
+website: "https://www.crowdsec.net"
 sidebar:
   order: 12
 ---

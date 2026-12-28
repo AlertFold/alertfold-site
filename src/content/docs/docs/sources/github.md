@@ -1,7 +1,7 @@
 ---
 title: "GitHub"
 description: "Receive Dependabot, code scanning, secret scanning and workflow alerts from GitHub."
-website: https://github.com
+website: "https://github.com"
 sidebar:
   order: 8
 ---

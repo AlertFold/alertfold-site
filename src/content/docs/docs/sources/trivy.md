@@ -1,7 +1,7 @@
 ---
 title: "Trivy"
 description: "Track the vulnerabilities that Trivy finds in your container images."
-website: https://trivy.dev
+website: "https://trivy.dev"
 sidebar:
   order: 9
 ---

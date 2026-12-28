@@ -1,7 +1,7 @@
 ---
 title: "ntfy"
 description: "Send push notifications with ntfy, from ntfy.sh or your own server."
-website: https://ntfy.sh
+website: "https://ntfy.sh"
 sidebar:
   order: 4
 ---
