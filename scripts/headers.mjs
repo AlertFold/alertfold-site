@@ -3,12 +3,13 @@
 // in a worker, which has the rules of its own file.
 import { createHash } from 'node:crypto';
 import { appendFile, glob, readFile } from 'node:fs/promises';
+import { findScripts } from './scripts.mjs';
 
 const hashes = new Set();
 for await (const file of glob('dist/docs/**/*.html')) {
-  for (const [, attributes, script] of (await readFile(file, 'utf8')).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-    if (/\ssrc=|application\/(ld\+)?json/.test(attributes) || !script) continue;
-    hashes.add(`'sha256-${createHash('sha256').update(script).digest('base64')}'`);
+  for (const { attrs, body } of findScripts(await readFile(file, 'utf8'))) {
+    if (/\ssrc=|application\/(ld\+)?json/i.test(attrs) || !body) continue;
+    hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
   }
 }
 if (hashes.size === 0 || hashes.size > 12) throw new Error(`${hashes.size} inline scripts in /docs`);
