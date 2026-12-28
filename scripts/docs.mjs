@@ -79,8 +79,11 @@ const pages = [
   { page: 'watching', title: 'Monitoring Alertfold', description: 'Use the health endpoints to monitor Alertfold from outside.', order: 2, parts: [{ file: 'deployment', name: 'Monitoring Alertfold' }] },
 ];
 /** On no page: what the landing or the pages written here already say. */
-for (const [file, name] of [['destinations', 'Destinations'], ['destinations', 'Webhook'], ['destinations', 'Removing or renaming a destination'], ['deployment', 'Deployment']]) {
-  sections[file].find((section) => section.name === name).used = true;
+for (const [file, name] of [['destinations', 'Destinations'], ['destinations', 'Webhook'], ['destinations', 'Removing or renaming a destination'], ['deployment', 'Deployment'],
+  // In backups.md. It is newer than 0.0.2: once it is released, change that page too.
+  ['deployment', 'Upgrading']]) {
+  const section = sections[file].find((section) => section.name === name);
+  if (section) section.used = true;
 }
 
 const repository = 'https://github.com/AlertFold/alertfold';
@@ -88,6 +91,8 @@ const links = {
   'grouping.md': '/docs/grouping', 'templates.md': '/docs/messages',
   'deployment.md#securing-the-telegram-webhook': '/docs/hardening#securing-the-telegram-webhook',
 };
+/** Where the headings of a page are, as GitHub and Starlight name them. */
+const anchors = (text) => [...text.matchAll(/^##+ (.+)$/gm)].map(([, name]) => `#${name.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-')}`);
 /** The notes of GitHub, as those of Starlight. */
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
@@ -97,8 +102,11 @@ for (const { page, title, description, order, website, parts } of pages) {
   if (website && (after === undefined || /\w$/.test(before) || /^\.?\w/.test(after))) throw new Error(`${page}: the description has no "${title}" on its own to link to ${website}`);
   // Nothing may ever answer at this address: people copy it with their tokens.
   let text = notes(parts.map(take).join('\n\n')).replaceAll('alerts.example.com', 'alerts.alertfold.com');
+  const here = anchors(text);
   text = text.replace(/\]\((?!https?:|\/)([^)]+)\)/g, (_, link) => {
     if (link.startsWith('../')) return `](${repository}/tree/main/${link.slice(3)})`;
+    // To another section of the same page.
+    if (here.includes(link)) return `](${link})`;
     if (!links[link]) throw new Error(`${page}: there is no page for the link ${link}`);
     return `](${links[link]})`;
   }).replace(/\[(`[^`]+`)\](?!\()/g, '$1');
