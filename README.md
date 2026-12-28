@@ -1,5 +1,11 @@
 # alertfold.com
 
+[![Publish](https://github.com/AlertFold/alertfold-site/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/AlertFold/alertfold-site/actions/workflows/publish.yml)
+[![CodeQL](https://github.com/AlertFold/alertfold-site/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/AlertFold/alertfold-site/actions/workflows/codeql.yml)
+[![Audit](https://github.com/AlertFold/alertfold-site/actions/workflows/audit.yml/badge.svg?branch=main)](https://github.com/AlertFold/alertfold-site/actions/workflows/audit.yml)
+[![Website](https://img.shields.io/badge/website-alertfold.com-17268c)](https://alertfold.com)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20CC%20BY%204.0-17268c)](#license)
+
 The website of Alertfold: static pages made with [Astro](https://astro.build),
 served by Cloudflare as Workers static assets.
 
