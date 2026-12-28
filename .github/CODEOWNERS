@@ -1,0 +1,16 @@
+# Default owner
+* @LeonAlvarez
+
+# CI, workflows, and supply-chain configuration
+/.github/ @LeonAlvarez
+/renovate.json @LeonAlvarez
+/wrangler.jsonc @LeonAlvarez
+
+# Security headers, security.txt, and build/check scripts
+/public/_headers @LeonAlvarez
+/public/.well-known/security.txt @LeonAlvarez
+/scripts/ @LeonAlvarez
+
+# Dependencies
+/package.json @LeonAlvarez
+/pnpm-lock.yaml @LeonAlvarez
