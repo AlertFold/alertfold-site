@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build --force && node scripts/headers.mjs && node scripts/check.mjs",
     "check": "node scripts/check.mjs",
-    "lint": "oxlint scripts src/scripts",
+    "lint": "oxlint --type-aware --type-check scripts src/scripts",
     "preview": "astro preview",
     "deploy": "node scripts/ready.mjs && pnpm build && wrangler deploy",
     "serve": "pnpm build && wrangler dev --port 4391",
@@ -22,6 +22,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "oxlint": "1.98.0",
+    "tsrs": "7.1.0",
     "typescript": "6.0.3",
     "wrangler": "4.177.0"
   }
