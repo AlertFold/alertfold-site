@@ -2,13 +2,13 @@
 // The files in docs/ of Alertfold are the originals. This cuts them into pages, and
 // stops if they have a section that is on none of them.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const from = process.env.ALERTFOLD ?? '../alertfold';
 const ref = process.argv[2] ?? 'origin/main';
 const git = (...args) => execFileSync('git', ['-C', from, ...args], { encoding: 'utf8' });
 const commit = git('rev-parse', '--short=12', ref).trim();
-const names = git('ls-tree', '--name-only', ref, 'docs/').trim().split('\n').map((path) => path.match(/^docs\/(.+)\.md$/)[1]);
+const names = git('ls-tree', '--name-only', ref, 'docs/').trim().split('\n').flatMap((path) => path.match(/^docs\/(.+)\.md$/)?.[1] ?? []);
 const files = Object.fromEntries(names.map((name) => [name, git('show', `${ref}:docs/${name}.md`)]));
 
 /** Each heading with its text, without what is inside of a block of code. */
@@ -102,6 +102,8 @@ const anchors = (text) => [...text.matchAll(/^##+ (.+)$/gm)].map(([, name]) => `
 /** The notes of GitHub, as those of Starlight. */
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
+/** The pictures that the pages have, from docs/images/. */
+const pictures = new Set();
 for (const { page, title, description, order, website, parts } of pages) {
   // The first one gets the link, so it cannot be a part of something else, like ntfy.sh.
   const [before, after] = description.split(title);
@@ -111,6 +113,10 @@ for (const { page, title, description, order, website, parts } of pages) {
   const here = anchors(text);
   text = text.replace(/\]\((?!https?:|\/)([^)]+)\)/g, (_, link) => {
     if (link.startsWith('../')) return `](${repository}/tree/main/${link.slice(3)})`;
+    if (/^images\/[\w-]+\.svg$/.test(link)) {
+      pictures.add(link);
+      return `](/docs/${link})`;
+    }
     // To another section of the same page.
     if (here.includes(link)) return `](${link})`;
     if (!links[link]) throw new Error(`${page}: there is no page for the link ${link}`);
@@ -120,6 +126,10 @@ for (const { page, title, description, order, website, parts } of pages) {
   const top = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n${website ? `website: ${JSON.stringify(website)}\n` : ''}sidebar:\n${label}  order: ${order}\n---\n\n<!-- From Alertfold ${commit}, by scripts/docs.mjs. Change it there. -->\n\n`;
   writeFileSync(`src/content/docs/docs/${page}.md`, `${top}${text}\n`);
 }
+// Only those that a page has now.
+rmSync('public/docs/images', { recursive: true, force: true });
+if (pictures.size) mkdirSync('public/docs/images', { recursive: true });
+for (const picture of pictures) writeFileSync(`public/docs/${picture}`, git('show', `${ref}:docs/${picture}`));
 // The guide for AI agents, as it is there: they look for it at /llms.txt.
 writeFileSync('public/llms.txt', git('show', `${ref}:llms.txt`));
 const left = Object.entries(sections).flatMap(([file, all]) => all.filter(({ used }) => !used).map(({ name }) => `${file}: ${name}`));
