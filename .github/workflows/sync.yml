@@ -1,0 +1,76 @@
+# Opens a pull request with the documentation of the last release of Alertfold, only if it
+# changed. It looks once a day, so Alertfold needs no token to tell this repository.
+# If somebody closes the pull request, that release is not tried again.
+# Its checks wait until somebody approves them, as with any made by a workflow.
+name: Sync the documentation
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'AlertFold/alertfold-site' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the branch
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: release
+        run: |
+          tag=$(gh release list --repo AlertFold/alertfold --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+          [[ $tag =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || { echo "::error::not a release: $tag"; exit 1; }
+          before=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --head "docs/sync-$tag" --json url --jq '.[0].url // ""')
+          if [ -n "$before" ]; then echo "There is one already: $before"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "before=$before" >> "$GITHUB_OUTPUT"
+      - if: steps.release.outputs.before == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: site
+          persist-credentials: false
+      - if: steps.release.outputs.before == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AlertFold/alertfold
+          ref: refs/tags/${{ steps.release.outputs.tag }}
+          path: alertfold
+          fetch-depth: 0
+          persist-credentials: false
+      - if: steps.release.outputs.before == ''
+        working-directory: site
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          scripts/sync.sh "$GITHUB_WORKSPACE/alertfold"
+          if git diff --cached --quiet; then exit; fi
+          title="docs: update to Alertfold $TAG"
+          body="## What
+          The documentation of [Alertfold $TAG](https://github.com/AlertFold/alertfold/releases/tag/$TAG).
+
+          ## Why
+          It changed since the one that the website has.
+
+          ## Tested
+          The checks of this pull request build the website. Approve them to start them.
+
+          ## Risks
+          None known. Merging it publishes it."
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "docs/sync-$TAG"
+          git commit -qm "$title"
+          gh auth setup-git
+          # One may be there from a time that it could not open the pull request.
+          git push --force origin "docs/sync-$TAG"
+          gh pr create --base main --head "docs/sync-$TAG" --title "$title" --body "$body"
