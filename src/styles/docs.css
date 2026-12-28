@@ -88,6 +88,7 @@
 /* The text. */
 h1#_top { margin-top: 1.25rem; font: 400 clamp(2.1rem, 5vw, 3.25rem)/1 var(--display); letter-spacing: -.02em; text-wrap: balance; color: var(--sl-color-white); }
 .lead { max-width: 36rem; font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; color: var(--sl-color-gray-2); }
+.lead a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .content-panel:has(.lead) { padding-bottom: .75rem; }
 .sl-markdown-content h2:not(:where(.not-content *)) { margin-top: 3.25rem; font: 400 1.7rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: balance; }
 .sl-markdown-content h3:not(:where(.not-content *)) { margin-top: 2.25rem; font-size: 1.375rem; }

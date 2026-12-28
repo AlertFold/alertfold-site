@@ -1,6 +1,7 @@
 ---
 title: "fail2ban"
 description: "Receive a notice for every address that fail2ban bans."
+website: "https://github.com/fail2ban/fail2ban"
 sidebar:
   order: 13
 ---

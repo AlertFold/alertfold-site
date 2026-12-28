@@ -1,6 +1,7 @@
 ---
 title: "Watchtower"
 description: "Get notified when Watchtower updates a container, or fails to."
+website: "https://containrrr.dev/watchtower/"
 sidebar:
   order: 11
 ---

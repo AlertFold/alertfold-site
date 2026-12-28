@@ -1,6 +1,7 @@
 ---
 title: "Uptime Kuma"
 description: "Receive alerts from Uptime Kuma monitors."
+website: "https://uptime.kuma.pet"
 sidebar:
   order: 5
 ---

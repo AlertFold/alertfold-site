@@ -1,6 +1,7 @@
 ---
 title: "Telegram"
-description: "Send alerts to a private chat or a group, sorted into topics."
+description: "Send alerts to a private chat or a group in Telegram, sorted into topics."
+website: "https://telegram.org"
 sidebar:
   order: 1
 ---

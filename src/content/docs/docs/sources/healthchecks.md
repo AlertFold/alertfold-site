@@ -1,6 +1,7 @@
 ---
 title: "Healthchecks"
 description: "Receive alerts when a check in Healthchecks goes down."
+website: "https://healthchecks.io"
 sidebar:
   order: 7
 ---

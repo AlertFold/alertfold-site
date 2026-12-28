@@ -1,6 +1,7 @@
 ---
 title: "Diun"
-description: "Get notified about new versions of your container images."
+description: "Get notified when Diun finds new versions of your container images."
+website: "https://crazymax.dev/diun/"
 sidebar:
   order: 10
 ---

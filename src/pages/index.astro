@@ -10,19 +10,20 @@ import Night from '../components/Night.astro';
 import Topics from '../components/Topics.astro';
 import { released, tagline } from '../data/site';
 
+/** Each one with its page in /docs/sources. */
 const sources = [
-  ['Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
-  ['Gatus', 'Websites and services that stop answering', 'Outages'],
-  ['Uptime Kuma', 'Websites and services that go down, and certificates about to expire', 'Outages and tasks'],
-  ['Beszel', 'Servers that go down, or run out of disk or memory', 'Outages, degradation and tasks'],
-  ['Healthchecks', 'Cron jobs that fail or stop reporting', 'Tasks'],
-  ['GitHub', 'Vulnerable dependencies, leaked secrets and failed workflows', 'Vulnerabilities, security and tasks'],
-  ['Trivy', 'Vulnerabilities in the images you run, and the version that fixes them', 'Vulnerabilities'],
-  ['Diun', 'New versions of your images', 'Updates'],
-  ['Watchtower', 'Containers that were updated, and updates that failed', 'Updates and tasks'],
-  ['CrowdSec', 'Attacks, and what was done about them', 'Security'],
-  ['fail2ban', 'Addresses that were banned', 'Security'],
-  ['Scheduled jobs', 'Backups and scripts that report to Alertfold directly', 'Tasks'],
+  ['alertmanager', 'Alertmanager', 'Rules from Prometheus or Loki', 'Any topic, with a label in the rule'],
+  ['gatus', 'Gatus', 'Websites and services that stop answering', 'Outages'],
+  ['uptimekuma', 'Uptime Kuma', 'Websites and services that go down, and certificates about to expire', 'Outages and tasks'],
+  ['beszel', 'Beszel', 'Servers that go down, or run out of disk or memory', 'Outages, degradation and tasks'],
+  ['healthchecks', 'Healthchecks', 'Cron jobs that fail or stop reporting', 'Tasks'],
+  ['github', 'GitHub', 'Vulnerable dependencies, leaked secrets and failed workflows', 'Vulnerabilities, security and tasks'],
+  ['trivy', 'Trivy', 'Vulnerabilities in the images you run, and the version that fixes them', 'Vulnerabilities'],
+  ['diun', 'Diun', 'New versions of your images', 'Updates'],
+  ['watchtower', 'Watchtower', 'Containers that were updated, and updates that failed', 'Updates and tasks'],
+  ['crowdsec', 'CrowdSec', 'Attacks, and what was done about them', 'Security'],
+  ['fail2ban', 'fail2ban', 'Addresses that were banned', 'Security'],
+  ['jobs', 'Scheduled jobs', 'Backups and scripts that report to Alertfold directly', 'Tasks'],
 ];
 const curl = `curl https://alerts.example.com/api/v1/events \\
   -H "Authorization: Bearer $TOKEN" \\
@@ -106,13 +107,13 @@ create_topics = true`;
       </div>
       <table>
         <thead><tr><th scope="col">Tool</th><th scope="col">Tells you about</th><th scope="col">Goes to</th></tr></thead>
-        <tbody>{sources.map(([tool, about, to]) => <tr><th scope="row">{tool}</th><td>{about}</td><td>{to}</td></tr>)}</tbody>
+        <tbody>{sources.map(([page, tool, about, to]) => <tr><th scope="row"><a href={`/docs/sources/${page}`}>{tool}</a></th><td>{about}</td><td>{to}</td></tr>)}</tbody>
       </table>
       <p class="planned">More tools are on the way.</p>
       <div class="anything">
         <div>
           <h3>And anything that can send JSON</h3>
-          <p>A script, a cron job, your own app. Send the same key with <code>resolved</code> and the alert ends.</p>
+          <p>A script, a cron job, your own app. Send the same key with <code>resolved</code> and the alert ends. <a href="/docs/sources/events">See the format</a>.</p>
         </div>
         <pre tabindex="0"><code>{curl}</code></pre>
       </div>

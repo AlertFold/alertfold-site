@@ -31,7 +31,7 @@ const natures = Object.keys(names) as Nature[];
   </div>
 </div>
 <dl class="facts about">
-  {channels.map((c) => <div><dt>{c.name}</dt><dd>{c.about}</dd></div>)}
+  {channels.map((c) => <div><dt><a href={`/docs/channels/${c.id}`}>{c.name}</a></dt><dd>{c.about}</dd></div>)}
   <div><dt>More on the way</dt><dd>We are adding more channels. Until yours is here, the webhook can take your alerts to it.</dd></div>
 </dl>
 <p class="planned">The page on your server always has every alert.</p>
