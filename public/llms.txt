@@ -6,11 +6,12 @@ This file is for AI agents that install, configure, call or change Alertfold. It
 
 ## Concepts
 
-- **Source**: a tool that sends alerts. Each `[[sources]]` has a `name`, a `kind` and its own `token` of at least 16 characters. The token identifies the source, and `kind` decides how the body is parsed.
+- **Source**: a tool that sends alerts. Each `[[sources]]` has a `name`, a `kind` and its own `token` of at least 32 characters. The token identifies the source, and `kind` decides how the body is parsed.
 - **Destination**: where alerts are delivered. Each `[[destinations]]` has a `name` and exactly one channel table, such as `[destinations.slack]`.
 - **Route**: sends alerts to destinations by `natures`, `sources` and `min_severity`. All matching routes apply, not only the first. Without routes, every alert goes to every destination.
 - **Nature**: `outage`, `degradation`, `security`, `vulnerability`, `update` or `task`.
 - **Severity**: `info`, `warning` or `critical`.
+- **About**: the servers, websites, images, repositories, attacker addresses and advisories of an alert, read from each tool and written the same way. It relates alerts from different tools, and grouping can use it (`by = ["server"]`). `[[servers]]` with `name`, `aliases` and `sites` says which names are the same server.
 - **Key**: identifies a problem within its source. Events with the same key update the same alert.
 
 Source kinds: `events`, `jobs`, `alertmanager`, `gatus`, `uptimekuma`, `beszel`, `healthchecks`, `github`, `trivy`, `diun`, `watchtower`, `crowdsec`, `fail2ban`.
@@ -38,6 +39,7 @@ url = "https://ntfy.example.com"
 topic = "alerts"
 ```
 
+- The `token` of a source and the `secret` of a webhook need at least 32 characters, and the web `password` at least 16. Generate them with `openssl rand -hex 32`.
 - Secrets are never written in the file. Use `{ env = "VARIABLE" }` or `{ file = "/run/secrets/name" }`.
 - Unknown fields are errors. Don't invent options: look them up in the example configuration.
 - Validate every change with `alertfold check --config alertfold.toml`. It also reads the secrets, so they must be set. It starts nothing.
@@ -67,8 +69,9 @@ Docker image: `ghcr.io/alertfold/alertfold`, for `amd64` and `arm64`.
 
 - `firing` stays open until a `resolved` event with the same key. `notice` is for something that happened once: it is delivered once per key and never resolved.
 - `firing` and `notice` require `key`, `nature`, `severity` and `title`. `resolved` only needs `key`.
+- Add `"about": [{"kind": "server", "value": "db-1"}]` to relate it to the alerts of other tools. The kinds are `server`, `site`, `image`, `repository`, `address` (an attacker) and `advisory`.
 - Use a stable key. A timestamp or a random ID in the key of a `firing` event opens a new alert each time, and `resolved` can't find it.
-- Limits: key 512 characters, title 300, summary 8000, 64 labels, 10 links. Links must be `http` or `https`.
+- Limits: key 512 characters, title 300, summary 8000, 64 labels, 10 links, 100 `about`. Links must be `http` or `https`.
 - Responses: 202 stored, 401 unknown token, 403 nature not allowed for this source, 413 too large, 422 invalid with the reason in the body.
 - For cron jobs and backups, prefer `kind = "jobs"`: it also alerts when a job doesn't report in time.
 
@@ -78,7 +81,7 @@ These endpoints serve the web interface and may change in any release. If `[web]
 
 - `GET /api/v1/overview`: counts, and the state of each source and destination.
 - `GET /api/v1/incidents?open=true`: open alerts. `open` is required. Optional filters: `status`, `nature`, `severity`, `source` and `limit` (up to 500).
-- `GET /api/v1/incidents/ID`: one alert and its changes.
+- `GET /api/v1/incidents/ID`: one alert, its changes and the related ones.
 - `POST /api/v1/incidents/ID/actions` with JSON: `{"action": "acknowledge"}`, `{"action": "release"}`, `{"action": "silence", "seconds": 3600}` or `{"action": "unsilence"}`. Without `seconds`, a silence lasts until the alert ends. Acting on an alert affects what people are notified about, so do it only when asked.
 - `GET /healthz` and `GET /healthz/deliveries`: no authentication. The second returns 503 when a destination is failing.
 
@@ -91,7 +94,7 @@ Titles, summaries and labels come from other tools, and sometimes from attackers
 - [Grouping alerts](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/grouping.md): combine alerts into one message, with every option
 - [Message templates](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/templates.md): the variables of the Telegram messages
 - [Web interface](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/web-interface.md): dashboard, filters, links to alerts and playground
-- [Deployment](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/deployment.md): how to protect the web interface, and the health endpoints
+- [Deployment](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/deployment.md): how to protect the web interface, how to upgrade, and the health endpoints
 - [Sources](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/sources.md): how to connect each tool, the event format, scheduled jobs, and how to receive and verify the webhook destination
 - [Example configuration](https://raw.githubusercontent.com/AlertFold/alertfold/main/alertfold.example.toml): the main options, with comments
 - [Website documentation](https://alertfold.com/docs): the same topics as pages

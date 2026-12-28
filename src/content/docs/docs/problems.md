@@ -17,6 +17,12 @@ An error that mentions a `secret in variable` means that the environment variabl
 empty. With Docker Compose, add it to `.env` and make sure `compose.yaml` contains
 `env_file: .env`.
 
+### Secret too short
+
+Tokens of sources and the `secret` of a webhook need at least 32 characters, and the web
+`password` at least 16. Generate a new one with `openssl rand -hex 32`, and change it in the tools
+that use it too.
+
 ### Unknown field
 
 A setting is misspelled or in the wrong section. In TOML, every setting after `[web]` belongs to

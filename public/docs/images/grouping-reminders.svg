@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="308" viewBox="0 0 520 250" role="img" aria-labelledby="title desc" font-family="system-ui, 'Helvetica Neue', Arial, sans-serif" fill="none">
+  <title id="title">Reminders of a critical alert, with each preset</title>
+  <desc id="desc">A critical alert opens and nobody acknowledges it. loud notifies you again after 30 minutes, 1 hour, 4 hours and 24 hours. balanced after 1, 4 and 24 hours. quiet after 4 and 24 hours. Then all of them do it every day.</desc>
+  <style>
+    .sheet { fill: #fff } .text { fill: #17268c } .soft { fill: #45508f } .line { stroke: #b3bfd6 } .card { fill: #eef2f9 } .on { fill: #fff } .mute { fill: #c3ccf5 }
+    .loud { fill: #c2337f } .balanced { fill: #3550e6 } .quiet { fill: #0c8a6c } .warning { fill: #c26a00 } .critical { fill: #dc3b26 }
+    @media (prefers-color-scheme: dark) {
+      .sheet { fill: #131930 } .text { fill: #f3f4fa } .soft { fill: #a0a7c0 } .line { stroke: #46548a } .card { fill: #232c4f } .on { fill: #0a0d1a } .mute { fill: #46548a }
+      .loud { fill: #e0589e } .balanced { fill: #6f86f5 } .quiet { fill: #1fa38a } .warning { fill: #ff9d2e } .critical { fill: #ff6b57 }
+    }
+  </style>
+  <path class="sheet" d="M0 0H520V250H0z"/>
+  <text class="text" x="20" y="34" font-size="16" text-anchor="start" font-weight="700">loud</text>
+  <path class="line" d="M40 61H436" stroke-width="2"/>
+  <rect class="critical" x="20" y="46" width="72" height="30" rx="15"/>
+  <text class="on" x="56" y="66" font-size="14" text-anchor="middle" font-weight="700">Opens</text>
+  <rect class="loud" x="116" y="46" width="60" height="30" rx="15"/>
+  <text class="on" x="146" y="66" font-size="14" text-anchor="middle" font-weight="700">30m</text>
+  <rect class="loud" x="200" y="46" width="60" height="30" rx="15"/>
+  <text class="on" x="230" y="66" font-size="14" text-anchor="middle" font-weight="700">1h</text>
+  <rect class="loud" x="284" y="46" width="60" height="30" rx="15"/>
+  <text class="on" x="314" y="66" font-size="14" text-anchor="middle" font-weight="700">4h</text>
+  <rect class="loud" x="368" y="46" width="60" height="30" rx="15"/>
+  <text class="on" x="398" y="66" font-size="14" text-anchor="middle" font-weight="700">24h</text>
+  <text class="soft" x="500" y="66" font-size="14" text-anchor="end" font-weight="400">each day</text>
+  <text class="text" x="20" y="110" font-size="16" text-anchor="start" font-weight="700">balanced</text>
+  <path class="line" d="M40 137H436" stroke-width="2"/>
+  <rect class="critical" x="20" y="122" width="72" height="30" rx="15"/>
+  <text class="on" x="56" y="142" font-size="14" text-anchor="middle" font-weight="700">Opens</text>
+  <rect class="balanced" x="200" y="122" width="60" height="30" rx="15"/>
+  <text class="on" x="230" y="142" font-size="14" text-anchor="middle" font-weight="700">1h</text>
+  <rect class="balanced" x="284" y="122" width="60" height="30" rx="15"/>
+  <text class="on" x="314" y="142" font-size="14" text-anchor="middle" font-weight="700">4h</text>
+  <rect class="balanced" x="368" y="122" width="60" height="30" rx="15"/>
+  <text class="on" x="398" y="142" font-size="14" text-anchor="middle" font-weight="700">24h</text>
+  <text class="soft" x="500" y="142" font-size="14" text-anchor="end" font-weight="400">each day</text>
+  <text class="text" x="20" y="186" font-size="16" text-anchor="start" font-weight="700">quiet</text>
+  <path class="line" d="M40 213H436" stroke-width="2"/>
+  <rect class="critical" x="20" y="198" width="72" height="30" rx="15"/>
+  <text class="on" x="56" y="218" font-size="14" text-anchor="middle" font-weight="700">Opens</text>
+  <rect class="quiet" x="284" y="198" width="60" height="30" rx="15"/>
+  <text class="on" x="314" y="218" font-size="14" text-anchor="middle" font-weight="700">4h</text>
+  <rect class="quiet" x="368" y="198" width="60" height="30" rx="15"/>
+  <text class="on" x="398" y="218" font-size="14" text-anchor="middle" font-weight="700">24h</text>
+  <text class="soft" x="500" y="218" font-size="14" text-anchor="end" font-weight="400">each day</text>
+</svg>

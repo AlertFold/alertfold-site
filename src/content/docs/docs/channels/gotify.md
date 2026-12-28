@@ -6,7 +6,7 @@ sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
 
 Send push notifications through your [Gotify](https://gotify.net) server:
 

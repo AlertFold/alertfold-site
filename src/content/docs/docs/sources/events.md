@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
 
 Scripts and other tools can send alerts through the HTTP API, using a source of kind
 `events`:
@@ -43,6 +43,7 @@ invalid, the whole request is rejected.
 | `service` | No | Affected service |
 | `labels` | No | Object with string values |
 | `links` | No | Array of objects with a `title` and a `url` |
+| `about` | No | Array of objects with a `kind` and a `value`: [what the alert is about](/docs/sources/about) |
 
 A `resolved` event only needs `status` and `key`.
 

@@ -53,8 +53,7 @@ const file = (page, file, title, description, order) => ({ page, title, descript
 const pages = [
   { page: 'sources/index', title: 'Sources overview', description: 'How tools authenticate and send alerts to Alertfold.', order: 0, parts: [{ file: 'sources', name: 'Sources' }] },
   { page: 'sources/events', title: 'Custom events', description: 'Send alerts from scripts and applications with the HTTP API.', order: 1, parts: [{ file: 'sources', name: 'Custom events (`kind = "events"`)' }] },
-  // It is newer than the last release, so there may be none.
-  ...(sections.sources.some(({ name }) => name === 'What alerts are about') ? [{ page: 'sources/about', title: 'What alerts are about', description: 'How alerts of different tools about the same server, website or image are related.', order: 14, parts: [{ file: 'sources', name: 'What alerts are about' }] }] : []),
+  { page: 'sources/about', title: 'What alerts are about', description: 'How alerts of different tools about the same server, website or image are related.', order: 14, parts: [{ file: 'sources', name: 'What alerts are about' }] },
   source('jobs', 'Scheduled jobs', 'Get an alert when a backup or cron job fails or stops running.', 2),
   source('alertmanager', 'Alertmanager', 'Receive alerts from Prometheus and Loki through Alertmanager.', 3, 'https://prometheus.io/docs/alerting/latest/alertmanager/'),
   source('gatus', 'Gatus', 'Receive alerts from Gatus health checks.', 4, 'https://gatus.io'),
@@ -75,6 +74,7 @@ const pages = [
   channel('email', 'Email', 'Send alerts by email through SMTP or Resend.', 6),
   { page: 'channels/webhook', title: 'Webhook', description: 'Send alerts as signed JSON to your own programs.', order: 7, parts: [{ file: 'sources', name: 'Webhook destination', whole: true }] },
   file('grouping', 'grouping', 'Grouping alerts', 'Combine alerts that arrive close together into one message.', 5),
+  // After 0.0.3 every channel has them: then settings.md has to list them in each one.
   file('messages', 'templates', 'Message templates', 'Customize the content of the messages.', 6),
   file('page', 'web-interface', 'Web interface', 'Browse and silence alerts, and preview message templates.', 7),
   { page: 'hardening', title: 'Security', description: 'Protect the web interface and the Telegram webhook.', order: 1, parts: ['Securing the web interface', 'Securing the Telegram webhook'].map((name) => ({ file: 'deployment', name, heading: name })) },
@@ -82,7 +82,7 @@ const pages = [
 ];
 /** On no page: what the landing or the pages written here already say. */
 for (const [file, name] of [['destinations', 'Destinations'], ['destinations', 'Webhook'], ['destinations', 'Removing or renaming a destination'], ['deployment', 'Deployment'],
-  // In backups.md. It is newer than 0.0.2: once it is released, change that page too.
+  // In backups.md. If it changes, change that page too.
   ['deployment', 'Upgrading']]) {
   const section = sections[file].find((section) => section.name === name);
   if (section) section.used = true;

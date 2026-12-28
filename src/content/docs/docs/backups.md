@@ -43,9 +43,29 @@ some, such as GitHub, don't.
    docker compose up -d
    ```
 
-Database migrations run automatically at startup.
+If the new version changes the database, Alertfold updates it at startup. You can skip versions.
 
-:::caution
-Older versions can't open a database that has been migrated by a newer one. To downgrade,
-restore the backup you made before upgrading.
+:::caution[Upgrading from 0.0.2 or earlier]
+Alertfold no longer starts if the token of a source or the `secret` of a webhook has fewer than
+32 characters, or the web `password` fewer than 16. Before you upgrade, replace the short ones in
+Alertfold and in the tools that use them.
 :::
+
+Before updating the database, Alertfold saves a copy next to it, such as
+`alertfold.db.schema-5`. There must be enough free space for it. If the copy or the update fails,
+Alertfold reports the error and doesn't start, and the database stays as it was.
+
+Alertfold never deletes these copies. Delete them when you no longer need them.
+
+## Downgrading
+
+An older version can't open an updated database. To go back:
+
+1. Stop Alertfold.
+2. Move `alertfold.db` to another folder, together with `alertfold.db-wal` and
+   `alertfold.db-shm` if they exist. The last changes may only be in those files.
+3. Copy `alertfold.db.schema-5`, or the copy you have, to `alertfold.db`. Keep the original.
+4. Start the older version and check that your alerts are there.
+
+Keep the database you moved until you have checked it. The older version doesn't have anything
+that happened after the upgrade.

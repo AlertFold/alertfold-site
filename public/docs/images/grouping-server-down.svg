@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="391" viewBox="0 0 520 318" role="img" aria-labelledby="title desc" font-family="system-ui, 'Helvetica Neue', Arial, sans-serif" fill="none">
+  <title id="title">A server goes down, with each preset</title>
+  <desc id="desc">loud notifies you three times: at 0:00, 0:20 and 0:40. balanced notifies you twice: at 0:00 and 0:40. quiet notifies you once, at 0:40, with the three alerts together.</desc>
+  <style>
+    .sheet { fill: #fff } .text { fill: #17268c } .soft { fill: #45508f } .line { stroke: #b3bfd6 } .card { fill: #eef2f9 } .on { fill: #fff } .mute { fill: #c3ccf5 }
+    .loud { fill: #c2337f } .balanced { fill: #3550e6 } .quiet { fill: #0c8a6c } .warning { fill: #c26a00 } .critical { fill: #dc3b26 }
+    @media (prefers-color-scheme: dark) {
+      .sheet { fill: #131930 } .text { fill: #f3f4fa } .soft { fill: #a0a7c0 } .line { stroke: #46548a } .card { fill: #232c4f } .on { fill: #0a0d1a } .mute { fill: #46548a }
+      .loud { fill: #e0589e } .balanced { fill: #6f86f5 } .quiet { fill: #1fa38a } .warning { fill: #ff9d2e } .critical { fill: #ff6b57 }
+    }
+  </style>
+  <path class="sheet" d="M0 0H520V318H0z"/>
+  <rect class="loud" x="64" y="16" width="140" height="52"/>
+  <text class="on" x="76" y="38" font-size="16" text-anchor="start" font-weight="700">loud</text>
+  <text class="on" x="76" y="57" font-size="13" text-anchor="start" font-weight="400">3 notifications</text>
+  <rect class="balanced" x="212" y="16" width="140" height="52"/>
+  <text class="on" x="224" y="38" font-size="16" text-anchor="start" font-weight="700">balanced</text>
+  <text class="on" x="224" y="57" font-size="13" text-anchor="start" font-weight="400">2 notifications</text>
+  <rect class="quiet" x="360" y="16" width="140" height="52"/>
+  <text class="on" x="372" y="38" font-size="16" text-anchor="start" font-weight="700">quiet</text>
+  <text class="on" x="372" y="57" font-size="13" text-anchor="start" font-weight="400">1 notification</text>
+  <text class="soft" x="14" y="113" font-size="14" text-anchor="start" font-weight="400">0:00</text>
+  <path class="card" d="M64 82h140v42l-12 12h-128z"/>
+  <circle class="warning" cx="80" cy="109" r="5"/>
+  <text class="text" x="92" y="114" font-size="14" text-anchor="start" font-weight="700">Shop is slow</text>
+  <path class="card" d="M212 82h140v42l-12 12h-128z"/>
+  <circle class="warning" cx="228" cy="109" r="5"/>
+  <text class="text" x="240" y="114" font-size="14" text-anchor="start" font-weight="700">Shop is slow</text>
+  <text class="soft" x="430" y="113" font-size="13" text-anchor="middle" font-weight="400">Waits for others</text>
+  <text class="soft" x="14" y="175" font-size="14" text-anchor="start" font-weight="400">0:20</text>
+  <path class="card" d="M64 144h140v42l-12 12h-128z"/>
+  <circle class="warning" cx="80" cy="166" r="5"/>
+  <text class="text" x="92" y="171" font-size="14" text-anchor="start" font-weight="700">Login fails</text>
+  <text class="soft" x="92" y="188" font-size="13" text-anchor="start" font-weight="400">and 1 more</text>
+  <text class="soft" x="282" y="175" font-size="13" text-anchor="middle" font-weight="400">Added silently</text>
+  <text class="soft" x="430" y="175" font-size="13" text-anchor="middle" font-weight="400">Waits for others</text>
+  <text class="soft" x="14" y="237" font-size="14" text-anchor="start" font-weight="400">0:40</text>
+  <path class="card" d="M64 206h140v42l-12 12h-128z"/>
+  <circle class="critical" cx="80" cy="228" r="5"/>
+  <text class="text" x="92" y="233" font-size="14" text-anchor="start" font-weight="700">Database down</text>
+  <text class="soft" x="92" y="250" font-size="13" text-anchor="start" font-weight="400">and 2 more</text>
+  <path class="card" d="M212 206h140v42l-12 12h-128z"/>
+  <circle class="critical" cx="228" cy="228" r="5"/>
+  <text class="text" x="240" y="233" font-size="14" text-anchor="start" font-weight="700">Database down</text>
+  <text class="soft" x="240" y="250" font-size="13" text-anchor="start" font-weight="400">and 2 more</text>
+  <path class="card" d="M360 206h140v42l-12 12h-128z"/>
+  <circle class="critical" cx="376" cy="228" r="5"/>
+  <text class="text" x="388" y="233" font-size="14" text-anchor="start" font-weight="700">Database down</text>
+  <text class="soft" x="388" y="250" font-size="13" text-anchor="start" font-weight="400">and 2 more</text>
+  <path class="line" d="M64 276H500" stroke-width="2"/>
+  <text class="soft" x="14" y="302" font-size="14" text-anchor="start" font-weight="400">5:00</text>
+  <text class="soft" x="282" y="302" font-size="14" text-anchor="middle" font-weight="400">All resolved: the message is updated silently</text>
+</svg>

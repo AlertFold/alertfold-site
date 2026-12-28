@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="322" viewBox="0 0 520 262" role="img" aria-labelledby="title desc" font-family="system-ui, 'Helvetica Neue', Arial, sans-serif" fill="none">
+  <title id="title">A warning that comes back 8 times, with each preset</title>
+  <desc id="desc">loud notifies you all 8 times. balanced notifies you the first 3 times. quiet notifies you the first 2 times. The rest are silent.</desc>
+  <style>
+    .sheet { fill: #fff } .text { fill: #17268c } .soft { fill: #45508f } .line { stroke: #b3bfd6 } .card { fill: #eef2f9 } .on { fill: #fff } .mute { fill: #c3ccf5 }
+    .loud { fill: #c2337f } .balanced { fill: #3550e6 } .quiet { fill: #0c8a6c } .warning { fill: #c26a00 } .critical { fill: #dc3b26 }
+    @media (prefers-color-scheme: dark) {
+      .sheet { fill: #131930 } .text { fill: #f3f4fa } .soft { fill: #a0a7c0 } .line { stroke: #46548a } .card { fill: #232c4f } .on { fill: #0a0d1a } .mute { fill: #46548a }
+      .loud { fill: #e0589e } .balanced { fill: #6f86f5 } .quiet { fill: #1fa38a } .warning { fill: #ff9d2e } .critical { fill: #ff6b57 }
+    }
+  </style>
+  <path class="sheet" d="M0 0H520V262H0z"/>
+  <text class="text" x="20" y="34" font-size="16" text-anchor="start" font-weight="700">loud</text>
+  <text class="soft" x="500" y="34" font-size="14" text-anchor="end" font-weight="400">Notifies you every time</text>
+  <rect class="loud" x="20" y="44" width="53" height="34"/>
+  <text class="on" x="46.5" y="67" font-size="16" text-anchor="middle" font-weight="700">1</text>
+  <rect class="loud" x="81" y="44" width="53" height="34"/>
+  <text class="on" x="107.5" y="67" font-size="16" text-anchor="middle" font-weight="700">2</text>
+  <rect class="loud" x="142" y="44" width="53" height="34"/>
+  <text class="on" x="168.5" y="67" font-size="16" text-anchor="middle" font-weight="700">3</text>
+  <rect class="loud" x="203" y="44" width="53" height="34"/>
+  <text class="on" x="229.5" y="67" font-size="16" text-anchor="middle" font-weight="700">4</text>
+  <rect class="loud" x="264" y="44" width="53" height="34"/>
+  <text class="on" x="290.5" y="67" font-size="16" text-anchor="middle" font-weight="700">5</text>
+  <rect class="loud" x="325" y="44" width="53" height="34"/>
+  <text class="on" x="351.5" y="67" font-size="16" text-anchor="middle" font-weight="700">6</text>
+  <rect class="loud" x="386" y="44" width="53" height="34"/>
+  <text class="on" x="412.5" y="67" font-size="16" text-anchor="middle" font-weight="700">7</text>
+  <rect class="loud" x="447" y="44" width="53" height="34"/>
+  <text class="on" x="473.5" y="67" font-size="16" text-anchor="middle" font-weight="700">8</text>
+  <text class="text" x="20" y="112" font-size="16" text-anchor="start" font-weight="700">balanced</text>
+  <text class="soft" x="500" y="112" font-size="14" text-anchor="end" font-weight="400">Notifies you 3 times, then silent</text>
+  <rect class="balanced" x="20" y="122" width="53" height="34"/>
+  <text class="on" x="46.5" y="145" font-size="16" text-anchor="middle" font-weight="700">1</text>
+  <rect class="balanced" x="81" y="122" width="53" height="34"/>
+  <text class="on" x="107.5" y="145" font-size="16" text-anchor="middle" font-weight="700">2</text>
+  <rect class="balanced" x="142" y="122" width="53" height="34"/>
+  <text class="on" x="168.5" y="145" font-size="16" text-anchor="middle" font-weight="700">3</text>
+  <rect class="mute" x="203" y="136" width="53" height="6"/>
+  <rect class="mute" x="264" y="136" width="53" height="6"/>
+  <rect class="mute" x="325" y="136" width="53" height="6"/>
+  <rect class="mute" x="386" y="136" width="53" height="6"/>
+  <rect class="mute" x="447" y="136" width="53" height="6"/>
+  <text class="text" x="20" y="190" font-size="16" text-anchor="start" font-weight="700">quiet</text>
+  <text class="soft" x="500" y="190" font-size="14" text-anchor="end" font-weight="400">Notifies you twice, then silent</text>
+  <rect class="quiet" x="20" y="200" width="53" height="34"/>
+  <text class="on" x="46.5" y="223" font-size="16" text-anchor="middle" font-weight="700">1</text>
+  <rect class="quiet" x="81" y="200" width="53" height="34"/>
+  <text class="on" x="107.5" y="223" font-size="16" text-anchor="middle" font-weight="700">2</text>
+  <rect class="mute" x="142" y="214" width="53" height="6"/>
+  <rect class="mute" x="203" y="214" width="53" height="6"/>
+  <rect class="mute" x="264" y="214" width="53" height="6"/>
+  <rect class="mute" x="325" y="214" width="53" height="6"/>
+  <rect class="mute" x="386" y="214" width="53" height="6"/>
+  <rect class="mute" x="447" y="214" width="53" height="6"/>
+</svg>

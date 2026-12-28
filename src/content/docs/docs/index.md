@@ -37,11 +37,12 @@ token = { env = "ALERTFOLD_TELEGRAM_TOKEN" }
 ```
 
 The configuration only references secrets. Put their values in a `.env` file in the same
-directory. You can generate the source token with `openssl rand -hex 32`:
+directory. The password needs at least 16 characters, and the source token at least 32. You can
+generate each one with `openssl rand -hex 32`:
 
 ```sh
 # .env
-ALERTFOLD_WEB_PASSWORD=your-password
+ALERTFOLD_WEB_PASSWORD=your-generated-password
 ALERTFOLD_SCRIPTS_TOKEN=your-generated-token
 ALERTFOLD_TELEGRAM_TOKEN=your-bot-token
 ```
@@ -54,7 +55,7 @@ Create `compose.yaml`:
 # compose.yaml
 services:
   alertfold:
-    image: ghcr.io/alertfold/alertfold:0.0.2
+    image: ghcr.io/alertfold/alertfold:0.0.3
     container_name: alertfold
     restart: unless-stopped
     env_file: .env
