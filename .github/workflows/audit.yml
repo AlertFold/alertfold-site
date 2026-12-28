@@ -1,0 +1,48 @@
+# Advisory dependency audit. Currently non-blocking because astro -> svgo pulls
+# domutils <= 4.0.2 and css-what < 8.1.0 (build-time only) with no upstream svgo patch yet.
+# Remove continue-on-error once those advisories are resolved.
+name: Audit
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.26.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Run pnpm audit
+        id: audit
+        continue-on-error: true
+        run: |
+          status=0
+          {
+            echo '## pnpm audit'
+            echo '```text'
+            pnpm audit --audit-level=moderate 2>&1 || status=$?
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::pnpm audit reported vulnerabilities (see job summary)"
+            exit "$status"
+          fi

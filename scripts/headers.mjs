@@ -16,4 +16,9 @@ const policy = (scripts) => `default-src 'none'; script-src ${['\'self\'', '\'wa
 if (policy(hashes).length > 1900) throw new Error('the policy is too long for Cloudflare');
 const rule = (path, scripts) => `\n${path}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy(scripts)}\n`;
 await appendFile('dist/_headers', rule('/docs', hashes) + rule('/docs/*', hashes) + rule('/pagefind/*', []));
+const written = await readFile('dist/_headers', 'utf8');
+for (const line of written.split('\n')) {
+  const trimmed = line.trim();
+  if (trimmed.length > 2000) throw new Error(`header line exceeds Cloudflare's 2000-byte limit (${trimmed.length})`);
+}
 console.log(`/docs: ${hashes.size} inline scripts allowed`);

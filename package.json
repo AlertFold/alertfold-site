@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build --force && node scripts/headers.mjs",
+    "build": "astro check && astro build --force && node scripts/headers.mjs && node scripts/check.mjs",
+    "check": "node scripts/check.mjs",
     "preview": "astro preview",
     "deploy": "node scripts/ready.mjs && pnpm build && wrangler deploy",
     "serve": "pnpm build && wrangler dev --port 4391",
