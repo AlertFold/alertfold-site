@@ -53,6 +53,8 @@ const file = (page, file, title, description, order) => ({ page, title, descript
 const pages = [
   { page: 'sources/index', title: 'Sources overview', description: 'How tools authenticate and send alerts to Alertfold.', order: 0, parts: [{ file: 'sources', name: 'Sources' }] },
   { page: 'sources/events', title: 'Custom events', description: 'Send alerts from scripts and applications with the HTTP API.', order: 1, parts: [{ file: 'sources', name: 'Custom events (`kind = "events"`)' }] },
+  // It is newer than the last release, so there may be none.
+  ...(sections.sources.some(({ name }) => name === 'What alerts are about') ? [{ page: 'sources/about', title: 'What alerts are about', description: 'How alerts of different tools about the same server, website or image are related.', order: 14, parts: [{ file: 'sources', name: 'What alerts are about' }] }] : []),
   source('jobs', 'Scheduled jobs', 'Get an alert when a backup or cron job fails or stops running.', 2),
   source('alertmanager', 'Alertmanager', 'Receive alerts from Prometheus and Loki through Alertmanager.', 3, 'https://prometheus.io/docs/alerting/latest/alertmanager/'),
   source('gatus', 'Gatus', 'Receive alerts from Gatus health checks.', 4, 'https://gatus.io'),
@@ -88,6 +90,10 @@ for (const [file, name] of [['destinations', 'Destinations'], ['destinations', '
 
 const repository = 'https://github.com/AlertFold/alertfold';
 const links = {
+  '#what-alerts-are-about': '/docs/sources/about', 'sources.md#what-alerts-are-about': '/docs/sources/about',
+  '#names-of-servers': '/docs/sources/about#names-of-servers', 'sources.md#names-of-servers': '/docs/sources/about#names-of-servers',
+  'sources.md#related-alerts': '/docs/sources/about#related-alerts',
+  'grouping.md#grouping-by-what-alerts-are-about': '/docs/grouping#grouping-by-what-alerts-are-about',
   'grouping.md': '/docs/grouping', 'templates.md': '/docs/messages',
   'deployment.md#securing-the-telegram-webhook': '/docs/hardening#securing-the-telegram-webhook',
 };
