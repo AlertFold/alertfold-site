@@ -3,6 +3,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { glob, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { findScripts } from './scripts.mjs';
 
 const requiredFiles = [
   '404.html',
@@ -96,36 +97,6 @@ for (const file of htmlFiles) {
 }
 
 const isFile = (filePath) => existsSync(filePath) && statSync(filePath).isFile();
-const findScripts = (html) => {
-  const scripts = [];
-  const lower = html.toLowerCase();
-  let pos = 0;
-  while ((pos = lower.indexOf('<script', pos)) !== -1) {
-    const next = lower[pos + 7];
-    if (next && !/[\s/>]/.test(next)) {
-      pos += 7;
-      continue;
-    }
-    const openEnd = lower.indexOf('>', pos + 7);
-    if (openEnd === -1) break;
-    const attrs = html.slice(pos + 7, openEnd);
-    let closeStart = -1;
-    let search = openEnd + 1;
-    while ((search = lower.indexOf('</script', search)) !== -1) {
-      const endNext = lower[search + 8];
-      if (!endNext || /[\s>]/.test(endNext)) {
-        closeStart = search;
-        break;
-      }
-      search += 8;
-    }
-    const closeEnd = closeStart === -1 ? -1 : lower.indexOf('>', closeStart + 8);
-    const body = closeStart === -1 ? html.slice(openEnd + 1) : html.slice(openEnd + 1, closeStart);
-    scripts.push({ attrs, body });
-    pos = closeEnd === -1 ? html.length : closeEnd + 1;
-  }
-  return scripts;
-};
 const resolveHtml = (pathname) => {
   const clean = pathname.replace(/^\/+/, '');
   const asIndex = path.join('dist', clean, 'index.html').split(path.sep).join('/');
