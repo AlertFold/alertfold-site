@@ -74,7 +74,6 @@ const pages = [
   channel('email', 'Email', 'Send alerts by email through SMTP or Resend.', 6),
   { page: 'channels/webhook', title: 'Webhook', description: 'Send alerts as signed JSON to your own programs.', order: 7, parts: [{ file: 'sources', name: 'Webhook destination', whole: true }] },
   file('grouping', 'grouping', 'Grouping alerts', 'Combine alerts that arrive close together into one message.', 5),
-  // After 0.0.3 every channel has them: then settings.md has to list them in each one.
   file('messages', 'templates', 'Message templates', 'Customize the content of the messages.', 6),
   file('page', 'web-interface', 'Web interface', 'Browse and silence alerts, and preview message templates.', 7),
   { page: 'hardening', title: 'Security', description: 'Protect the web interface and the Telegram webhook.', order: 1, parts: ['Securing the web interface', 'Securing the Telegram webhook'].map((name) => ({ file: 'deployment', name, heading: name })) },

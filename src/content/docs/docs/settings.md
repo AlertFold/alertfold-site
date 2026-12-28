@@ -106,6 +106,8 @@ a new name.
 | `token` | Required | Secret. Bot token, starting with `xoxb-` |
 | `channel` | Required | Channel ID or name |
 | `channels.NATURE` | | Channel for a specific nature |
+| `template`, `templates.NATURE` | | [Message templates](/docs/messages) |
+| `group_template`, `group_templates.NATURE` | | [Group templates](/docs/grouping#group-templates) |
 
 ### `[destinations.discord]`
 
@@ -114,6 +116,8 @@ a new name.
 | `webhook_url` | Required | Secret. URL of the channel's webhook |
 | `threads.NATURE` | | ID of an existing thread |
 | `sound_from` | `"critical"` | Minimum severity that makes a sound |
+| `template`, `templates.NATURE` | | [Message templates](/docs/messages) |
+| `group_template`, `group_templates.NATURE` | | [Group templates](/docs/grouping#group-templates) |
 
 ### `[destinations.ntfy]`
 
@@ -124,6 +128,8 @@ a new name.
 | `url` | `"https://ntfy.sh"` | URL of the ntfy server |
 | `token` | | Secret. Access token, if the server requires one |
 | `updates` | `true` | Updates existing notifications. Set it to `false` for iPhone |
+| `template`, `templates.NATURE` | | [Message templates](/docs/messages) |
+| `group_template`, `group_templates.NATURE` | | [Group templates](/docs/grouping#group-templates) |
 
 ### `[destinations.gotify]`
 
@@ -132,6 +138,8 @@ a new name.
 | `url` | Required | URL of the Gotify server |
 | `token` | Required | Secret. Token of an application, not of a client |
 | `tokens.NATURE` | | Secret. Token of another application for a specific nature |
+| `template`, `templates.NATURE` | | [Message templates](/docs/messages) |
+| `group_template`, `group_templates.NATURE` | | [Group templates](/docs/grouping#group-templates) |
 
 ### `[destinations.email]`
 
@@ -148,6 +156,9 @@ Requires either an `smtp` or a `resend` section.
 | `smtp.port` | `587`, `465` or `25` | Depends on `smtp.security` |
 | `smtp.username`, `smtp.password` | | Credentials. Set both or neither. The password is a secret |
 | `resend.api_key` | Required | Secret. Resend API key |
+| `subject`, `subjects.NATURE` | | [Template of the subject](/docs/messages#email) |
+| `template`, `templates.NATURE` | | [Message templates](/docs/messages) |
+| `group_template`, `group_templates.NATURE` | | [Group templates](/docs/grouping#group-templates) |
 
 ### `[destinations.webhook]`
 
@@ -155,6 +166,7 @@ Requires either an `smtp` or a `resend` section.
 |---|---|---|
 | `url` | Required | URL that receives the alerts |
 | `secret` | | Secret. Key used to [sign requests](/docs/channels/webhook#verifying-the-signature), with at least 32 characters |
+| `template`, `templates.NATURE` | | [Template of the JSON](/docs/messages#webhook) |
 
 ## `[[routes]]`
 
