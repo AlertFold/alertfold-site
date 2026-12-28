@@ -1,6 +1,7 @@
 ---
 title: "Gatus"
 description: "Receive alerts from Gatus health checks."
+website: https://gatus.io
 sidebar:
   order: 4
 ---

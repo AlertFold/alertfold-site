@@ -1,6 +1,7 @@
 ---
 title: "Gotify"
 description: "Send push notifications with your own Gotify server."
+website: https://gotify.net
 sidebar:
   order: 5
 ---

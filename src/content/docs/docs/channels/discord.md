@@ -1,6 +1,7 @@
 ---
 title: "Discord"
 description: "Send alerts to a Discord channel or forum with a webhook."
+website: https://discord.com
 sidebar:
   order: 3
 ---

@@ -42,33 +42,34 @@ function take({ file, name, whole = false, heading }) {
   return (heading ? `## ${heading}\n\n` : '') + text.trim();
 }
 
-const source = (kind, title, description, order) => ({
-  page: `sources/${kind}`, title, description, order,
+/** `website` is the official one. The description links to it, where it has the title. */
+const source = (kind, title, description, order, website) => ({
+  page: `sources/${kind}`, title, description, order, website,
   parts: [{ file: 'sources', name: `${title} (\`kind = "${kind}"\`)` }],
 });
-const channel = (page, title, description, order) => ({ page: `channels/${page}`, title, description, order, parts: [{ file: 'destinations', name: title }] });
+const channel = (page, title, description, order, website) => ({ page: `channels/${page}`, title, description, order, website, parts: [{ file: 'destinations', name: title }] });
 /** A whole file. */
 const file = (page, file, title, description, order) => ({ page, title, description, order, parts: [{ file, name: title, whole: true }] });
 const pages = [
   { page: 'sources/index', title: 'Sources overview', description: 'How tools authenticate and send alerts to Alertfold.', order: 0, parts: [{ file: 'sources', name: 'Sources' }] },
   { page: 'sources/events', title: 'Custom events', description: 'Send alerts from scripts and applications with the HTTP API.', order: 1, parts: [{ file: 'sources', name: 'Custom events (`kind = "events"`)' }] },
   source('jobs', 'Scheduled jobs', 'Get an alert when a backup or cron job fails or stops running.', 2),
-  source('alertmanager', 'Alertmanager', 'Receive alerts from Prometheus and Loki through Alertmanager.', 3),
-  source('gatus', 'Gatus', 'Receive alerts from Gatus health checks.', 4),
-  source('uptimekuma', 'Uptime Kuma', 'Receive alerts from Uptime Kuma monitors.', 5),
-  source('beszel', 'Beszel', 'Receive server and container alerts from Beszel.', 6),
-  source('healthchecks', 'Healthchecks', 'Receive alerts when a check in Healthchecks goes down.', 7),
-  source('github', 'GitHub', 'Receive Dependabot, code scanning, secret scanning and workflow alerts.', 8),
-  source('trivy', 'Trivy', 'Track vulnerabilities in your container images.', 9),
-  source('diun', 'Diun', 'Get notified about new versions of your container images.', 10),
-  source('watchtower', 'Watchtower', 'Get notified when Watchtower updates a container, or fails to.', 11),
-  source('crowdsec', 'CrowdSec', 'Receive CrowdSec decisions and monitor its health.', 12),
-  source('fail2ban', 'fail2ban', 'Receive a notice for every address that fail2ban bans.', 13),
-  channel('telegram', 'Telegram', 'Send alerts to a private chat or a group, sorted into topics.', 1),
-  channel('slack', 'Slack', 'Send alerts to Slack channels with a bot.', 2),
-  channel('discord', 'Discord', 'Send alerts to a Discord channel or forum with a webhook.', 3),
-  channel('ntfy', 'ntfy', 'Send push notifications with ntfy.sh or your own server.', 4),
-  channel('gotify', 'Gotify', 'Send push notifications with your own Gotify server.', 5),
+  source('alertmanager', 'Alertmanager', 'Receive alerts from Prometheus and Loki through Alertmanager.', 3, 'https://prometheus.io/docs/alerting/latest/alertmanager/'),
+  source('gatus', 'Gatus', 'Receive alerts from Gatus health checks.', 4, 'https://gatus.io'),
+  source('uptimekuma', 'Uptime Kuma', 'Receive alerts from Uptime Kuma monitors.', 5, 'https://uptime.kuma.pet'),
+  source('beszel', 'Beszel', 'Receive server and container alerts from Beszel.', 6, 'https://beszel.dev'),
+  source('healthchecks', 'Healthchecks', 'Receive alerts when a check in Healthchecks goes down.', 7, 'https://healthchecks.io'),
+  source('github', 'GitHub', 'Receive Dependabot, code scanning, secret scanning and workflow alerts from GitHub.', 8, 'https://github.com'),
+  source('trivy', 'Trivy', 'Track the vulnerabilities that Trivy finds in your container images.', 9, 'https://trivy.dev'),
+  source('diun', 'Diun', 'Get notified when Diun finds new versions of your container images.', 10, 'https://crazymax.dev/diun/'),
+  source('watchtower', 'Watchtower', 'Get notified when Watchtower updates a container, or fails to.', 11, 'https://containrrr.dev/watchtower/'),
+  source('crowdsec', 'CrowdSec', 'Receive CrowdSec decisions and monitor its health.', 12, 'https://www.crowdsec.net'),
+  source('fail2ban', 'fail2ban', 'Receive a notice for every address that fail2ban bans.', 13, 'https://github.com/fail2ban/fail2ban'),
+  channel('telegram', 'Telegram', 'Send alerts to a private chat or a group in Telegram, sorted into topics.', 1, 'https://telegram.org'),
+  channel('slack', 'Slack', 'Send alerts to Slack channels with a bot.', 2, 'https://slack.com'),
+  channel('discord', 'Discord', 'Send alerts to a Discord channel or forum with a webhook.', 3, 'https://discord.com'),
+  channel('ntfy', 'ntfy', 'Send push notifications with ntfy, from ntfy.sh or your own server.', 4, 'https://ntfy.sh'),
+  channel('gotify', 'Gotify', 'Send push notifications with your own Gotify server.', 5, 'https://gotify.net'),
   channel('email', 'Email', 'Send alerts by email through SMTP or Resend.', 6),
   { page: 'channels/webhook', title: 'Webhook', description: 'Send alerts as signed JSON to your own programs.', order: 7, parts: [{ file: 'sources', name: 'Webhook destination', whole: true }] },
   file('grouping', 'grouping', 'Grouping alerts', 'Combine alerts that arrive close together into one message.', 5),
@@ -90,7 +91,8 @@ const links = {
 /** The notes of GitHub, as those of Starlight. */
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
-for (const { page, title, description, order, parts } of pages) {
+for (const { page, title, description, order, website, parts } of pages) {
+  if (website && !description.includes(title)) throw new Error(`${page}: the description has no "${title}" to link to ${website}`);
   // Nothing may ever answer at this address: people copy it with their tokens.
   let text = notes(parts.map(take).join('\n\n')).replaceAll('alerts.example.com', 'alerts.alertfold.com');
   text = text.replace(/\]\((?!https?:|\/)([^)]+)\)/g, (_, link) => {
@@ -99,7 +101,7 @@ for (const { page, title, description, order, parts } of pages) {
     return `](${links[link]})`;
   }).replace(/\[(`[^`]+`)\](?!\()/g, '$1');
   const label = page === 'sources/index' ? '  label: Overview\n' : '';
-  const top = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\nsidebar:\n${label}  order: ${order}\n---\n\n<!-- From Alertfold ${commit}, by scripts/docs.mjs. Change it there. -->\n\n`;
+  const top = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n${website ? `website: ${website}\n` : ''}sidebar:\n${label}  order: ${order}\n---\n\n<!-- From Alertfold ${commit}, by scripts/docs.mjs. Change it there. -->\n\n`;
   writeFileSync(`src/content/docs/docs/${page}.md`, `${top}${text}\n`);
 }
 // The guide for AI agents, as it is there: they look for it at /llms.txt.

@@ -1,5 +1,9 @@
 ---
-const { title, description } = Astro.locals.starlightRoute.entry.data;
+const { title, description, website } = Astro.locals.starlightRoute.entry.data;
+/** The official website of a tool or a channel goes on its name. */
+const at = website && description ? description.indexOf(title) : -1;
 ---
 <h1 id="_top">{title}</h1>
-{description && <p class="lead">{description}</p>}
+{description && (
+  <p class="lead">{at < 0 ? description : <>{description.slice(0, at)}<a href={website}>{title}</a>{description.slice(at + title.length)}</>}</p>
+)}

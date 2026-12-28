@@ -1,6 +1,7 @@
 ---
 title: "Alertmanager"
 description: "Receive alerts from Prometheus and Loki through Alertmanager."
+website: https://prometheus.io/docs/alerting/latest/alertmanager/
 sidebar:
   order: 3
 ---

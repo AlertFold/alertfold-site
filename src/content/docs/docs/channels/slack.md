@@ -1,6 +1,7 @@
 ---
 title: "Slack"
 description: "Send alerts to Slack channels with a bot."
+website: https://slack.com
 sidebar:
   order: 2
 ---

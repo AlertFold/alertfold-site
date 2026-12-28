@@ -1,6 +1,7 @@
 ---
 title: "Beszel"
 description: "Receive server and container alerts from Beszel."
+website: https://beszel.dev
 sidebar:
   order: 6
 ---
