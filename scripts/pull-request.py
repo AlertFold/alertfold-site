@@ -9,7 +9,7 @@ import os
 import re
 import sys
 
-TYPES = "build chore ci docs feat fix perf refactor revert style test".split()
+TYPES = ["build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "revert", "style", "test"]
 PARTS = ["What", "Why", "Tested", "Risks"]
 
 
