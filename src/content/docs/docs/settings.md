@@ -39,7 +39,7 @@ Either `password` or `no_password = true` is required.
 
 | Setting | Default | Description |
 |---|---|---|
-| `password` | | Secret. Password for the web interface |
+| `password` | | Secret. Password for the web interface, with at least 16 characters |
 | `no_password` | `false` | Disables the password. Only use it if [something else protects the web interface](/docs/hardening) |
 | `username` | `"admin"` | Username for the web interface |
 | `url` | | Public URL of Alertfold, used to link messages to their alerts |
@@ -51,7 +51,7 @@ Either `password` or `no_password = true` is required.
 |---|---|---|
 | `name` | Required | Letters, digits, `-` and `_` |
 | `kind` | Required | `events`, `jobs`, `alertmanager`, `gatus`, `uptimekuma`, `beszel`, `healthchecks`, `github`, `trivy`, `diun`, `watchtower`, `crowdsec` or `fail2ban` |
-| `token` | Required | Secret. At least 16 characters, unique for each source |
+| `token` | Required | Secret. At least 32 characters, unique for each source |
 | `nature` | Depends on `kind` | Nature of alerts that don't specify one |
 | `allowed_natures` | All | Natures the source can send. Only for `events` |
 | `allowed_destinations` | All | Destinations the source's alerts can reach |
@@ -67,6 +67,7 @@ Required for sources of kind [`jobs`](/docs/sources/jobs), with one block for ea
 | `name` | Required | Name the job uses to report |
 | `max_silence` | Required | Maximum time between reports, such as `"90m"`, `"26h"` or `"8d"` |
 | `severity` | `"warning"` | Severity of the alert when the job fails or is overdue |
+| `server` | | Server the job runs on, to [relate its alerts](/docs/sources/about) to others about that server |
 
 ## `[[destinations]]`
 
@@ -153,11 +154,22 @@ Requires either an `smtp` or a `resend` section.
 | Setting | Default | Description |
 |---|---|---|
 | `url` | Required | URL that receives the alerts |
-| `secret` | | Secret. Key used to [sign requests](/docs/channels/webhook#verifying-the-signature) |
+| `secret` | | Secret. Key used to [sign requests](/docs/channels/webhook#verifying-the-signature), with at least 32 characters |
 
 ## `[[routes]]`
 
 See [Routing](/docs/routes).
+
+## `[[servers]]`
+
+Other names of a server, used to [relate alerts](/docs/sources/about#names-of-servers) from
+different tools.
+
+| Setting | Default | Description |
+|---|---|---|
+| `name` | Required | Name of the server |
+| `aliases` | | Other names or addresses that tools use for it |
+| `sites` | | Domains of the websites that only run on this server |
 
 ## `[[places]]`
 

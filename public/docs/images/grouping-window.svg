@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="241" viewBox="0 0 520 196" role="img" aria-labelledby="title desc" font-family="system-ui, 'Helvetica Neue', Arial, sans-serif" fill="none">
+  <title id="title">Which alerts share a message</title>
+  <desc id="desc">Shop, Login and Search open 1 minute 40 seconds apart and share a message. Mail opens 2 minutes 40 seconds after Search, so it goes in a new message.</desc>
+  <style>
+    .sheet { fill: #fff } .text { fill: #17268c } .soft { fill: #45508f } .line { stroke: #b3bfd6 } .card { fill: #eef2f9 } .on { fill: #fff } .mute { fill: #c3ccf5 }
+    .loud { fill: #c2337f } .balanced { fill: #3550e6 } .quiet { fill: #0c8a6c } .warning { fill: #c26a00 } .critical { fill: #dc3b26 }
+    @media (prefers-color-scheme: dark) {
+      .sheet { fill: #131930 } .text { fill: #f3f4fa } .soft { fill: #a0a7c0 } .line { stroke: #46548a } .card { fill: #232c4f } .on { fill: #0a0d1a } .mute { fill: #46548a }
+      .loud { fill: #e0589e } .balanced { fill: #6f86f5 } .quiet { fill: #1fa38a } .warning { fill: #ff9d2e } .critical { fill: #ff6b57 }
+    }
+  </style>
+  <path class="sheet" d="M0 0H520V196H0z"/>
+  <path class="card" d="M20 20h216v144l-12 12h-204z"/>
+  <text class="text" x="36" y="48" font-size="16" text-anchor="start" font-weight="700">Outages: 3 open</text>
+  <circle class="warning" cx="41" cy="75" r="5"/>
+  <text class="text" x="56" y="80" font-size="15" text-anchor="start" font-weight="400">Shop</text>
+  <text class="soft" x="220" y="80" font-size="14" text-anchor="end" font-weight="400">0:00</text>
+  <circle class="warning" cx="41" cy="107" r="5"/>
+  <text class="text" x="56" y="112" font-size="15" text-anchor="start" font-weight="400">Login</text>
+  <text class="soft" x="220" y="112" font-size="14" text-anchor="end" font-weight="400">1:40</text>
+  <circle class="warning" cx="41" cy="139" r="5"/>
+  <text class="text" x="56" y="144" font-size="15" text-anchor="start" font-weight="400">Search</text>
+  <text class="soft" x="220" y="144" font-size="14" text-anchor="end" font-weight="400">3:20</text>
+  <path class="card" d="M364 20h136v80l-12 12h-124z"/>
+  <text class="text" x="380" y="48" font-size="16" text-anchor="start" font-weight="700">Mail is down</text>
+  <circle class="warning" cx="385" cy="75" r="5"/>
+  <text class="text" x="400" y="80" font-size="15" text-anchor="start" font-weight="400">Open</text>
+  <text class="soft" x="484" y="80" font-size="14" text-anchor="end" font-weight="400">6:00</text>
+  <path class="line" d="M248 66H346M338 58l8 8-8 8" stroke-width="2"/>
+  <text class="text" x="300" y="50" font-size="14" text-anchor="middle" font-weight="700">2m 40s later</text>
+  <text class="soft" x="300" y="96" font-size="13" text-anchor="middle" font-weight="400">More than 2m,</text>
+  <text class="soft" x="300" y="113" font-size="13" text-anchor="middle" font-weight="400">so it is a new</text>
+  <text class="soft" x="300" y="130" font-size="13" text-anchor="middle" font-weight="400">message</text>
+</svg>

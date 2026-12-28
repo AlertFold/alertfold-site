@@ -28,11 +28,13 @@ Telegram and Discord. Change this with `sound_from`.
 ## Keys and deduplication
 
 Every event has a `key` that identifies the problem. While an alert is open, new events with
-the same key and source increase its counter and don't send another message. You are only
-notified again if the severity increases.
+the same key and source increase its counter and don't send another message. You are notified
+again if the severity increases, and destinations that [group alerts](/docs/grouping) also remind
+you of critical alerts that nobody has acknowledged.
 
 Alerts from different sources are never merged, even if they are about the same problem.
-You can [group them](/docs/grouping) into a single message.
+Alertfold [relates them](/docs/sources/about) instead, and you can
+[group them](/docs/grouping) into a single message.
 
 ## Alert lifecycle
 

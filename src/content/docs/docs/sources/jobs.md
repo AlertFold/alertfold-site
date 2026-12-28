@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
 
 Use this source to monitor backups, cron jobs and other tasks that run on a schedule.
 Each job reports when it finishes, and Alertfold opens an alert if a job fails or doesn't
@@ -21,6 +21,7 @@ token = { env = "ALERTFOLD_CRON_TOKEN" }
 name = "backup-db-1"
 max_silence = "26h"
 severity = "critical"   # defaults to "warning"
+server = "db-1"         # optional, where the job runs
 ```
 
 `max_silence` is the maximum time between two reports, in minutes (`"90m"`), hours

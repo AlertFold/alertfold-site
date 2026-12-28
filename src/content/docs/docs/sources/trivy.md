@@ -6,7 +6,7 @@ sidebar:
   order: 9
 ---
 
-<!-- From Alertfold 4ec5b7892f86, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
 
 Scan each image and send the JSON report:
 
