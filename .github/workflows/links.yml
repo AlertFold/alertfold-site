@@ -1,0 +1,26 @@
+name: Links
+on:
+  push:
+    branches: [main]
+    paths: ['README.md', 'src/**', 'lychee.toml', '.github/workflows/links.yml']
+  pull_request:
+    paths: ['README.md', 'src/**', 'lychee.toml', '.github/workflows/links.yml']
+  schedule:
+    - cron: '15 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo lycheeverse/lychee:0.25.0@sha256:8ee9f98d9812310c5b20b14b8f805df0360acce988ea3cb50fcb3a6a8505643f --no-progress --config lychee.toml --root-dir /repo/src/content/docs README.md src/
