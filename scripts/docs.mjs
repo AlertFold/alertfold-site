@@ -106,6 +106,8 @@ const anchors = (text) => [...text.matchAll(/^##+ (.+)$/gm)].map(([, name]) => `
 /** The notes of GitHub, as those of Starlight. */
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
+// Not in every version, and the one of another would stay in the menu.
+rmSync('src/content/docs/docs/sources/copies.md', { force: true });
 /** The pictures that the pages have, from docs/images/. */
 const pictures = new Set();
 for (const { page, title, description, order, website, parts } of pages) {
