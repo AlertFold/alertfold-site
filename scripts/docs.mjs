@@ -54,6 +54,8 @@ const pages = [
   { page: 'sources/index', title: 'Sources overview', description: 'How tools authenticate and send alerts to Alertfold.', order: 0, parts: [{ file: 'sources', name: 'Sources' }] },
   { page: 'sources/events', title: 'Custom events', description: 'Send alerts from scripts and applications with the HTTP API.', order: 1, parts: [{ file: 'sources', name: 'Custom events (`kind = "events"`)' }] },
   { page: 'sources/about', title: 'What alerts are about', description: 'How alerts of different tools about the same server, website or image are related.', order: 14, parts: [{ file: 'sources', name: 'What alerts are about' }] },
+  // After 0.0.3: older versions do not have the section.
+  ...(sections.sources.some(({ name }) => name === 'Several copies of a tool') ? [{ page: 'sources/copies', title: 'Several copies of a tool', description: 'Run a tool twice for high availability without closing its alerts too early.', order: 15, parts: [{ file: 'sources', name: 'Several copies of a tool' }] }] : []),
   source('jobs', 'Scheduled jobs', 'Get an alert when a backup or cron job fails or stops running.', 2),
   source('alertmanager', 'Alertmanager', 'Receive alerts from Prometheus and Loki through Alertmanager.', 3, 'https://prometheus.io/docs/alerting/latest/alertmanager/'),
   source('gatus', 'Gatus', 'Receive alerts from Gatus health checks.', 4, 'https://gatus.io'),
@@ -90,6 +92,7 @@ for (const [file, name] of [['destinations', 'Destinations'], ['destinations', '
 
 const repository = 'https://github.com/AlertFold/alertfold';
 const links = {
+  '#several-copies-of-a-tool': '/docs/sources/copies',
   '#what-alerts-are-about': '/docs/sources/about', 'sources.md#what-alerts-are-about': '/docs/sources/about',
   '#names-of-servers': '/docs/sources/about#names-of-servers', 'sources.md#names-of-servers': '/docs/sources/about#names-of-servers',
   'sources.md#related-alerts': '/docs/sources/about#related-alerts',
@@ -103,6 +106,8 @@ const anchors = (text) => [...text.matchAll(/^##+ (.+)$/gm)].map(([, name]) => `
 /** The notes of GitHub, as those of Starlight. */
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
+// Not in every version, and the one of another would stay in the menu.
+rmSync('src/content/docs/docs/sources/copies.md', { force: true });
 /** The pictures that the pages have, from docs/images/. */
 const pictures = new Set();
 for (const { page, title, description, order, website, parts } of pages) {
