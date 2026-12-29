@@ -94,6 +94,7 @@ const links = {
   '#names-of-servers': '/docs/sources/about#names-of-servers', 'sources.md#names-of-servers': '/docs/sources/about#names-of-servers',
   'sources.md#related-alerts': '/docs/sources/about#related-alerts',
   'grouping.md#grouping-by-what-alerts-are-about': '/docs/grouping#grouping-by-what-alerts-are-about',
+  'sources.md#reading-its-checks': '/docs/sources/gatus#reading-its-checks', 'web-interface.md#websites': '/docs/page#websites',
   'grouping.md': '/docs/grouping', 'templates.md': '/docs/messages',
   'deployment.md#securing-the-telegram-webhook': '/docs/hardening#securing-the-telegram-webhook',
 };
