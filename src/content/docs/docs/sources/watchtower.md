@@ -6,7 +6,7 @@ sidebar:
   order: 11
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 :::caution
 Use a fork of Watchtower: [nicholas-fedor/watchtower](https://github.com/nicholas-fedor/watchtower)

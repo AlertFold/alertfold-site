@@ -6,7 +6,7 @@ sidebar:
   order: 13
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 Create `/etc/fail2ban/action.d/alertfold.conf`:
 
@@ -40,8 +40,12 @@ action = %(action_)s
          alertfold
 ```
 
-Each ban is sent as a notice with severity `info`. You aren't notified when it expires.
+Each ban is sent as a notice with severity `info`, or with the others in
+[one message a day](/docs/grouping) if the destination has `grouping`. You aren't notified
+when it expires. Bans are listed in the Attacks page of the web interface, next to those of
+CrowdSec, instead of in the main alert list.
 
-Only `jail`, `ip` and `time` are required. Use `host` to tell servers apart when several
+Only `jail`, `ip` and `time` are required. Without `bantime`, Alertfold can't tell if the
+address is still banned. Use `host` to tell servers apart when several
 of them share a source. `matches` contains the log lines that triggered the ban, so remove
 it if you don't want them to reach your destinations.

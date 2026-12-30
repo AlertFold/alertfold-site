@@ -5,7 +5,7 @@ sidebar:
   order: 14
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 Alertfold reads from each alert the things that other tools may also report on. The page of
 an alert uses them to list the related ones, and you can

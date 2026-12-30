@@ -6,7 +6,7 @@ sidebar:
   order: 12
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 Create `/etc/crowdsec/notifications/alertfold.yaml`:
 
@@ -46,14 +46,16 @@ CrowdSec's default profiles only notify about alerts that result in a decision. 
 receive the others, add a profile without decisions. Any context you have configured in
 CrowdSec is included in the message.
 
-A server exposed to the internet can generate many bans a day. To see them only in the
-web interface, use a route with `min_severity = "warning"`.
+A server exposed to the internet can generate many bans a day. A destination with `grouping`
+gets [one message a day](/docs/grouping) about them, and an alert if there are many more
+than usual. To see blocked attacks only in the web interface, use a route with
+`min_severity = "warning"`: the alert about many more than usual is a warning, so you still get it.
 
 ## CrowdSec dashboard
 
-The web interface has a section for CrowdSec that shows the source addresses, countries,
-targets and scenarios of each attack. Bans are listed there instead of in the main alert
-list.
+The Attacks page of the web interface shows the source addresses,
+countries, targets and scenarios of each attack. Bans are listed there instead of in the main
+alert list.
 
 To identify the server targeted by attacks that aren't against a website, such as SSH,
 add a `server` context, for example in `/etc/crowdsec/contexts/alertfold.yaml`:
