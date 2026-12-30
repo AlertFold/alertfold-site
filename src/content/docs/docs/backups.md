@@ -45,6 +45,15 @@ some, such as GitHub, don't.
 
 If the new version changes the database, Alertfold updates it at startup. You can skip versions.
 
+:::caution[Upgrading from 0.0.3 or earlier]
+- If you have your own Telegram templates, validate the configuration before you restart. Some
+  functions and filters [aren't available](/docs/messages#errors) any more, and Alertfold doesn't
+  start with a template that uses them.
+- A destination with `grouping` gets one message a day about blocked attacks, instead of one for each.
+  To hear of each one, set [`attacks = "each"`](/docs/grouping#attacks).
+- What `/api/v1/crowdsec` answered is now in `/api/v1/attacks`.
+:::
+
 :::caution[Upgrading from 0.0.2 or earlier]
 Alertfold no longer starts if the token of a source or the `secret` of a webhook has fewer than
 32 characters, or the web `password` fewer than 16. Before you upgrade, replace the short ones in
