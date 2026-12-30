@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 const from = process.env.ALERTFOLD ?? '../alertfold';
 const ref = process.argv[2] ?? 'origin/main';
 // One that starts with a dash would be an option of git.
-if (!/^\w[\w./~^+-]*$/.test(ref)) throw new Error(`${ref} is not a commit, branch or tag`);
+if (!/^\w[\w./~^+@{}-]*$/.test(ref)) throw new Error(`${ref} is not a commit, branch or tag`);
 // Where it is usually, and not the first one in the PATH, which anybody may have put there.
 const program = ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git', 'C:\\Program Files\\Git\\cmd\\git.exe'].find((path) => existsSync(path));
 if (!program) throw new Error('git is in none of the usual places: add yours to scripts/docs.mjs');
