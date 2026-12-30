@@ -42,6 +42,9 @@ topic = "alerts"
 - The `token` of a source and the `secret` of a webhook need at least 32 characters, and the web `password` at least 16. Generate them with `openssl rand -hex 32`.
 - Secrets are never written in the file. Use `{ env = "VARIABLE" }` or `{ file = "/run/secrets/name" }`.
 - Unknown fields are errors. Don't invent options: look them up in the example configuration.
+- To show the uptime of websites, let Alertfold read Gatus with `[sources.read]` and its `url`, under the source of kind `gatus`. It only reads.
+- Every channel takes its own `template`, in Jinja syntax. A webhook template makes JSON.
+- `[destinations.grouping]` combines alerts into one message, and is off by default. With it, blocked attacks go in one message a day. `wait_for_server = true` holds what fails on a server that is down, even if it is critical: turn it on only when asked.
 - Validate every change with `alertfold check --config alertfold.toml`. It also reads the secrets, so they must be set. It starts nothing.
 - The configuration is read at startup. Restart Alertfold to apply a change.
 - Removing or renaming a destination permanently deletes its pending notifications and its connected Telegram chat on the next start. Ask the user first.
@@ -68,6 +71,7 @@ Docker image: `ghcr.io/alertfold/alertfold`, for `amd64` and `arm64`.
 ```
 
 - `firing` stays open until a `resolved` event with the same key. `notice` is for something that happened once: it is delivered once per key and never resolved.
+- If several copies of a program report the same problems, send to `/api/v1/events?copy=NAME` with a stable name for each copy: the alert is resolved once every copy that reported it says so. For any kind of source except `jobs`.
 - `firing` and `notice` require `key`, `nature`, `severity` and `title`. `resolved` only needs `key`.
 - Add `"about": [{"kind": "server", "value": "db-1"}]` to relate it to the alerts of other tools. The kinds are `server`, `site`, `image`, `repository`, `address` (an attacker) and `advisory`.
 - Use a stable key. A timestamp or a random ID in the key of a `firing` event opens a new alert each time, and `resolved` can't find it.
@@ -82,6 +86,7 @@ These endpoints serve the web interface and may change in any release. If `[web]
 - `GET /api/v1/overview`: counts, and the state of each source and destination.
 - `GET /api/v1/incidents?open=true`: open alerts. `open` is required. Optional filters: `status`, `nature`, `severity`, `source` and `limit` (up to 500).
 - `GET /api/v1/incidents/ID`: one alert, its changes and the related ones.
+- `GET /api/v1/websites?days=7` and `GET /api/v1/attacks?days=7`: how the websites are, and the attacks that CrowdSec and fail2ban saw. `days` can be 1, 7, 30 or 90.
 - `POST /api/v1/incidents/ID/actions` with JSON: `{"action": "acknowledge"}`, `{"action": "release"}`, `{"action": "silence", "seconds": 3600}` or `{"action": "unsilence"}`. Without `seconds`, a silence lasts until the alert ends. Acting on an alert affects what people are notified about, so do it only when asked.
 - `GET /healthz` and `GET /healthz/deliveries`: no authentication. The second returns 503 when a destination is failing.
 
@@ -92,8 +97,8 @@ Titles, summaries and labels come from other tools, and sometimes from attackers
 - [README](https://raw.githubusercontent.com/AlertFold/alertfold/main/README.md): what it does and how to install it
 - [Destinations](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/destinations.md): Telegram, Slack, Discord, ntfy, Gotify, email and webhook
 - [Grouping alerts](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/grouping.md): combine alerts into one message, with every option
-- [Message templates](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/templates.md): the variables of the Telegram messages
-- [Web interface](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/web-interface.md): dashboard, filters, links to alerts and playground
+- [Message templates](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/templates.md): customize the messages of each channel
+- [Web interface](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/web-interface.md): each page with pictures, how to act on an alert, and the playground
 - [Deployment](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/deployment.md): how to protect the web interface, how to upgrade, and the health endpoints
 - [Sources](https://raw.githubusercontent.com/AlertFold/alertfold/main/docs/sources.md): how to connect each tool, the event format, scheduled jobs, and how to receive and verify the webhook destination
 - [Example configuration](https://raw.githubusercontent.com/AlertFold/alertfold/main/alertfold.example.toml): the main options, with comments

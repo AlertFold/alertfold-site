@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 When a server goes down, everything that runs on it starts to fail. Enable `grouping` on
 a destination to combine alerts that arrive close together into one message:
@@ -61,13 +61,12 @@ And how many times you are notified in other cases, where messages can be edited
 
 With all of them, you are notified when an alert gets worse, keeps coming back or spreads, and
 a critical alert that is still open doesn't wait for `wait_seconds`. A critical alert that ended
-before it could be sent waits like the others, but you are always told about it.
+before it could be sent waits like the others, but you are always told about it. The only
+exception is [`wait_for_server`](#when-a-server-is-down), if you turn it on.
 
-:::caution
-Once a message has been sent, the next change waits for `update_seconds`, also if it is a
-critical alert. That is up to 5 minutes in an email with `"quiet"`. If you depend on email,
-set a lower `update_seconds`, or send critical alerts to a chat or a phone too.
-:::
+A critical alert doesn't wait for `update_seconds` either. If the group already told you about
+another critical alert, it waits until a minute after the last notification, so that many of them
+don't send a message each.
 
 ## How it works
 
@@ -147,6 +146,7 @@ one message, and `by` keeps them apart.
 | `"image"` | Alerts about the same container image | Vulnerabilities and updates |
 | `"repository"` | Alerts about the same repository | GitHub |
 | `"address"` | Alerts about the same IP address | CrowdSec and fail2ban |
+| `"attack"` | Attacks of the same type, such as SSH or Web. See [Attacks](#attacks) | CrowdSec and fail2ban |
 | `"source"` | Alerts from the same source | Telling tools apart |
 | `"service"` | Alerts with the same service | Tools that already name your services |
 | `"severity"` | Alerts of the same severity | Keeping warnings out of critical messages |
@@ -283,6 +283,94 @@ Use `remind_after` to change when they are sent, and `remind_from` to change for
 alerts. Alerts that `alone_from` sends in a message of their own have reminders too.
 Destinations without grouping have none.
 
+## When a server is down
+
+If a server goes down, so does all that runs on it, and each tool that checks something there
+says so. With `wait_for_server`, you hear that the server is down, and the rest waits:
+
+```toml
+[destinations.grouping]
+wait_for_server = true
+```
+
+- Outages and degradation on that server aren't sent while it is down, **even if they are
+  critical**. The other natures are sent as always, and so are the alerts about other servers.
+- When the server is back, what runs on it has 5 minutes to start. What is still failing by
+  then is sent, and what was resolved isn't.
+- If something failed more than a minute before the server and wasn't sent yet, it waits too. But
+  it is sent even if it is resolved by then, as the server doesn't explain it.
+- Nothing waits for more than 24 hours.
+- An alert only waits for the server if this destination was told that it is down, or is about to
+  be. If that message can't be sent, or is silenced, the alert doesn't wait for it. What you had
+  already received goes on as before.
+- If an alert is about several servers, it only waits for them if all of them are down.
+
+The tool that checks the server may be the last one to say that it is down. So with this option,
+**any outage or degradation on a server is sent up to a minute later**, also if the server works
+and the alert is critical. If nobody says by then that the server is down, it is sent as always,
+even if it has already ended. Alerts that don't name a server don't wait.
+
+The web interface lists the alerts that are waiting like any other, also in the
+[related ones](/docs/sources/about#related-alerts) of the server. The message about the server doesn't say
+how many there are.
+
+It is off by default, with every preset. Alertfold has to know two things:
+
+- **That the server is down, and not something on it.** It does with Beszel, with a ping monitor
+  of Uptime Kuma, and with a Gatus endpoint that starts with `icmp://`. For Alertmanager, add the
+  label `down: server` to the rule that says it, and for custom events the same label. It has to be
+  a critical outage. A port that is closed or a website that fails isn't enough.
+- **What is on that server.** Alerts that name the server are, whichever
+  [name](/docs/sources/about#names-of-servers) they use. For websites, list them in the `sites` of the
+  server.
+
+A server that runs on another one, such as a virtual machine, is sent when it goes down too.
+
+## Attacks
+
+A server exposed to the internet is attacked all day, and CrowdSec and fail2ban block most of it.
+In a destination with `grouping`, those attacks don't send a message each:
+
+- **What was blocked** goes in one message a day, with how many attacks there were of each type and
+  from how many addresses. Where messages can be edited, it is sent with the first attack of the day
+  and updated silently. By email, by Gotify and wherever else they cannot, it is sent when the day
+  is over.
+- **What nobody blocked** notifies you as any other alert, grouped by type of attack.
+- **If there are many more than usual**, you get an alert of severity `warning` for that type. That
+  is at least 10 different addresses in 15 minutes, and 4 times the average of the last 7 days. With
+  no attacks from more than a day ago to compare with, it takes 20 addresses.
+
+That alert notifies you again if the addresses double, but not in the first 15 minutes nor if
+somebody has acknowledged it. It is resolved after an hour without that many, and that sends no
+message: where messages can be edited, the one that there is says it. If you set `remind_from` to
+`"warning"`, it also has reminders while it is open, as any other alert.
+
+An SSH attack is the same type in CrowdSec and in fail2ban, and an address that both saw counts once.
+Web and mail attacks are one type each. The others have the name of their scenario or jail.
+
+`attacks` chooses how a destination hears of them, and each preset has its own:
+
+| `attacks` | Default in | What it sends |
+|---|---|---|
+| `"each"` | `"loud"` | Each attack, as any other alert: they are grouped like the rest |
+| `"daily"` | `"balanced"` | The message of the day, the alerts of many more than usual, and what nobody blocked |
+| `"surges"` | `"quiet"` | The same without the message of the day |
+
+:::note
+Telegram and Discord only make a sound for critical alerts unless you change `sound_from`. To hear
+when there are many more attacks than usual, set `sound_from = "warning"`.
+:::
+
+Each destination only hears of the sources that it gets alerts from. If those are not the same for
+all of them, there is one message of the day, and one alert, for each group of sources. If Alertfold
+was off when a day ended, it sends that message later, for up to 7 days, or for as long as
+`retention_days` keeps the attacks if that is less.
+
+Days begin at midnight in the time zone of the server, which is UTC in a container unless you set
+`TZ`. Destinations without `grouping`, and webhooks, get every attack and nothing else. The Attacks
+page of the web interface always lists them all. The messages of the day and the alerts about many
+more than usual that some destination hears of are also in its list of alerts.
+
 ## Examples
 
 ### Fewer notifications on your phone
@@ -334,13 +422,13 @@ destinations = ["phone"]
 
 ### Email that doesn't fill your inbox
 
-`"quiet"` sends an email every 5 minutes at most for each group. This lowers it to 2 minutes,
-so that a critical alert that joins others waits less:
+`"quiet"` sends an email every 5 minutes at most for each group, except for critical alerts.
+This raises it to 15 minutes:
 
 ```toml
 [destinations.grouping]
 preset = "quiet"
-update_seconds = 120
+update_seconds = 900
 ```
 
 ### Updates once a day
@@ -411,6 +499,8 @@ First look in the web interface to see if Alertfold received it. If it did:
   notified when warnings join.
 - It was over before `wait_seconds`, and `skip_brief` is on, as in `"quiet"`.
 - It keeps coming back, and you were already notified. See `quiet_after`.
+- It is on a server that is down, or has been failing for less than a minute, and
+  [`wait_for_server`](#when-a-server-is-down) is on.
 - It is silenced, or no route sends it to that destination.
 - The message was sent without a sound. In Telegram and Discord, set `sound_from = "warning"`
   to hear warnings too.
@@ -418,8 +508,10 @@ First look in the web interface to see if Alertfold received it. If it did:
 ### An alert arrives late
 
 - `wait_seconds` holds the first message. It is `60` with `"quiet"`.
-- `update_seconds` holds the next ones, whatever their severity. It is up to `300` with
-  `"quiet"`.
+- `update_seconds` holds the next ones, up to `300` with `"quiet"`. A critical alert waits for a
+  minute at most, and only if the group already told you about another one.
+- [`wait_for_server`](#when-a-server-is-down), if it is on, holds what fails on a server for up to
+  a minute, even if it is critical. What `wait_seconds` holds is counted after that.
 
 ### There are too many notifications
 
@@ -427,6 +519,7 @@ First look in the web interface to see if Alertfold received it. If it did:
 - Remove values from `by`, so that more alerts share a message.
 - If a check fails for a few seconds and recovers, `wait_seconds` and `skip_brief` leave it out.
 - Silence what you already know about.
+- If they are attacks, see [how to hear less of them](#attacks).
 
 ## Options
 
@@ -437,7 +530,7 @@ First look in the web interface to see if Alertfold received it. If it did:
 | Option | Default | Values | Description |
 |---|---|---|---|
 | `enabled` | `true` | | Enables grouping. Set it to `false` to turn grouping on only for certain natures |
-| `by` | `[]` | See [the list](#choosing-what-to-group-by) | What alerts must have in common, besides their nature. If there are several, all of them must match |
+| `by` | `[]` | See [the list](#choosing-what-to-group-by) | What alerts must have in common, besides their nature. If there are several, all of them must match. Security alerts default to `["attack"]`, unless `attacks` is `"each"` |
 | `window_seconds` | `120` | `1` to `86400` | Maximum time since the last alert for a new one to join the group |
 | `max_minutes` | `15` | `1` to `10080` | Maximum age of a group. Later alerts start a new one |
 | `max_alerts` | `50` | `2` to `500` | Maximum number of alerts in a group |
@@ -451,7 +544,7 @@ First look in the web interface to see if Alertfold received it. If it did:
 | `preset` | `"balanced"` | `"loud"`, `"balanced"`, `"quiet"` | How much noise to make. See [Presets](#presets) |
 | `wait_seconds` | `0` | `0` to `3600` | How long to hold the first alert so that others can join it. Open alerts at or above `tell_from` don't wait |
 | `skip_brief` | `false` | | Don't send alerts that end before `wait_seconds` is over. It has no effect if `wait_seconds` is `0`. See [Brief alerts](#brief-alerts) |
-| `update_seconds` | `10` | `0` to `3600` | Minimum time between a message and its next change, whatever the change is. Defaults to `60` where [messages can't be edited](#messages-that-cant-be-edited). Button presses are applied immediately |
+| `update_seconds` | `10` | `0` to `3600` | Minimum time between a message and its next change. [Critical alerts](#presets) don't wait for it, unless `tell_from` is `"never"`. Defaults to `60` where [messages can't be edited](#messages-that-cant-be-edited). Button presses are applied immediately |
 
 ### What notifies you again
 
@@ -462,6 +555,8 @@ First look in the web interface to see if Alertfold received it. If it did:
 | `quiet_after` | `3` | `0`, or `2` to `1000` | Number of times in a row that an alert can come back before it stops making a sound. `0` to always notify. See [Alerts that keep coming back](#alerts-that-keep-coming-back) |
 | `remind_after` | `[60, 240, 1440]` | Each from `30` to `43200` | Minutes after which an alert that is still open, and that nobody has acknowledged, notifies you again. The highest one repeats. `[]` to never do it. See [Reminders](#reminders) |
 | `remind_from` | `"critical"` | A severity or `"never"` | Send reminders of alerts of this severity or higher |
+| `wait_for_server` | `false` | | Don't send what fails on a server that is down until it is back, even if it is critical. What fails on any server is sent up to a minute later. See [When a server is down](#when-a-server-is-down) |
+| `attacks` | `"daily"` | `"each"`, `"daily"`, `"surges"` | How to hear of what CrowdSec and fail2ban block. See [Attacks](#attacks) |
 
 The severities are `"critical"`, `"warning"` and `"info"`.
 
@@ -479,6 +574,7 @@ The severities are `"critical"`, `"warning"` and `"info"`.
 | `grow_at` | `[5, 15, 40]` | `[5, 15, 40]` | `[10, 40]` |
 | `remind_after` | `[30, 60, 240, 1440]` | `[60, 240, 1440]` | `[240, 1440]` |
 | `remind_from` | `"warning"` | `"critical"` | `"critical"` |
+| `attacks` | `"each"` | `"daily"` | `"surges"` |
 
 The second number of `update_seconds` is for [messages that can't be edited](#messages-that-cant-be-edited).
 Options that you set yourself take precedence over the preset, and the options that aren't in
@@ -533,9 +629,10 @@ a `preset` of its own, it goes [before the options of the destination](#what-eac
 
 ## Group templates
 
-For Telegram, use `group_template` to customize grouped messages, or
-`group_templates.NATURE` for a specific nature. The syntax is the same as in
-[message templates](/docs/messages).
+Use `group_template` in the table of the channel to customize grouped messages, or
+`group_templates.NATURE` for a specific nature. The syntax and the tags are the same as in
+[message templates](/docs/messages). Webhooks don't group alerts, and the subject of a
+grouped email is always the one of its first alert.
 
 | Variable | Description |
 |---|---|
@@ -545,6 +642,8 @@ For Telegram, use `group_template` to customize grouped messages, or
 | `total`, `open`, `resolved` | Number of alerts. `resolved` leaves out those that came back in another message |
 | `alerts` | Listed alerts. Each one has the variables of a message template, plus `url` |
 | `more` | Number of alerts that aren't listed |
+| `color` | Color of the most important alert, such as `#cf222e` |
+| `page` | Address of Alertfold, if `url` is set in `[web]` |
 
 ```toml
 [destinations.telegram]

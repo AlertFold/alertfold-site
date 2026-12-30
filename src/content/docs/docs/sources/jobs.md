@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 Use this source to monitor backups, cron jobs and other tasks that run on a schedule.
 Each job reports when it finishes, and Alertfold opens an alert if a job fails or doesn't
