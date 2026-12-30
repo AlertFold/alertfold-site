@@ -6,7 +6,9 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const from = process.env.ALERTFOLD ?? '../alertfold';
 const ref = process.argv[2] ?? 'origin/main';
-const git = (...args) => execFileSync('git', ['-C', from, ...args], { encoding: 'utf8' });
+// Always this one, whatever the PATH has. A picture can be larger than the 1 MiB that fits by default.
+const bytes = (...args) => execFileSync('/usr/bin/git', ['-C', from, ...args], { maxBuffer: 64 * 1024 * 1024 });
+const git = (...args) => bytes(...args).toString();
 const commit = git('rev-parse', '--short=12', ref).trim();
 const names = git('ls-tree', '--name-only', ref, 'docs/').trim().split('\n').flatMap((path) => path.match(/^docs\/(.+)\.md$/)?.[1] ?? []);
 const files = Object.fromEntries(names.map((name) => [name, git('show', `${ref}:docs/${name}.md`)]));
@@ -116,7 +118,7 @@ const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind,
 rmSync('src/content/docs/docs/sources/copies.md', { force: true });
 /** The pictures that the pages have, from docs/images/. */
 const pictures = new Set();
-const picture = (path) => execFileSync('git', ['-C', from, 'show', `${ref}:docs/${path}`]);
+const picture = (path) => bytes('show', `${ref}:docs/${path}`);
 /** GitHub chooses by the system, and here people choose the theme. Only the one that is seen is downloaded. */
 const themed = (page, text) => {
   const found = text.replace(/^<picture>\n +<source media="\(prefers-color-scheme: dark\)" srcset="(images\/[\w-]+\.png)">\n +<img src="(images\/[\w-]+\.png)" alt="([^"]+)" width="100%">\n<\/picture>$/gm, (_, dark, light, alt) =>
