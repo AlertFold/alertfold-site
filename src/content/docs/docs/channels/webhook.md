@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 Use a webhook to send alerts to your own programs:
 
@@ -49,7 +49,8 @@ Respond with any 2xx status to confirm delivery. Otherwise, Alertfold retries th
 The same alert can be delivered more than once, so make your handler idempotent.
 
 If `resolved_at` is later than `last_seen`, the source never reported the resolution and
-the alert was closed by `stale_after_hours`.
+the alert was closed by `stale_after_hours`, or because the only
+[copies](/docs/sources/copies) that still reported it went silent.
 
 An alert that comes back within 30 minutes has a new `id`, and `episode` says which time in
 a row it is. `recurring_since` is when the first of them began.

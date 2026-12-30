@@ -6,7 +6,7 @@ sidebar:
   order: 5
 ---
 
-<!-- From Alertfold 4ca1f3d6a4f2, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
 
 In Uptime Kuma, go to **Settings → Notifications** and add one of type **Webhook**. You can
 test it from the same page:
