@@ -59,6 +59,10 @@ Find the alert in the web interface, then check these causes:
 - No [route](/docs/routes) matches the alert.
 - The alert was already open. Repeated events increase the counter and don't send a new message.
 - The alert is silenced. You are only notified if its severity increases.
+- It is an attack that CrowdSec or fail2ban blocked, and the destination has `grouping`. Those go in
+  [one message a day](/docs/grouping#attacks).
+- It failed on a server that is down, and the destination has
+  [`wait_for_server`](/docs/grouping#when-a-server-is-down).
 - The message arrived without a sound. By default, Telegram and Discord only make a sound for
   critical alerts. See `sound_from` in the
   [configuration reference](/docs/settings#destinationstelegram).
