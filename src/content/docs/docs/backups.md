@@ -51,7 +51,9 @@ If the new version changes the database, Alertfold updates it at startup. You ca
   start with a template that uses them.
 - A destination with `grouping` gets one message a day about blocked attacks, instead of one for each.
   To hear of each one, set [`attacks = "each"`](/docs/grouping#attacks).
-- What `/api/v1/crowdsec` answered is now in `/api/v1/attacks`.
+- If you take a destination out of `allowed_destinations`, it hears nothing more of the alerts of that
+  source, not even of those that were open.
+- What `/api/v1/crowdsec` answered is now in `/api/v1/attacks`, together with the bans of fail2ban.
 :::
 
 :::caution[Upgrading from 0.0.2 or earlier]
