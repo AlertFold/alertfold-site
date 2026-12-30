@@ -6,6 +6,8 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const from = process.env.ALERTFOLD ?? '../alertfold';
 const ref = process.argv[2] ?? 'origin/main';
+// One that starts with a dash would be an option of git.
+if (!/^\w[\w./~^-]*$/.test(ref)) throw new Error(`${ref} is not a commit, branch or tag`);
 // Always this one, whatever the PATH has. A picture can be larger than the 1 MiB that fits by default.
 const bytes = (...args) => execFileSync('/usr/bin/git', ['-C', from, ...args], { maxBuffer: 64 * 1024 * 1024 });
 const git = (...args) => bytes(...args).toString();
