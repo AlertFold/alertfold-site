@@ -2,14 +2,17 @@
 // The files in docs/ of Alertfold are the originals. This cuts them into pages, and
 // stops if they have a section that is on none of them.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const from = process.env.ALERTFOLD ?? '../alertfold';
 const ref = process.argv[2] ?? 'origin/main';
 // One that starts with a dash would be an option of git.
 if (!/^\w[\w./~^-]*$/.test(ref)) throw new Error(`${ref} is not a commit, branch or tag`);
-// Always this one, whatever the PATH has. A picture can be larger than the 1 MiB that fits by default.
-const bytes = (...args) => execFileSync('/usr/bin/git', ['-C', from, ...args], { maxBuffer: 64 * 1024 * 1024 });
+// Where it is usually, and not the first one in the PATH, which anybody may have put there.
+const program = ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git', 'C:\\Program Files\\Git\\cmd\\git.exe'].find((path) => existsSync(path));
+if (!program) throw new Error('git is in none of the usual places: add yours to scripts/docs.mjs');
+// A picture can be larger than the 1 MiB that fits by default.
+const bytes = (...args) => execFileSync(program, ['-C', from, ...args], { maxBuffer: 64 * 1024 * 1024 });
 const git = (...args) => bytes(...args).toString();
 const commit = git('rev-parse', '--short=12', ref).trim();
 const names = git('ls-tree', '--name-only', ref, 'docs/').trim().split('\n').flatMap((path) => path.match(/^docs\/(.+)\.md$/)?.[1] ?? []);
@@ -86,14 +89,13 @@ const pages = [
   { page: 'hardening', title: 'Security', description: 'Protect the web interface and the Telegram webhook.', order: 1, parts: ['Securing the web interface', 'Securing the Telegram webhook'].map((name) => ({ file: 'deployment', name, heading: name })) },
   { page: 'watching', title: 'Monitoring Alertfold', description: 'Use the health endpoints to monitor Alertfold from outside.', order: 2, parts: [{ file: 'deployment', name: 'Monitoring Alertfold' }] },
 ];
-/** On no page: what the landing or the pages written here already say. */
+/** On no page: what the landing or the pages written here already say. Each section by its name, also
+    those inside of another, so that a new one stops this until somebody looks at it. */
 for (const [file, name] of [['destinations', 'Destinations'], ['destinations', 'Webhook'], ['destinations', 'Removing or renaming a destination'], ['deployment', 'Deployment'],
-  // In backups.md. If it changes, change that page too.
-  ['deployment', 'Upgrading']]) {
+  // In backups.md. If they change, change that page too.
+  ...['Upgrading', 'From 0.0.3 or earlier', 'From 0.0.2 or earlier', 'The copy of the database', 'Going back'].map((name) => ['deployment', name])]) {
   const section = sections[file].find((section) => section.name === name);
-  // With those inside of it, unless it is the title of a file.
-  if (section?.level > 1) take({ file, name });
-  else if (section) section.used = true;
+  if (section) section.used = true;
 }
 
 const repository = 'https://github.com/AlertFold/alertfold';
