@@ -78,7 +78,7 @@ const pages = [
   file('grouping', 'grouping', 'Grouping alerts', 'Combine alerts that arrive close together into one message.', 5),
   // After 0.0.3 every channel has them: then settings.md has to list them in each one.
   file('messages', 'templates', 'Message templates', 'Customize the content of the messages.', 6),
-  file('page', 'web-interface', 'Web interface', 'Browse and silence alerts, and preview message templates.', 7),
+  file('page', 'web-interface', 'Web interface', 'What each page shows, how to act on an alert, and how to preview message templates.', 7),
   { page: 'hardening', title: 'Security', description: 'Protect the web interface and the Telegram webhook.', order: 1, parts: ['Securing the web interface', 'Securing the Telegram webhook'].map((name) => ({ file: 'deployment', name, heading: name })) },
   { page: 'watching', title: 'Monitoring Alertfold', description: 'Use the health endpoints to monitor Alertfold from outside.', order: 2, parts: [{ file: 'deployment', name: 'Monitoring Alertfold' }] },
 ];
@@ -87,7 +87,9 @@ for (const [file, name] of [['destinations', 'Destinations'], ['destinations', '
   // In backups.md. If it changes, change that page too.
   ['deployment', 'Upgrading']]) {
   const section = sections[file].find((section) => section.name === name);
-  if (section) section.used = true;
+  // With those inside of it, unless it is the title of a file.
+  if (section?.level > 1) take({ file, name });
+  else if (section) section.used = true;
 }
 
 const repository = 'https://github.com/AlertFold/alertfold';
@@ -99,6 +101,10 @@ const links = {
   'grouping.md#grouping-by-what-alerts-are-about': '/docs/grouping#grouping-by-what-alerts-are-about',
   'sources.md#reading-its-checks': '/docs/sources/gatus#reading-its-checks', 'web-interface.md#websites': '/docs/page#websites',
   'grouping.md': '/docs/grouping', 'templates.md': '/docs/messages',
+  'sources.md#several-copies-of-a-tool': '/docs/sources/copies',
+  'sources.md#health-metrics': '/docs/sources/crowdsec#health-metrics', 'sources.md#server-locations': '/docs/sources/crowdsec#server-locations',
+  'grouping.md#reminders': '/docs/grouping#reminders', 'destinations.md#telegram': '/docs/channels/telegram',
+  'deployment.md#securing-the-web-interface': '/docs/hardening#securing-the-web-interface',
   'deployment.md#securing-the-telegram-webhook': '/docs/hardening#securing-the-telegram-webhook',
 };
 /** Where the headings of a page are, as GitHub and Starlight name them. */
@@ -110,12 +116,26 @@ const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind,
 rmSync('src/content/docs/docs/sources/copies.md', { force: true });
 /** The pictures that the pages have, from docs/images/. */
 const pictures = new Set();
+const picture = (path) => execFileSync('git', ['-C', from, 'show', `${ref}:docs/${path}`]);
+/** GitHub chooses by the system, and here people choose the theme. Only the one that is seen is downloaded. */
+const themed = (page, text) => {
+  const found = text.replace(/^<picture>\n +<source media="\(prefers-color-scheme: dark\)" srcset="(images\/[\w-]+\.png)">\n +<img src="(images\/[\w-]+\.png)" alt="([^"]+)" width="100%">\n<\/picture>$/gm, (_, dark, light, alt) =>
+    [[light, 'dark:sl-hidden'], [dark, 'light:sl-hidden']].map(([path, hidden]) => {
+      pictures.add(path);
+      const file = picture(path);
+      // They are in the header of any PNG. With them the text does not move when it arrives.
+      const [width, height] = [file.readUInt32BE(16), file.readUInt32BE(20)];
+      return `<img class="${hidden}" src="/docs/${path}" alt="${alt}" width="${width}" height="${height}" loading="lazy">`;
+    }).join('\n'));
+  if (found.includes('<picture')) throw new Error(`${page}: a picture is not written as the others`);
+  return found;
+};
 for (const { page, title, description, order, website, parts } of pages) {
   // The first one gets the link, so it cannot be a part of something else, like ntfy.sh.
   const [before, after] = description.split(title);
   if (website && (after === undefined || /\w$/.test(before) || /^\.?\w/.test(after))) throw new Error(`${page}: the description has no "${title}" on its own to link to ${website}`);
   // Nothing may ever answer at this address: people copy it with their tokens.
-  let text = notes(parts.map(take).join('\n\n')).replaceAll('alerts.example.com', 'alerts.alertfold.com');
+  let text = themed(page, notes(parts.map(take).join('\n\n'))).replaceAll('alerts.example.com', 'alerts.alertfold.com');
   const here = anchors(text);
   text = text.replace(/\]\((?!https?:|\/)([^)]+)\)/g, (_, link) => {
     if (link.startsWith('../')) return `](${repository}/tree/main/${link.slice(3)})`;
@@ -135,7 +155,7 @@ for (const { page, title, description, order, website, parts } of pages) {
 // Only those that a page has now.
 rmSync('public/docs/images', { recursive: true, force: true });
 if (pictures.size) mkdirSync('public/docs/images', { recursive: true });
-for (const picture of pictures) writeFileSync(`public/docs/${picture}`, git('show', `${ref}:docs/${picture}`));
+for (const path of pictures) writeFileSync(`public/docs/${path}`, picture(path));
 // The guide for AI agents, as it is there: they look for it at /llms.txt.
 writeFileSync('public/llms.txt', git('show', `${ref}:llms.txt`));
 const left = Object.entries(sections).flatMap(([file, all]) => all.filter(({ used }) => !used).map(({ name }) => `${file}: ${name}`));
