@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build --force && node scripts/headers.mjs && node scripts/check.mjs",
+    "build": "astro check && astro build --force && node scripts/sitemap.mjs && node scripts/llms.mjs && node scripts/headers.mjs && node scripts/check.mjs",
     "check": "node scripts/check.mjs",
     "lint": "oxlint --type-aware --type-check scripts src/scripts",
     "preview": "astro preview",
