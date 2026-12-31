@@ -105,6 +105,19 @@ function isImportLine(line) {
   return trimmed.endsWith("';") || trimmed.endsWith('";') || trimmed.endsWith("'") || trimmed.endsWith('"');
 }
 
+function findClosingBackticks(line, startPos, tickLen) {
+  let pos = startPos;
+  while (pos < line.length) {
+    const idx = line.indexOf('`', pos);
+    if (idx === -1) return -1;
+    let end = idx;
+    while (end < line.length && line[end] === '`') end++;
+    if (end - idx === tickLen) return end;
+    pos = end;
+  }
+  return -1;
+}
+
 function stripHtmlComments(line, state) {
   let result = '';
   let pos = 0;
@@ -114,13 +127,25 @@ function stripHtmlComments(line, state) {
       if (endIdx === -1) return result;
       state.inComment = false;
       pos = endIdx + 3;
-    } else {
-      const startIdx = line.indexOf('<!--', pos);
-      if (startIdx === -1) return result + line.slice(pos);
-      result += line.slice(pos, startIdx);
-      state.inComment = true;
-      pos = startIdx + 4;
+      continue;
     }
+
+    const startIdx = line.indexOf('<!--', pos);
+    const tickIdx = line.indexOf('`', pos);
+    if (tickIdx !== -1 && (startIdx === -1 || tickIdx < startIdx)) {
+      let tickEnd = tickIdx;
+      while (tickEnd < line.length && line[tickEnd] === '`') tickEnd++;
+      const closeEnd = findClosingBackticks(line, tickEnd, tickEnd - tickIdx);
+      const copyEnd = closeEnd !== -1 ? closeEnd : tickEnd;
+      result += line.slice(pos, copyEnd);
+      pos = copyEnd;
+      continue;
+    }
+
+    if (startIdx === -1) return result + line.slice(pos);
+    result += line.slice(pos, startIdx);
+    state.inComment = true;
+    pos = startIdx + 4;
   }
   return result;
 }
@@ -133,23 +158,30 @@ function toPlainMarkdown(body, naturesList) {
   const commentState = { inComment: false };
 
   for (const line of lines) {
-    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
+    let current = line;
+    const wasInComment = commentState.inComment;
+    if (wasInComment) {
+      current = stripHtmlComments(current, commentState);
+      if (!current.trim()) continue;
+    }
+
+    const fenceMatch = current.match(/^\s*(`{3,}|~{3,})/);
     if (fenceMatch) {
       const marker = fenceMatch[1];
       if (!fence) fence = marker[0];
       else if (marker[0] === fence) fence = null;
-      out.push(aside ? `> ${line}` : line);
+      out.push(aside ? `> ${current}` : current);
       continue;
     }
 
     if (fence) {
-      out.push(aside ? `> ${line}` : line);
+      out.push(aside ? `> ${current}` : current);
       continue;
     }
 
     // Strip HTML comments (single-line and multi-line) and MDX component imports.
-    const hadComment = commentState.inComment || line.includes('<!--');
-    const withoutComment = stripHtmlComments(line, commentState);
+    const hadComment = wasInComment || current.includes('<!--');
+    const withoutComment = current.includes('<!--') ? stripHtmlComments(current, commentState) : current;
     if (hadComment && !withoutComment.trim()) continue;
     if (isImportLine(withoutComment)) continue;
 
