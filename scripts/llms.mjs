@@ -33,20 +33,45 @@ function stripQuotes(value) {
 }
 
 function parseFrontmatter(raw) {
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if (!match) return { meta: { title: '', description: '', order: 999 }, body: raw };
-  const head = match[1];
-  const titleMatch = head.match(/^title:\s*(.+)$/m);
-  const descMatch = head.match(/^description:\s*(.+)$/m);
-  const orderMatch = head.match(/^\s+order:\s*(\d+)/m);
-  return {
-    meta: {
-      title: titleMatch ? stripQuotes(titleMatch[1]) : '',
-      description: descMatch ? stripQuotes(descMatch[1]) : '',
-      order: orderMatch ? Number(orderMatch[1]) : 999,
-    },
-    body: raw.slice(match[0].length),
-  };
+  const normalized = raw.replace(/\r\n/g, '\n');
+  if (!normalized.startsWith('---\n')) {
+    return { meta: { title: '', description: '', order: 999 }, body: raw };
+  }
+  const end = normalized.indexOf('\n---\n', 4);
+  const endAtEof = end === -1 && normalized.endsWith('\n---') ? normalized.length - 4 : -1;
+  const closeIdx = end !== -1 ? end : endAtEof;
+  if (closeIdx === -1) {
+    return { meta: { title: '', description: '', order: 999 }, body: raw };
+  }
+  const head = normalized.slice(4, closeIdx);
+  const body = end !== -1 ? normalized.slice(end + 5) : '';
+
+  let title = '';
+  let description = '';
+  let order = 999;
+  let inSidebar = false;
+
+  for (const line of head.split('\n')) {
+    if (line.startsWith('title:')) {
+      title = stripQuotes(line.slice('title:'.length));
+      inSidebar = false;
+    } else if (line.startsWith('description:')) {
+      description = stripQuotes(line.slice('description:'.length));
+      inSidebar = false;
+    } else if (line.trim() === 'sidebar:') {
+      inSidebar = true;
+    } else if (inSidebar && (line.startsWith(' ') || line.startsWith('\t'))) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('order:')) {
+        const parsed = Number(trimmed.slice('order:'.length).trim());
+        if (Number.isInteger(parsed)) order = parsed;
+      }
+    } else if (line && !line.startsWith(' ') && !line.startsWith('\t')) {
+      inSidebar = false;
+    }
+  }
+
+  return { meta: { title, description, order }, body };
 }
 
 function routeFromFile(filePath) {
@@ -74,11 +99,38 @@ function loadNaturesList(source) {
   return items.join('\n');
 }
 
+function isImportLine(line) {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith('import ') || !trimmed.includes(' from ')) return false;
+  return trimmed.endsWith("';") || trimmed.endsWith('";') || trimmed.endsWith("'") || trimmed.endsWith('"');
+}
+
+function stripHtmlComments(line, state) {
+  let result = '';
+  let pos = 0;
+  while (pos < line.length) {
+    if (state.inComment) {
+      const endIdx = line.indexOf('-->', pos);
+      if (endIdx === -1) return result;
+      state.inComment = false;
+      pos = endIdx + 3;
+    } else {
+      const startIdx = line.indexOf('<!--', pos);
+      if (startIdx === -1) return result + line.slice(pos);
+      result += line.slice(pos, startIdx);
+      state.inComment = true;
+      pos = startIdx + 4;
+    }
+  }
+  return result;
+}
+
 function toPlainMarkdown(body, naturesList) {
   const lines = body.replace(/\r\n/g, '\n').split('\n');
   const out = [];
   let fence = null;
   let aside = false;
+  const commentState = { inComment: false };
 
   for (const line of lines) {
     const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
@@ -95,29 +147,33 @@ function toPlainMarkdown(body, naturesList) {
       continue;
     }
 
-    // Strip HTML comments (such as the sync banner) and MDX component imports.
-    if (/^\s*<!--.*-->\s*$/.test(line)) continue;
-    if (/^\s*import\s+.+\s+from\s+['"][^'"]+['"];\s*$/.test(line)) continue;
+    // Strip HTML comments (single-line and multi-line) and MDX component imports.
+    const hadComment = commentState.inComment || line.includes('<!--');
+    const withoutComment = stripHtmlComments(line, commentState);
+    if (hadComment && !withoutComment.trim()) continue;
+    if (isImportLine(withoutComment)) continue;
 
-    if (line.trim() === '<Natures />') {
+    if (withoutComment.trim() === '<Natures />') {
       out.push(naturesList);
       continue;
     }
 
-    const openAside = line.match(/^:::(note|tip|caution|danger)(?:\[([^\]]+)\])?\s*$/);
+    const openAside = withoutComment.match(/^:::(note|tip|caution|danger)(?:\[([^\]]+)\])?\s*$/);
     if (openAside) {
       const label = openAside[2] ?? (openAside[1].charAt(0).toUpperCase() + openAside[1].slice(1));
       out.push(`> **${label}**`);
       aside = true;
       continue;
     }
-    if (aside && line.trim() === ':::') {
+    if (aside && withoutComment.trim() === ':::') {
       aside = false;
       continue;
     }
 
-    // Make root-relative doc and image links absolute for standalone readers.
-    const absolute = line.replace(/\]\(\/(docs(?:\/[^)\s]*)?)\)/g, `](${SITE}/$1)`);
+    // Make root-relative Markdown links/images and HTML image src URLs absolute for standalone readers.
+    const absolute = withoutComment
+      .replace(/\]\(\/(docs(?:\/[^)\s]*)?)\)/g, `](${SITE}/$1)`)
+      .replace(/\ssrc=(["'])\/(docs(?:\/[^"'\s]*)?)\1/g, (_, quote, target) => ` src=${quote}${SITE}/${target}${quote}`);
     out.push(aside ? (absolute ? `> ${absolute}` : '>') : absolute);
   }
 
