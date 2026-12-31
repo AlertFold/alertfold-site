@@ -15,6 +15,7 @@ const { title, index = true, about = description } = Astro.props;
     <meta name="description" content={about} />
     {!index && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site)} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#17268c" />
     <meta property="og:type" content="website" />

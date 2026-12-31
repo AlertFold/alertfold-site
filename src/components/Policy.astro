@@ -5,7 +5,7 @@ import Logo from './Logo.astro';
 interface Props { title: string; summary: string }
 const { title, summary } = Astro.props;
 ---
-<Base title={`${title}, Alertfold`} about={summary}>
+<Base title={`${title}, Alertfold`} about={summary} index={false}>
   <div class="ink">
     <header class="wrap bar"><a class="brand" href="/" aria-label="Alertfold, home"><Logo />Alertfold</a></header>
     <div class="wrap policy-head"><h1>{title}</h1><p>{summary}</p></div>

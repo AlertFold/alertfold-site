@@ -11,7 +11,11 @@ const requiredFiles = [
   'index.html',
   'robots.txt',
   'llms.txt',
+  'llms-full.txt',
+  'docs.md',
+  'docs/sources.md',
   'sitemap-index.xml',
+  'sitemap-0.xml',
   'favicon.svg',
   'og.png',
   '.well-known/security.txt',
@@ -156,6 +160,29 @@ for (const file of htmlFiles) {
     } else if (rawHash && targetFile && pageIds.has(targetFile)) {
       const id = decodeURIComponent(rawHash);
       if (id && !pageIds.get(targetFile).has(id)) problems.push(`${file}: broken fragment ${href}`);
+    }
+  }
+}
+
+// Check that policy pages are noindex and excluded from the sitemap, while homepage and docs are included.
+const sitemapPath = path.join('dist', 'sitemap-0.xml');
+if (existsSync(sitemapPath)) {
+  const sitemap = await readFile(sitemapPath, 'utf8');
+  for (const excluded of ['/privacy', '/terms', '/security']) {
+    if (sitemap.includes(`<loc>https://alertfold.com${excluded}</loc>`)) {
+      problems.push(`sitemap-0.xml must not include ${excluded}`);
+    }
+    const policyHtml = path.join('dist', excluded.slice(1), 'index.html');
+    if (existsSync(policyHtml)) {
+      const content = await readFile(policyHtml, 'utf8');
+      if (!content.includes('<meta name="robots" content="noindex">')) {
+        problems.push(`${policyHtml}: missing noindex meta tag`);
+      }
+    }
+  }
+  for (const included of ['/', '/docs', '/docs/sources']) {
+    if (!sitemap.includes(`<loc>https://alertfold.com${included}</loc>`)) {
+      problems.push(`sitemap-0.xml is missing ${included}`);
     }
   }
 }
