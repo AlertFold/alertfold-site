@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold cf21c31ef2ff, by scripts/docs.mjs. Change it there. -->
 
 In Beszel, go to **Settings → Notifications** and add this webhook URL. You can test it
 from the same page:

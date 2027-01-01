@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold cf21c31ef2ff, by scripts/docs.mjs. Change it there. -->
 
 Every channel sends a default message. To write your own, set `template` in the table of
 the channel, or `templates.NATURE` for a specific nature:
