@@ -77,6 +77,10 @@ const pages = [
   source('fail2ban', 'fail2ban', 'Receive a notice for every address that fail2ban bans.', 13, 'https://github.com/fail2ban/fail2ban'),
   // After 0.0.4: older versions do not have the section.
   ...(sections.sources.some(({ name }) => name === 'TLS certificates (`kind = "tls"`)') ? [source('tls', 'TLS certificates', 'Get an alert before TLS certificates expire, or when an unexpected one is issued.', 16)] : []),
+  ...(sections.sources.some(({ name }) => name === 'Proxmox VE (`kind = "proxmox"`)') ? [
+    source('proxmox', 'Proxmox VE', 'Get an alert when a backup, a replication or a disk fails in Proxmox VE.', 17, 'https://www.proxmox.com/en/products/proxmox-virtual-environment/overview'),
+    source('pbs', 'Proxmox Backup Server', 'Get an alert when a verification, a sync or another job fails in Proxmox Backup Server.', 18, 'https://www.proxmox.com/en/products/proxmox-backup-server/overview'),
+  ] : []),
   channel('telegram', 'Telegram', 'Send alerts to a private chat or a group in Telegram, sorted into topics.', 1, 'https://telegram.org'),
   channel('slack', 'Slack', 'Send alerts to Slack channels with a bot.', 2, 'https://slack.com'),
   channel('discord', 'Discord', 'Send alerts to a Discord channel or forum with a webhook.', 3, 'https://discord.com'),
@@ -102,6 +106,7 @@ for (const [file, name] of [['destinations', 'Destinations'], ['destinations', '
 const repository = 'https://github.com/AlertFold/alertfold';
 const links = {
   'sources.md': '/docs/sources',
+  ...Object.fromEntries([['alertmanager'], ['beszel'], ['crowdsec'], ['fail2ban'], ['gatus'], ['uptimekuma', 'uptime-kuma']].map(([kind, name = kind]) => [`#${name}-kind--${kind}`, `/docs/sources/${kind}`])),
   '#several-copies-of-a-tool': '/docs/sources/copies',
   '#what-alerts-are-about': '/docs/sources/about', 'sources.md#what-alerts-are-about': '/docs/sources/about',
   '#names-of-servers': '/docs/sources/about#names-of-servers', 'sources.md#names-of-servers': '/docs/sources/about#names-of-servers',
@@ -121,7 +126,7 @@ const anchors = (text) => [...text.matchAll(/^##+ (.+)$/gm)].map(([, name]) => `
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
 // Not in every version, and the one of another would stay in the menu.
-for (const page of ['copies', 'tls']) rmSync(`src/content/docs/docs/sources/${page}.md`, { force: true });
+for (const page of ['copies', 'tls', 'proxmox', 'pbs']) rmSync(`src/content/docs/docs/sources/${page}.md`, { force: true });
 /** The pictures that the pages have, from docs/images/. */
 const pictures = new Set();
 const picture = (path) => bytes('show', `${ref}:docs/${path}`);
