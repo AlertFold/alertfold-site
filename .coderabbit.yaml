@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  auto_review:
+    # Each review counts for the limit of whoever pushes. It only reads a pull request when
+    # somebody comments "@coderabbitai review".
+    enabled: false
