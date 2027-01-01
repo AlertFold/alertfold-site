@@ -25,6 +25,7 @@ const sources = [
   ['fail2ban', 'fail2ban', 'Addresses that were banned', 'Security'],
   ['proxmox', 'Proxmox VE', 'Backups, replication, fencing, multipath, updates and system mail', 'Tasks, degradation, outages and updates'],
   ['pbs', 'Proxmox Backup Server', 'Prune, sync, verification, garbage collection, tape, updates and system mail', 'Tasks, degradation and updates'],
+  ['tls', 'TLS certificates', 'Expiring, invalid, failed renewals and unexpected certificates', 'Tasks, degradation, outages and security'],
   ['jobs', 'Scheduled jobs', 'Backups and scripts that report to Alertfold directly', 'Tasks'],
 ];
 const curl = `curl https://alerts.example.com/api/v1/events \\
