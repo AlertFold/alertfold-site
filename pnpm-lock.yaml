@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@astrojs/starlight':
         specifier: ^0.43.4
-        version: 0.43.4(astro@7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.43.4(astro@7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@fontsource-variable/special-gothic':
         specifier: ^6.0.0
         version: 6.0.1
@@ -19,7 +19,7 @@ importers:
         version: 6.0.1
       astro:
         specifier: ^7.5.3
-        version: 7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+        version: 7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -28,8 +28,8 @@ importers:
         specifier: 1.100.0
         version: 1.100.0
       tsrs:
-        specifier: 7.1.1
-        version: 7.1.1
+        specifier: 7.1.2
+        version: 7.1.2
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -126,6 +126,9 @@ packages:
   '@astrojs/internal-helpers@0.14.1':
     resolution: {integrity: sha512-Rwzc8NdRBQAaL+G2W9NyyT6BYrVuaBUPrjSF8hKCr3EG2W/74ALLy6hByL59t8XqJ4if9p1gYr8VITX6Cdtzxw==}
 
+  '@astrojs/internal-helpers@0.14.2':
+    resolution: {integrity: sha512-d/qsqQs4sg4jgWD8sRhNOYm/tLt6UNFPHR/+AL2gsZnYibPwYHeyWroPNAI+Qar5FSlsBRTFlWDQbPwZmlnpfA==}
+
   '@astrojs/language-server@2.17.5':
     resolution: {integrity: sha512-6AECEfQr5XuOz/Kv2SCO3bRUDijlUK0qrv9Ti//+st76Z7Qqx1zvM8jpz2zi+pQPZhE9MIwkuXIUp2LCsnzDjA==}
     hasBin: true
@@ -159,8 +162,8 @@ packages:
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/runtime@0.1.7':
-    resolution: {integrity: sha512-soDcf4W4YUNhbH1v5KnDvIacVBVWOI1hfnsKxUhdVlD6Nq+JepvVJg4AYp4Yfj9Re49UtWQcIl3lTEPzWfJa2Q==}
+  '@astrojs/runtime@0.1.9':
+    resolution: {integrity: sha512-c6L5YPb0fY4REeRy221KCm+YSsa+FCeEjOxOVu0yOWyiylMTLelVIzYKlFLKrXDHAR1JIO4ro6LMLCuClhQzpg==}
 
   '@astrojs/sitemap@3.7.8':
     resolution: {integrity: sha512-lr8eMIai3zuuLKhDMFsiCyw7TzE4yZnoVD75Y8rXRCADeRepu+vVYFHCjFWLy0W2CYHoGALjgHHANCme/9QU0A==}
@@ -178,8 +181,8 @@ packages:
     resolution: {integrity: sha512-2JOMRUxJrBSfiVDfeKLv1wBmvSIx1Y6u2YEO8awZ9qSq3u/rNAiUyFdOYi8dHv91kHrmYEQX7pRDw0J4xyj3UA==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/vite-plugin-astro@0.1.9':
-    resolution: {integrity: sha512-X3OPR5eJ4wrJYO7DmCMGBBd8BwpDJdgle25q+meh0dRl7R+UDvmasF3AWLNDZVHggFYfscOTyEm14nSF+cGzgg==}
+  '@astrojs/vite-plugin-astro@0.1.10':
+    resolution: {integrity: sha512-lgKNjQsvbKpO1kfAY99/AkqsJlBD80nE9mcDtSq61Q286kZJhd6FOCmZrN3xrpuDdc+n4F6TADMTeq+R0Okq0g==}
     peerDependencies:
       vite: ^8.3.3
 
@@ -1367,54 +1370,54 @@ packages:
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
 
-  '@tsrs/darwin-arm64@7.1.1':
-    resolution: {integrity: sha512-MA5QdopyRsvOXRvTFrbfOqTFDRh25E4VNcLu1fJ2AZxUsKLdN6Mad7CDUJ/8OPPacfXkcY3+rz5lwh8Invlp3Q==}
+  '@tsrs/darwin-arm64@7.1.2':
+    resolution: {integrity: sha512-1njXPZcyRDs/7sLqUypT4WFFC3EhA46OwPE6eVM0ygdiCr3dK4meBfXplmAp9M28CHNF+6eBseSngX8cWLQZoQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@tsrs/darwin-x64@7.1.1':
-    resolution: {integrity: sha512-6e1KBPLyCSFm892CkN53g8x0VaWuPTfmO3qx4iTTK0GIuWk9oV61cUq+5hFQH0EulUpnI/xNpkJkUBF8Jj8Adg==}
+  '@tsrs/darwin-x64@7.1.2':
+    resolution: {integrity: sha512-x4/K/ZuiJuiPdnMvFjZTWULrbtmE8+n4O8T/G3OtwaocOKJf+ILkD1J6H/+pjUrccdD8Le9jyT4uBDNOVOsfkw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@tsrs/linux-arm64-gnu@7.1.1':
-    resolution: {integrity: sha512-kaSiV1Aa+1WjVyjNer7hswW4osHJ7BFHel78HXvBWOQykFgBrASb/nHDWI9JSNDGR+aAUHku7CzYmEbjt9L0xw==}
+  '@tsrs/linux-arm64-gnu@7.1.2':
+    resolution: {integrity: sha512-iXZ6NwjHJP/tJsIqwuzJihdUrFpHbvL0k4ai0sEeJkRLMMAK0g19vqUlEiGDyd+ppqEGDyn4xH10Dc9Gq0fs7w==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-arm64-musl@7.1.1':
-    resolution: {integrity: sha512-DMGTJpDMgKBPYpRTTe51BqgLgSemuQ4q3PP6JK3ew3dZFmw6HMcU06gGISroK0OK7sTTG9xvGTv+Y6yzUKGoHw==}
+  '@tsrs/linux-arm64-musl@7.1.2':
+    resolution: {integrity: sha512-mRgSntq7JuxZOp/EAIDKmf4HyUd8mkpYf7mzLWB8kMt8uPku4HXuTlUMikzEpessLdngyPk4/T1tTUkmciZjng==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/linux-x64-gnu@7.1.1':
-    resolution: {integrity: sha512-VVP1KP20WGSSlNQWaliSjBIR0NS+QsZyYWLiZ45HKeCL5TzF15WSJrBjtU2/rQqBxbU7r2rjS+Jy+u1lzPctDA==}
+  '@tsrs/linux-x64-gnu@7.1.2':
+    resolution: {integrity: sha512-J+k6dGGIWMjH1IjfhYzKYkU4o5A5daRT19K4+MZxm8dTDDOPOyIbU4klnDhQFAnVS9xEyTFKrdILhSQL2yfrmg==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-x64-musl@7.1.1':
-    resolution: {integrity: sha512-0mp4YCECJx87O5S0902iN9J7lgBZaGSpOoQ6v0PAwupIxAoieukKM4lEmOAPo9bMLtNEdSdKEpZC3IRCSZSNjw==}
+  '@tsrs/linux-x64-musl@7.1.2':
+    resolution: {integrity: sha512-asoypyd3H5+IpS75ijOEzk8x34E59emN9mac+RE520vxCsYfIXB61TaLKEpfKOXM+WM4ZgIzif8qIzbo0yIv/A==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/win32-arm64@7.1.1':
-    resolution: {integrity: sha512-lb1FHiDzsYl/VSSVU1pc1W3VzaMdCpC7hTg/fPVjP+zCqXl996Y3lLpz5BppDzQbBwRLLDdP5Qn8F0ThW++zgA==}
+  '@tsrs/win32-arm64@7.1.2':
+    resolution: {integrity: sha512-ad7BgBeb6AwFoMopdypytJRqgZWZhQ5NwIPwXrBMR37utdC8kMyguVOKa7s7I5lRrfMBK/+Tv0pW/RK+UrnvzQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@tsrs/win32-x64@7.1.1':
-    resolution: {integrity: sha512-E7Yn1uneD6meZr/1yXgzLNOuwIuMYmdElnxTm64+HpJj8ZpVxkjZKYoigtSFn0zTv7qveOx3j33VOgGrWPO0Tw==}
+  '@tsrs/win32-x64@7.1.2':
+    resolution: {integrity: sha512-A9Bttjj/wrXTaZoYsL4J9sCyHFRIjHXnVwtovB/xS9WzJ+RpeHYiJwy9ZiCADmc0UC03WsTeYS3bZqmqBvlJfw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
@@ -1552,8 +1555,8 @@ packages:
     peerDependencies:
       astro: ^4.0.0-beta || ^5.0.0-beta || ^3.3.0 || ^6.0.0-beta || ^7.0.0
 
-  astro@7.5.5:
-    resolution: {integrity: sha512-vPxGQhnruSR17WgLkh49xVuyiJsj6FIhF/QYocqws2H4yK1I5td9LVAUOeVPORxXkw7s4qtsnzr9n7IXk6vgsw==}
+  astro@7.5.8:
+    resolution: {integrity: sha512-JwkDjqJoAkypbviN1ogw2eeuAjn2fIQ0bfpOw213wp/gGaxnwOh7UBsgs0qSDlFaU6oymkOi1+vMy/k5zDPKyA==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
     hasBin: true
     peerDependencies:
@@ -2421,8 +2424,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tsrs@7.1.1:
-    resolution: {integrity: sha512-bx1A5+8vwBFfs3ve6ZJ3pT5/A+yAipmPm0RddvA4Z7UMy20g+n6a7cW0cwYlEmR7OXBiI7qcysYBN5Bsc9XzbA==}
+  tsrs@7.1.2:
+    resolution: {integrity: sha512-RnZ/vZfYyLKB73T+XjI2NjOQB/rpAsuBPO3sJNrqPJ1rFtPSoyND/nBSqPhx4nBJx4SYNE4qO3KUeU6Xc3x+1g==}
     engines: {node: '>=16.20.0'}
     hasBin: true
 
@@ -2884,6 +2887,17 @@ snapshots:
       unified: 11.0.5
       yaml: 2.9.1
 
+  '@astrojs/internal-helpers@0.14.2':
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      picomatch: 4.0.7
+      retext-smartypants: 6.2.0
+      shiki: 4.8.3
+      smol-toml: 1.9.1
+      unified: 11.0.5
+      yaml: 2.9.1
+
   '@astrojs/language-server@2.17.5(prettier@3.10.3)(typescript@6.0.3)':
     dependencies:
       '@astrojs/astro2tsx': 0.1.6
@@ -2917,23 +2931,23 @@ snapshots:
 
   '@astrojs/markdown-satteri@0.5.1':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/prism': 4.1.2
       github-slugger: 2.0.0
       satteri: 0.11.7
 
-  '@astrojs/mdx@8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))':
+  '@astrojs/mdx@8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.14.1
       '@astrojs/markdown-satteri': 0.4.10
-      astro: 7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+      astro: 7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
       es-module-lexer: 3.0.6
 
   '@astrojs/prism@4.1.2':
     dependencies:
       prismjs: 1.30.0
 
-  '@astrojs/runtime@0.1.7':
+  '@astrojs/runtime@0.1.9':
     dependencies:
       '@oslojs/encoding': 1.1.0
       clsx: 2.1.1
@@ -2943,16 +2957,16 @@ snapshots:
       sitemap: 10.0.0
       zod: 4.6.7
 
-  '@astrojs/starlight@0.43.4(astro@7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)':
+  '@astrojs/starlight@0.43.4(astro@7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
       '@astrojs/markdown-satteri': 0.4.10
-      '@astrojs/mdx': 8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+      '@astrojs/mdx': 8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
       '@astrojs/sitemap': 3.7.8
       '@pagefind/default-ui': 1.6.0
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      astro: 7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
-      astro-expressive-code: 0.44.4(astro@7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+      astro: 7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+      astro-expressive-code: 0.44.4(astro@7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
       bcp-47: 2.1.2
       hast-util-format: 1.1.0
       hast-util-select: 6.0.5
@@ -2983,11 +2997,11 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.11.0
 
-  '@astrojs/vite-plugin-astro@0.1.9(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.10(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.7
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.9
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
       magic-string: 1.5.4
@@ -3785,28 +3799,28 @@ snapshots:
 
   '@speed-highlight/core@1.2.24': {}
 
-  '@tsrs/darwin-arm64@7.1.1':
+  '@tsrs/darwin-arm64@7.1.2':
     optional: true
 
-  '@tsrs/darwin-x64@7.1.1':
+  '@tsrs/darwin-x64@7.1.2':
     optional: true
 
-  '@tsrs/linux-arm64-gnu@7.1.1':
+  '@tsrs/linux-arm64-gnu@7.1.2':
     optional: true
 
-  '@tsrs/linux-arm64-musl@7.1.1':
+  '@tsrs/linux-arm64-musl@7.1.2':
     optional: true
 
-  '@tsrs/linux-x64-gnu@7.1.1':
+  '@tsrs/linux-x64-gnu@7.1.2':
     optional: true
 
-  '@tsrs/linux-x64-musl@7.1.1':
+  '@tsrs/linux-x64-musl@7.1.2':
     optional: true
 
-  '@tsrs/win32-arm64@7.1.1':
+  '@tsrs/win32-arm64@7.1.2':
     optional: true
 
-  '@tsrs/win32-x64@7.1.1':
+  '@tsrs/win32-x64@7.1.2':
     optional: true
 
   '@tybys/wasm-util@0.10.5':
@@ -3951,20 +3965,20 @@ snapshots:
 
   aria-query@5.3.2: {}
 
-  astro-expressive-code@0.44.4(astro@7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)):
+  astro-expressive-code@0.44.4(astro@7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)):
     dependencies:
-      astro: 7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+      astro: 7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
 
-  astro@7.5.5(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1):
+  astro@7.5.8(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/markdown-satteri': 0.5.1
-      '@astrojs/runtime': 0.1.7
+      '@astrojs/runtime': 0.1.9
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.9(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.10(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.1
       '@oslojs/encoding': 1.1.0
@@ -5131,16 +5145,16 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsrs@7.1.1:
+  tsrs@7.1.2:
     optionalDependencies:
-      '@tsrs/darwin-arm64': 7.1.1
-      '@tsrs/darwin-x64': 7.1.1
-      '@tsrs/linux-arm64-gnu': 7.1.1
-      '@tsrs/linux-arm64-musl': 7.1.1
-      '@tsrs/linux-x64-gnu': 7.1.1
-      '@tsrs/linux-x64-musl': 7.1.1
-      '@tsrs/win32-arm64': 7.1.1
-      '@tsrs/win32-x64': 7.1.1
+      '@tsrs/darwin-arm64': 7.1.2
+      '@tsrs/darwin-x64': 7.1.2
+      '@tsrs/linux-arm64-gnu': 7.1.2
+      '@tsrs/linux-arm64-musl': 7.1.2
+      '@tsrs/linux-x64-gnu': 7.1.2
+      '@tsrs/linux-x64-musl': 7.1.2
+      '@tsrs/win32-arm64': 7.1.2
+      '@tsrs/win32-x64': 7.1.2
 
   typesafe-path@0.2.2: {}
 
