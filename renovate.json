@@ -7,7 +7,9 @@
   "schedule": [
     "before 7am on monday"
   ],
-  "minimumReleaseAge": "7 days",
+  "ignorePresets": [
+    "security:minimumReleaseAgeNpm"
+  ],
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
