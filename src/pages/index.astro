@@ -23,6 +23,8 @@ const sources = [
   ['watchtower', 'Watchtower', 'Containers that were updated, and updates that failed', 'Updates and tasks'],
   ['crowdsec', 'CrowdSec', 'Attacks, and what was done about them', 'Security'],
   ['fail2ban', 'fail2ban', 'Addresses that were banned', 'Security'],
+  ['proxmox', 'Proxmox VE', 'Backups, replication, fencing, multipath, updates and system mail', 'Tasks, degradation, outages and updates'],
+  ['pbs', 'Proxmox Backup Server', 'Prune, sync, verification, garbage collection, tape, updates and system mail', 'Tasks, degradation and updates'],
   ['jobs', 'Scheduled jobs', 'Backups and scripts that report to Alertfold directly', 'Tasks'],
 ];
 const curl = `curl https://alerts.example.com/api/v1/events \\

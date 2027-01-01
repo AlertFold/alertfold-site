@@ -57,10 +57,11 @@ Either `password` or `no_password = true` is required.
 | Setting | Default | Description |
 |---|---|---|
 | `name` | Required | Letters, digits, `-` and `_` |
-| `kind` | Required | `events`, `jobs`, `alertmanager`, `gatus`, `uptimekuma`, `beszel`, `healthchecks`, `github`, `trivy`, `diun`, `watchtower`, `crowdsec` or `fail2ban` |
+| `kind` | Required | `events`, `jobs`, `alertmanager`, `gatus`, `uptimekuma`, `beszel`, `healthchecks`, `github`, `trivy`, `diun`, `watchtower`, `crowdsec`, `fail2ban`, `tls`, `proxmox` or `pbs` |
 | `token` | Required | Secret. At least 32 characters, unique for each source |
-| `nature` | Depends on `kind` | Nature of alerts that don't specify one |
+| `nature` | Depends on `kind` | Nature of alerts that don't specify one, or overrides the built-in mapping on sources that have no `nature` field |
 | `allowed_natures` | All | Natures the source can send. Only for `events` |
+| `success_notices` | `false` | Also sends a `task` / `info` notice when a recurring job succeeds. Only for `proxmox` and `pbs` |
 | `allowed_destinations` | All | Destinations the source's alerts can reach |
 | `stale_after_hours` | | Closes alerts the source [has stopped reporting](/docs/sources/alertmanager#stale-alerts). Not available for `jobs` |
 | `metrics_url` | | Prometheus endpoint of [CrowdSec](/docs/sources/crowdsec#health-metrics). Only for `crowdsec` |

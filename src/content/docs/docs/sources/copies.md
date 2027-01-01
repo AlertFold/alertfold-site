@@ -5,7 +5,7 @@ sidebar:
   order: 15
 ---
 
-<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold cf21c31ef2ff, by scripts/docs.mjs. Change it there. -->
 
 If you run two copies of a tool for high availability, both report the same problems, and the
 first one that recovers would resolve the alert for both. To avoid it, give each copy a name in

@@ -6,7 +6,7 @@ sidebar:
   order: 3
 ---
 
-<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold cf21c31ef2ff, by scripts/docs.mjs. Change it there. -->
 
 1. In the channel settings, go to **Integrations → Webhooks**, create a webhook and copy
    its URL. Anyone with this URL can post to the channel, so treat it as a secret.

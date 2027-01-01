@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-<!-- From Alertfold d0bac9afafc4, by scripts/docs.mjs. Change it there. -->
+<!-- From Alertfold cf21c31ef2ff, by scripts/docs.mjs. Change it there. -->
 
 Alertfold serves its web interface at the address in `listen`. It shows what is open now, the
 history of every alert and what your tools know about your websites, your software and who
@@ -59,8 +59,22 @@ To show who did it, tell Alertfold [who is signed in](/docs/hardening#securing-t
 
 The list at `/alerts` has a tab for the open alerts, one for the resolved ones and one for the notices,
 which are things that happened once, such as a new version. You can filter it by category, severity,
-source, and whether somebody is on it or it is silenced. The filters are kept in the URL, so you can
-bookmark a view such as `/alerts?nature=security`.
+source, server, software, website or app, and whether somebody is on it or it is silenced.
+The filters are kept in the URL, so you can bookmark a view such as `/alerts?app=shop&server=app-1`.
+
+**Server** uses the server names Alertfold knows, including configured aliases. **Software** matches
+images and repositories. **Website/app** groups alerts that share a domain, service, image, repository
+or an application label (`app`, `application` or `app.kubernetes.io/name`). Names match exactly.
+
+On **Open**, tick the alerts you want to handle together. The checkbox at the top selects the visible
+rows. If there are more, **Select all results** includes the other matches. You can then untick
+individual rows. Changing filters clears the selection. New alerts do not join it automatically.
+A single action can handle up to 250,000 alerts. If more match, narrow the filters before selecting
+all results. Alertfold never silently truncates a selection.
+
+Choose **I'm on it**, **Release**, **Silence** or **End the silence**. Each action skips alerts that
+have ended or are already in the requested state. For example, silencing a group leaves existing
+silence durations in place. The result shows how many alerts changed.
 
 What CrowdSec and fail2ban report isn't in this list, as it would hide the rest: it is in
 [Attacks](#attacks).
@@ -103,6 +117,9 @@ If a source has a [`[sources.read]`](/docs/sources/gatus#reading-its-checks) sec
 - **Uptime**: how much of the time the website answered to somebody. If it fails from one
   place and works from another, it counts as up. It is counted in minutes, so a failure of a
   few seconds may only show in the failed checks. Periods without checks are left out.
+  Green means all checks passed. A vertical stripe on the right shows failed checks in amber
+  or downtime in red. Even a single failure has a minimum visible width. Point at the interval
+  for the exact figures.
 - **Response time** from each place, and the share of its checks that went well.
 - **Certificate**: how many days it has left.
 
