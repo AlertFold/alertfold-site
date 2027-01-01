@@ -75,6 +75,8 @@ const pages = [
   source('watchtower', 'Watchtower', 'Get notified when Watchtower updates a container, or fails to.', 11, 'https://containrrr.dev/watchtower/'),
   source('crowdsec', 'CrowdSec', 'Receive CrowdSec decisions and monitor its health.', 12, 'https://www.crowdsec.net'),
   source('fail2ban', 'fail2ban', 'Receive a notice for every address that fail2ban bans.', 13, 'https://github.com/fail2ban/fail2ban'),
+  // After 0.0.4: older versions do not have the section.
+  ...(sections.sources.some(({ name }) => name === 'TLS certificates (`kind = "tls"`)') ? [source('tls', 'TLS certificates', 'Get an alert before TLS certificates expire, or when an unexpected one is issued.', 16)] : []),
   channel('telegram', 'Telegram', 'Send alerts to a private chat or a group in Telegram, sorted into topics.', 1, 'https://telegram.org'),
   channel('slack', 'Slack', 'Send alerts to Slack channels with a bot.', 2, 'https://slack.com'),
   channel('discord', 'Discord', 'Send alerts to a Discord channel or forum with a webhook.', 3, 'https://discord.com'),
@@ -118,7 +120,7 @@ const anchors = (text) => [...text.matchAll(/^##+ (.+)$/gm)].map(([, name]) => `
 const notes = (text) => text.replace(/^> \[!(\w+)\]\n((?:>.*\n?)+)/gm, (_, kind, lines) =>
   `:::${kind === 'NOTE' || kind === 'TIP' ? kind.toLowerCase() : 'caution'}\n${lines.replace(/^> ?/gm, '').trimEnd()}\n:::\n`);
 // Not in every version, and the one of another would stay in the menu.
-rmSync('src/content/docs/docs/sources/copies.md', { force: true });
+for (const page of ['copies', 'tls']) rmSync(`src/content/docs/docs/sources/${page}.md`, { force: true });
 /** The pictures that the pages have, from docs/images/. */
 const pictures = new Set();
 const picture = (path) => bytes('show', `${ref}:docs/${path}`);
