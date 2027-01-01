@@ -20,6 +20,6 @@ jobs:
         with:
           persist-credentials: false
       - name: typos
-        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+        uses: crate-ci/typos@83ad6785b516791a8063232fa0d4d45a9a58dabb # v1.54.0
       - name: ruff
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/astral-sh/ruff:0.17.8@sha256:49a800f3cfca89f992186078528dc5b8d331c25256b215b598dabcaa982f98fb check --no-cache scripts
