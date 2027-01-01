@@ -101,6 +101,7 @@ for (const [file, name] of [['destinations', 'Destinations'], ['destinations', '
 
 const repository = 'https://github.com/AlertFold/alertfold';
 const links = {
+  'sources.md': '/docs/sources',
   '#several-copies-of-a-tool': '/docs/sources/copies',
   '#what-alerts-are-about': '/docs/sources/about', 'sources.md#what-alerts-are-about': '/docs/sources/about',
   '#names-of-servers': '/docs/sources/about#names-of-servers', 'sources.md#names-of-servers': '/docs/sources/about#names-of-servers',
