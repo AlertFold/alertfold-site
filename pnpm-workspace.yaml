@@ -1,0 +1,2 @@
+# New versions are accepted at once. By default, pnpm refuses those of less than a day.
+minimumReleaseAge: 0
