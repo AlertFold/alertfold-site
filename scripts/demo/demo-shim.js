@@ -1,58 +1,119 @@
 // Static demo fetch shim for demo.alertfold.com.
 // Intercepts Alertfold web UI API calls (/api/v1/* and /playground/*), serves data from
-// /demo-data.json, and keeps interactive actions (acknowledge, silence) in memory.
-'use strict';
+// /demo-data.json, and keeps interactive actions (acknowledge, silence) in memory. It answers
+// as the server does: scripts/demo/check.mjs compares the answers with the types of the UI.
+import { preview } from './demo-playground.js';
 
 (function () {
   var DATA_URL = '/demo-data.json';
   var MODULE_KINDS = { crowdsec: true, fail2ban: true };
   var SEVERITY_RANK = { critical: 3, warning: 2, info: 1 };
-  var NATURE_COLOR = {
-    outage: '#cf222e',
-    degradation: '#bf8700',
-    security: '#8250df',
-    vulnerability: '#cf222e',
-    update: '#0969da',
-    task: '#1a7f37',
-  };
-  var SEVERITY_ICON = {
-    critical: '🔴',
-    warning: '🟠',
-    info: '🔵',
-  };
+  // How the server cuts its lists.
+  var MAX_ROWS = 200;
+  var MAX_INCIDENTS = 500;
+  var MAX_SPANS = 5000;
+  var MAX_RELATIVES = 5;
+  var MAX_FINDINGS = 5;
+  var MANY_NEIGHBORS = 3;
+  var NEARBY = 30 * 60_000;
+  var LONGEST_SILENCE = 31 * 24 * 3600;
+  // The pages say that the demo starts over every 30 minutes.
+  var ROUND = 30 * 60_000;
+  var TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
 
   var originalFetch = window.fetch.bind(window);
   var statePromise = null;
+  var startedAt = 0;
+
+  /** The data as if it had just been made: it is built once a day, and nothing may look old. */
+  function readFresh(text) {
+    var late = Date.now() - Date.parse(JSON.parse(text).generated_at);
+    return JSON.parse(text, function (_, value) {
+      return typeof value === 'string' && TIME.test(value) ? new Date(Date.parse(value) + late).toISOString() : value;
+    });
+  }
+
+  /** Each attack is an alert too, with a page of its own. */
+  function incidentOfAttack(a) {
+    var isBan = a.tool === 'fail2ban';
+    var was = { blocked: 'was banned', simulated: 'would have been banned', allowed: 'was not blocked' }[a.outcome];
+    var hours = a.hours === null ? 'for good' : a.hours + 'h';
+    var about = [{ kind: 'address', value: a.address }];
+    if (a.target.endsWith('.example.com')) about.unshift({ kind: 'site', value: a.target });
+    else about.unshift({ kind: 'server', value: a.server });
+    return {
+      id: a.id,
+      source: a.tool,
+      status: 'notice',
+      nature: 'security',
+      severity: a.outcome === 'allowed' ? 'warning' : 'info',
+      title: a.address + ' ' + was + ': ' + a.rule + (isBan ? ' on ' + a.server : ''),
+      summary: isBan
+        ? 'Failures: ' + a.events + '\nDuration: ' + hours
+        : 'Events: ' + a.events + (a.outcome === 'allowed' ? '' : '\nDuration: ' + hours) + '\nFrom: ' + a.country + ', ' + a.network,
+      service: isBan ? a.rule : a.target.split(' ')[0],
+      labels: isBan
+        ? { bantime: String(a.hours === null ? -1 : a.hours * 3600), failures: String(a.events), host: a.server, ip: a.address, jail: a.rule }
+        : { country: a.country, events: String(a.events), ip: a.address, network: a.network, outcome: a.outcome, scenario: 'crowdsecurity/' + a.rule },
+      links: [],
+      about: about,
+      count: 1,
+      episode: 1,
+      recurring_since: a.at,
+      first_seen: a.at,
+      last_seen: a.at,
+      resolved_at: null,
+      returned_as: null,
+      acknowledged_by: null,
+      silenced: null,
+    };
+  }
 
   function loadState() {
-    if (!statePromise) {
+    if (!statePromise || Date.now() - startedAt > ROUND) {
+      startedAt = Date.now();
       statePromise = originalFetch(DATA_URL, { cache: 'no-cache' })
         .then(function (res) {
           if (!res.ok) throw new Error('Failed to load demo data: ' + res.status);
-          return res.json();
+          return res.text();
         })
-        .then(function (raw) {
+        .then(function (text) {
+          var raw = readFresh(text);
           var byId = new Map();
           var sourceKinds = new Map();
           raw.sources.forEach(function (s) {
             sourceKinds.set(s.name, s.kind);
           });
+          raw.attacks.forEach(function (a) {
+            var inc = incidentOfAttack(a);
+            a.title = inc.title;
+            raw.incidents.push(inc);
+            raw.changesById[a.id] = [{ kind: 'opened', at: a.at, last_at: a.at, count: 1, severity: inc.severity, author: null }];
+          });
           raw.incidents.forEach(function (inc) {
             byId.set(inc.id, inc);
           });
-          return {
-            raw: raw,
-            byId: byId,
-            sourceKinds: sourceKinds,
-            nowMs: Date.parse(raw.generated_at) || Date.now(),
-          };
+          return { raw: raw, byId: byId, sourceKinds: sourceKinds, nowMs: Date.now() };
         })
         .catch(function (err) {
           statePromise = null;
           throw err;
         });
     }
-    return statePromise;
+    return statePromise.then(function (state) {
+      state.nowMs = Date.now();
+      endSilences(state);
+      return state;
+    });
+  }
+
+  function endSilences(state) {
+    state.raw.incidents.forEach(function (inc) {
+      if (!inc.silenced || !inc.silenced.until || Date.parse(inc.silenced.until) > state.nowMs) return;
+      var at = inc.silenced.until;
+      inc.silenced = null;
+      state.raw.changesById[inc.id].push({ kind: 'silence_ended', at: at, last_at: at, count: 1, severity: inc.severity, author: null });
+    });
   }
 
   function jsonResponse(body, status) {
@@ -128,40 +189,31 @@
     return Date.parse(inc.status === 'open' ? inc.first_seen : inc.resolved_at || inc.last_seen);
   }
 
+  /** By what is asked, and then the worst first if they are open, and the latest. */
   function sortIncidents(list, open, sort, descending) {
-    var copy = list.slice();
     var dir = descending ? -1 : 1;
-    copy.sort(function (a, b) {
-      if (sort === 'severity') {
-        return (SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]) * dir || whenOf(b) - whenOf(a);
-      }
-      if (sort === 'nature') {
-        return a.nature.localeCompare(b.nature) * dir || whenOf(b) - whenOf(a);
-      }
-      if (sort === 'source') {
-        return a.source.localeCompare(b.source) * dir || whenOf(b) - whenOf(a);
-      }
-      if (sort === 'count') {
-        return (a.count - b.count) * dir || whenOf(b) - whenOf(a);
-      }
-      if (sort === 'when') {
-        return (whenOf(a) - whenOf(b)) * dir;
-      }
-      if (sort === 'handled') {
-        var ah = a.acknowledged_by || a.silenced ? 1 : 0;
-        var bh = b.acknowledged_by || b.silenced ? 1 : 0;
-        return ah - bh || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || whenOf(b) - whenOf(a);
-      }
-      if (open) {
-        return SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || whenOf(b) - whenOf(a);
-      }
-      return whenOf(b) - whenOf(a);
+    var compare = function (a, b) {
+      return a < b ? -1 : a > b ? 1 : 0;
+    };
+    var worth = {
+      severity: function (inc) { return SEVERITY_RANK[inc.severity]; },
+      nature: function (inc) { return inc.nature; },
+      source: function (inc) { return inc.source; },
+      count: function (inc) { return inc.count; },
+      when: whenOf,
+      handled: function (inc) { return inc.acknowledged_by || inc.silenced ? 1 : 0; },
+    }[sort];
+    return list.slice().sort(function (a, b) {
+      return (
+        (worth ? compare(worth(a), worth(b)) * dir : 0) ||
+        (open ? SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] : 0) ||
+        Date.parse(b.last_seen) - Date.parse(a.last_seen) ||
+        b.id - a.id
+      );
     });
-    return copy;
   }
 
   function toRow(inc) {
-    var summary = inc.summary.length > 180 ? inc.summary.slice(0, 180) : inc.summary;
     return {
       id: inc.id,
       source: inc.source,
@@ -169,7 +221,7 @@
       nature: inc.nature,
       severity: inc.severity,
       title: inc.title,
-      summary: summary,
+      summary: Array.from(inc.summary).slice(0, 300).join(''),
       service: inc.service,
       count: inc.count,
       first_seen: inc.first_seen,
@@ -261,62 +313,55 @@
   }
 
   function relatedFor(state, inc) {
-    var exactKinds = ['site', 'image', 'repository', 'advisory', 'address'];
     var same = [];
     var nearby = [];
     var startMs = Date.parse(inc.first_seen);
-    var myServers = subjectsOf(inc, ['server']);
+    var endMs = inc.status === 'open' ? Infinity : Date.parse(inc.resolved_at || inc.first_seen);
+    var isAttack = subjectsOf(inc, ['address']).length > 0;
 
     state.raw.incidents.forEach(function (other) {
+      // Earlier times of this alert are in its history, not here.
       if (other.id === inc.id) return;
-      var sharedSame = other.about.filter(function (s) {
-        return (
-          exactKinds.indexOf(s.kind) >= 0 &&
-          inc.about.some(function (m) {
-            return m.kind === s.kind && m.value === s.value;
-          })
-        );
-      });
-      if (sharedSame.length > 0) {
-        same.push({
-          id: other.id,
-          source: other.source,
-          status: other.status,
-          severity: other.severity,
-          title: other.title,
-          first_seen: other.first_seen,
-          shared: sharedSame,
+      if (!isAttack && other.source === inc.source && other.service === inc.service && other.title === inc.title) return;
+      var shared = other.about.filter(function (s) {
+        return inc.about.some(function (m) {
+          return m.kind === s.kind && m.value === s.value;
         });
+      });
+      if (shared.length === 0) return;
+      var otherIsAttack = subjectsOf(other, ['address']).length > 0;
+      var exact = shared.filter(function (s) {
+        return isAttack ? s.kind === 'address' : s.kind !== 'server' && !otherIsAttack;
+      });
+      var relative = {
+        id: other.id,
+        source: other.source,
+        status: other.status,
+        severity: other.severity,
+        title: other.title,
+        first_seen: other.first_seen,
+        shared: exact.length > 0 ? exact : shared,
+      };
+      if (exact.length > 0) {
+        same.push(relative);
         return;
       }
-      if (myServers.length === 0) return;
-      var dt = Math.abs(Date.parse(other.first_seen) - startMs);
-      if (dt > 2 * 3600_000) return;
-      var sharedServers = other.about.filter(function (s) {
-        return s.kind === 'server' && myServers.indexOf(s.value) >= 0;
-      });
-      if (sharedServers.length > 0) {
-        nearby.push({
-          id: other.id,
-          source: other.source,
-          status: other.status,
-          severity: other.severity,
-          title: other.title,
-          first_seen: other.first_seen,
-          shared: sharedServers,
-        });
-      }
+      if (isAttack || otherIsAttack) return;
+      var otherEndMs = other.status === 'open' ? Infinity : Date.parse(other.resolved_at || other.first_seen);
+      if (Date.parse(other.first_seen) <= endMs + NEARBY && otherEndMs >= startMs - NEARBY) nearby.push(relative);
     });
 
-    var byRecent = function (a, b) {
-      return Date.parse(b.first_seen) - Date.parse(a.first_seen);
+    var some = function (list) {
+      list.sort(function (a, b) {
+        return (
+          Number(b.status === 'open') - Number(a.status === 'open') ||
+          Date.parse(b.first_seen) - Date.parse(a.first_seen) ||
+          b.id - a.id
+        );
+      });
+      return { total: list.length, some: list.slice(0, MAX_RELATIVES) };
     };
-    same.sort(byRecent);
-    nearby.sort(byRecent);
-    return {
-      same: { total: same.length, some: same.slice(0, 6) },
-      nearby: { total: nearby.length, some: nearby.slice(0, 6) },
-    };
+    return { same: some(same), nearby: some(nearby) };
   }
 
   function incidentPage(state, id) {
@@ -330,24 +375,26 @@
     };
   }
 
-  function applyAction(state, inc, body) {
-    var nowIso = new Date().toISOString();
-    var changes = state.raw.changesById[inc.id] || [];
-    state.raw.changesById[inc.id] = changes;
-    if (body.action === 'acknowledge') {
-      inc.acknowledged_by = 'You';
-      changes.push({ kind: 'acknowledged', at: nowIso, last_at: nowIso, count: 1, severity: inc.severity, author: 'You' });
-    } else if (body.action === 'release') {
-      inc.acknowledged_by = null;
-      changes.push({ kind: 'released', at: nowIso, last_at: nowIso, count: 1, severity: inc.severity, author: 'You' });
-    } else if (body.action === 'silence') {
-      var until = typeof body.seconds === 'number' ? new Date(Date.now() + body.seconds * 1000).toISOString() : null;
-      inc.silenced = { by: 'You', until: until };
-      changes.push({ kind: 'silenced', at: nowIso, last_at: nowIso, count: 1, severity: inc.severity, author: 'You' });
-    } else if (body.action === 'unsilence') {
-      inc.silenced = null;
-      changes.push({ kind: 'unsilenced', at: nowIso, last_at: nowIso, count: 1, severity: inc.severity, author: 'You' });
+  /** What is wrong with an action, as the server says it. */
+  function refuseAction(body) {
+    if (['acknowledge', 'release', 'silence', 'unsilence'].indexOf(body && body.action) < 0) return 'unknown action';
+    var seconds = body.seconds;
+    if (body.action === 'silence' && seconds !== null && seconds !== undefined && !(seconds >= 1 && seconds <= LONGEST_SILENCE)) {
+      return 'a silence is from a second to 31 days, or until it ends';
     }
+    return null;
+  }
+
+  function applyAction(state, inc, body) {
+    var nowIso = new Date(state.nowMs).toISOString();
+    var kind = { acknowledge: 'acknowledged', release: 'released', silence: 'silenced', unsilence: 'unsilenced' }[body.action];
+    if (body.action === 'acknowledge') inc.acknowledged_by = 'You';
+    if (body.action === 'release') inc.acknowledged_by = null;
+    if (body.action === 'silence') {
+      inc.silenced = { by: 'You', until: body.seconds ? new Date(state.nowMs + body.seconds * 1000).toISOString() : null };
+    }
+    if (body.action === 'unsilence') inc.silenced = null;
+    state.raw.changesById[inc.id].push({ kind: kind, at: nowIso, last_at: nowIso, count: 1, severity: inc.severity, author: 'You' });
   }
 
   function getHistory(state, params) {
@@ -360,10 +407,6 @@
       var startMs = Date.parse(inc.first_seen);
       var endMs = inc.status === 'notice' ? startMs : inc.resolved_at ? Date.parse(inc.resolved_at) : toMs;
       if (endMs < fromMs || startMs > toMs) return;
-      var changes = state.raw.changesById[inc.id] || [];
-      var quiet = changes.some(function (c) {
-        return c.kind === 'quiet';
-      });
       spans.push({
         id: inc.id,
         source: inc.source,
@@ -375,17 +418,19 @@
         count: inc.count,
         start: inc.first_seen,
         end: inc.status === 'notice' || inc.status === 'open' ? null : inc.resolved_at,
-        quiet: quiet,
+        quiet: Boolean(inc.resolved_at) && Date.parse(inc.resolved_at) > Date.parse(inc.last_seen),
       });
     });
     spans.sort(function (a, b) {
-      return Date.parse(a.start) - Date.parse(b.start);
+      return (
+        Number(b.status === 'open') - Number(a.status === 'open') || Date.parse(b.start) - Date.parse(a.start) || b.id - a.id
+      );
     });
-    var truncated = spans.length > 500;
+    var truncated = spans.length > MAX_SPANS;
     return {
       from: new Date(fromMs).toISOString(),
       to: new Date(toMs).toISOString(),
-      spans: truncated ? spans.slice(-500) : spans,
+      spans: spans.slice(0, MAX_SPANS),
       truncated: truncated,
     };
   }
@@ -394,6 +439,7 @@
     var things = new Map();
     var flawsMap = new Map();
     var updated = [];
+    var fromMs = state.nowMs - 30 * 86400_000;
 
     function ensure(kind, value) {
       var key = kind + ':' + value;
@@ -434,11 +480,11 @@
         fixable: inc.nature === 'vulnerability' ? fixable : true,
       };
 
-      if (kind === 'watchtower' && inc.status === 'notice') {
-        updated.push(item);
-        return;
-      }
-      if (inc.status !== 'open') return;
+      // Nobody has to end a new version: it is a notice, and waits for a month.
+      var isNews = inc.status === 'notice' && Date.parse(inc.last_seen) >= fromMs;
+      if (kind === 'watchtower' && isNews) updated.push(item);
+      var isUpdate = kind === 'diun' && isNews;
+      if (inc.status !== 'open' && !isUpdate) return;
 
       var targets = [];
       images.forEach(function (v) {
@@ -458,8 +504,7 @@
             if (t.made.indexOf(r) < 0) t.made.push(r);
           });
         }
-        if (inc.nature === 'vulnerability') t.problems.push(item);
-        if (inc.nature === 'update') t.updates.push(item);
+        (isUpdate ? t.updates : t.problems).push(item);
       });
 
       advisories.forEach(function (adv) {
@@ -551,6 +596,33 @@
     return ip === filter;
   }
 
+  /** When what an attack was blocked for ends, or nothing if it was not. */
+  function blockEnd(a) {
+    if (a.outcome !== 'blocked') return null;
+    return a.hours === null ? Infinity : Date.parse(a.at) + a.hours * 3600_000;
+  }
+
+  /** How each address is blocked now. CrowdSec does it everywhere, and fail2ban on one server. */
+  function blocksNow(attacks, nowMs) {
+    var blocks = new Map();
+    attacks.forEach(function (a) {
+      var end = blockEnd(a);
+      if (end === null || end <= nowMs) return;
+      var block = blocks.get(a.address) || { everywhere: 0, there: 0, on: [] };
+      blocks.set(a.address, block);
+      if (a.tool === 'crowdsec') block.everywhere = Math.max(block.everywhere, end);
+      else {
+        block.there = Math.max(block.there, end);
+        if (block.on.indexOf(a.server) < 0) block.on.push(a.server);
+      }
+    });
+    return blocks;
+  }
+
+  function byText(a, b) {
+    return a.localeCompare(b);
+  }
+
   function emptyCounts() {
     return { blocked: 0, simulated: 0, allowed: 0 };
   }
@@ -582,7 +654,7 @@
     var days = Math.max(1, parseIntParam(params.get('days'), 1));
     var blockedOnly = parseBool(params.get('blocked')) === true;
     var toMs = state.nowMs;
-    var fromMs = blockedOnly ? 0 : toMs - days * 86400_000;
+    var fromMs = toMs - days * 86400_000;
     var outcome = params.get('outcome') || undefined;
     var tool = params.get('tool') || undefined;
     var rule = params.get('rule') || undefined;
@@ -591,31 +663,32 @@
     var network = params.get('network') || undefined;
     var address = params.get('address') || undefined;
 
-    var rows = state.raw.attacks.filter(function (a) {
-      if (!blockedOnly && Date.parse(a.at) < fromMs) return false;
-      if (blockedOnly) {
-        var blk = state.raw.blocks[a.address];
-        if (!blk || Date.parse(blk.until) <= toMs) return false;
-      }
-      if (outcome && a.outcome !== outcome) return false;
-      if (tool && a.tool !== tool) return false;
-      if (rule && a.rule !== rule) return false;
-      if (target && a.target !== target) return false;
-      if (country && a.country !== country) return false;
-      if (network && a.network !== network) return false;
-      if (address && !matchAddress(a.address, address)) return false;
-      return true;
+    // Whatever the days: a block may be longer than those asked for.
+    var known = state.raw.attacks.filter(function (a) {
+      return !(
+        (outcome && a.outcome !== outcome) ||
+        (tool && a.tool !== tool) ||
+        (rule && a.rule !== rule) ||
+        (target && a.target !== target) ||
+        (country && a.country !== country) ||
+        (network && a.network !== network) ||
+        (address && !matchAddress(a.address, address))
+      );
     });
-    return { rows: rows, fromMs: fromMs || (state.raw.attacks.length ? Date.parse(state.raw.attacks[state.raw.attacks.length - 1].at) : toMs), toMs: toMs, days: days };
+    var blocks = blocksNow(known, toMs);
+    var rows = known.filter(function (a) {
+      return blockedOnly ? blocks.has(a.address) : Date.parse(a.at) >= fromMs;
+    });
+    return { rows: rows, known: known, blocks: blocks, fromMs: fromMs, toMs: toMs };
   }
 
-  function buildAttackers(state, rows) {
+  function buildAttackers(rows, blocks) {
     var map = new Map();
     rows.forEach(function (r) {
       var entry = map.get(r.address);
       if (!entry) {
-        var blk = state.raw.blocks[r.address];
-        var active = blk && Date.parse(blk.until) > state.nowMs;
+        var block = blocks.get(r.address);
+        var until = block ? block.everywhere || block.there : 0;
         entry = {
           address: r.address,
           country: r.country,
@@ -625,9 +698,9 @@
           rules: [],
           targets: [],
           last: r.at,
-          blocked_until: active ? blk.until : null,
-          blocked_for_good: Boolean(active && blk.forGood),
-          blocked_on: active && blk.partial ? blk.servers : [],
+          blocked_until: until && until !== Infinity ? new Date(until).toISOString() : null,
+          blocked_for_good: until === Infinity,
+          blocked_on: block && !block.everywhere ? block.on.slice().sort(byText) : [],
           blocked_somewhere: false,
           block_unknown: false,
         };
@@ -664,69 +737,88 @@
     });
   }
 
-  function buildFindings(rows, attackers) {
+  function buildFindings(state, filtered) {
+    var rows = filtered.rows;
     var findings = [];
-    var bySubnet = new Map();
+    var group = function (map, key, value) {
+      if (!map.has(key)) map.set(key, new Set());
+      map.get(key).add(value);
+    };
+    var several = function (map) {
+      return Array.from(map.keys()).filter(function (key) { return map.get(key).size > 1; }).sort(byText);
+    };
+    var everywhere = blocksNow(state.raw.attacks.filter(function (a) { return a.tool === 'crowdsec'; }), filtered.toMs);
+    var tools = new Map();
+    var servers = new Map();
+    var ranges = new Map();
     rows.forEach(function (r) {
-      var net = r.address.split('.').slice(0, 3).join('.') + '.0/24';
-      var item = bySubnet.get(net);
-      if (!item) {
-        item = { range: net, network: r.network, addrs: new Set(), attacks: 0 };
-        bySubnet.set(net, item);
-      }
-      item.addrs.add(r.address);
-      item.attacks += 1;
+      group(tools, r.address, r.tool);
+      // CrowdSec tells the rest.
+      if (r.tool === 'fail2ban' && !everywhere.has(r.address)) group(servers, r.address, r.server);
+      var range = r.address.split('.').slice(0, 3).join('.') + '.0/24';
+      var of = ranges.get(range) || { range: range, network: null, addresses: new Set(), attacks: 0 };
+      ranges.set(range, of);
+      of.network = of.network || r.network;
+      of.addresses.add(r.address);
+      of.attacks += 1;
     });
-    Array.from(bySubnet.values())
-      .filter(function (s) { return s.addrs.size >= 5; })
-      .sort(function (a, b) { return b.addrs.size - a.addrs.size; })
-      .slice(0, 2)
-      .forEach(function (s) {
-        findings.push({
-          kind: 'neighbors',
-          range: s.range,
-          network: s.network,
-          addresses: s.addrs.size,
-          attacks: s.attacks,
-        });
+    if (several(tools).length > 0) findings.push({ kind: 'both', addresses: several(tools) });
+    if (several(servers).length > 0) findings.push({ kind: 'several_servers', addresses: several(servers) });
+    Array.from(ranges.values())
+      .filter(function (one) { return one.addresses.size >= MANY_NEIGHBORS; })
+      .sort(function (a, b) { return b.attacks - a.attacks || a.range.localeCompare(b.range); })
+      .slice(0, MAX_FINDINGS)
+      .forEach(function (one) {
+        findings.push({ kind: 'neighbors', range: one.range, network: one.network, addresses: one.addresses.size, attacks: one.attacks });
       });
 
-    var both = attackers.filter(function (a) { return a.tools.length >= 2; }).map(function (a) { return a.address; });
-    if (both.length > 0) findings.push({ kind: 'both', addresses: both });
+    // They attacked again where they had been blocked, once the block ended.
+    var ends = new Map();
+    var returned = new Set();
+    filtered.known.slice().reverse().forEach(function (a) {
+      var there = a.address + ' ' + (a.tool === 'crowdsec' ? '' : a.server);
+      var until = Math.max(ends.get(there) || 0, ends.get(a.address + ' ') || 0);
+      var at = Date.parse(a.at);
+      if (at >= filtered.fromMs && until && until < at) returned.add(a.address);
+      var end = blockEnd(a);
+      if (end !== null) ends.set(there, Math.max(ends.get(there) || 0, end));
+    });
+    if (returned.size > 0) findings.push({ kind: 'returned', addresses: Array.from(returned).sort(byText) });
 
-    var serversByIp = new Map();
+    var stopped = new Set();
     rows.forEach(function (r) {
-      if (!r.server) return;
-      var set = serversByIp.get(r.address) || new Set();
-      set.add(r.server);
-      serversByIp.set(r.address, set);
+      if (r.tool === 'crowdsec' && r.outcome === 'blocked') stopped.add(r.address);
     });
-    var multiServer = [];
-    serversByIp.forEach(function (set, ip) {
-      if (set.size >= 2) multiServer.push(ip);
-    });
-    if (multiServer.length > 0) findings.push({ kind: 'several_servers', addresses: multiServer });
-
-    var simByRule = new Map();
+    var simulated = new Map();
     rows.forEach(function (r) {
-      var item = simByRule.get(r.rule) || { sim: 0, other: 0, addrs: new Set() };
-      if (r.outcome === 'simulated') item.sim += 1;
-      else item.other += 1;
-      item.addrs.add(r.address);
-      simByRule.set(r.rule, item);
+      if (r.outcome === 'simulated' && !stopped.has(r.address)) group(simulated, r.rule, r.address);
     });
-    simByRule.forEach(function (v, rule) {
-      if (v.sim > 0 && v.other === 0) {
-        findings.push({ kind: 'only_simulated', rule: rule, addresses: v.addrs.size });
-      }
-    });
-
-    var returned = attackers
-      .filter(function (a) { return a.counts.blocked + a.counts.simulated + a.counts.allowed >= 4; })
-      .map(function (a) { return a.address; });
-    if (returned.length > 0) findings.push({ kind: 'returned', addresses: returned });
-
+    Array.from(simulated)
+      .sort(function (a, b) { return b[1].size - a[1].size; })
+      .slice(0, MAX_FINDINGS)
+      .forEach(function (one) {
+        findings.push({ kind: 'only_simulated', rule: one[0], addresses: one[1].size });
+      });
     return findings;
+  }
+
+  /** Where the attacks of the last day come from, whatever the days asked for. */
+  function buildLights(known, nowMs) {
+    var places = new Map();
+    known.forEach(function (r) {
+      if (Date.parse(r.at) < nowMs - 24 * 3600_000 || !r.country) return;
+      var key = r.country + ' ' + r.coord;
+      var entry = places.get(key);
+      // The first one is the latest.
+      if (!entry) places.set(key, { at: r.coord, country: r.country, attacks: 1, last: r.at });
+      else entry.attacks += 1;
+    });
+    return {
+      hours: 24,
+      places: Array.from(places.values()).sort(function (a, b) {
+        return b.attacks - a.attacks || Date.parse(b.last) - Date.parse(a.last);
+      }),
+    };
   }
 
   function attackRow(r) {
@@ -748,25 +840,10 @@
   function getAttacks(state, params) {
     var filtered = filterAttacks(state, params);
     var rows = filtered.rows;
-    var limit = parseIntParam(params.get('limit'), 10);
+    var limit = Math.min(MAX_ROWS, parseIntParam(params.get('limit'), MAX_ROWS));
     var counts = emptyCounts();
     rows.forEach(function (r) { addCount(counts, r.outcome); });
-    var attackers = buildAttackers(state, rows);
-    var blockedNow = attackers.filter(function (a) { return a.blocked_until; }).length;
-    var lightsHours = Math.min(24, filtered.days * 24);
-    var lightsSinceMs = state.nowMs - lightsHours * 3600_000;
-    var lightsMap = new Map();
-    rows.forEach(function (r) {
-      if (Date.parse(r.at) < lightsSinceMs) return;
-      var key = r.coord ? r.coord[0] + ',' + r.coord[1] : r.country || '';
-      var entry = lightsMap.get(key);
-      if (!entry) {
-        entry = { at: r.coord || null, country: r.country, attacks: 0, last: r.at };
-        lightsMap.set(key, entry);
-      }
-      entry.attacks += 1;
-      if (Date.parse(r.at) > Date.parse(entry.last)) entry.last = r.at;
-    });
+    var attackers = buildAttackers(rows, filtered.blocks);
     var knownSince = state.raw.attacks.length ? state.raw.attacks[state.raw.attacks.length - 1].at : null;
     return {
       from: new Date(filtered.fromMs).toISOString(),
@@ -774,18 +851,15 @@
       known_since: knownSince,
       counts: counts,
       addresses: attackers.length,
-      blocked_now: blockedNow,
-      findings: buildFindings(rows, attackers),
+      blocked_now: filtered.blocks.size,
+      findings: buildFindings(state, filtered),
       hours: buildHours(rows),
       tools: rankShares(rows, function (r) { return r.tool; }),
       rules: rankShares(rows, function (r) { return r.rule; }),
       targets: rankShares(rows, function (r) { return r.target; }),
       countries: rankShares(rows, function (r) { return r.country; }),
       networks: rankShares(rows, function (r) { return r.network; }),
-      lights: {
-        hours: lightsHours,
-        places: Array.from(lightsMap.values()).sort(function (a, b) { return b.attacks - a.attacks; }),
-      },
+      lights: buildLights(filtered.known, state.nowMs),
       attackers: attackers.slice(0, limit),
       attacks: rows.slice(0, limit).map(attackRow),
     };
@@ -795,30 +869,29 @@
     var filtered = filterAttacks(state, params);
     var counts = emptyCounts();
     filtered.rows.forEach(function (r) { addCount(counts, r.outcome); });
-    var attackers = buildAttackers(state, filtered.rows);
     return {
       to: new Date(filtered.toMs).toISOString(),
       counts: counts,
-      blocked_now: attackers.filter(function (a) { return a.blocked_until; }).length,
+      blocked_now: filtered.blocks.size,
       hours: buildHours(filtered.rows),
     };
   }
 
   function getAttackList(state, params) {
     var filtered = filterAttacks(state, params);
-    var limit = parseIntParam(params.get('limit'), 50);
+    var limit = Math.min(MAX_ROWS, parseIntParam(params.get('limit'), MAX_ROWS));
     var skip = parseIntParam(params.get('skip'), 0);
     var counts = emptyCounts();
     filtered.rows.forEach(function (r) { addCount(counts, r.outcome); });
     var address = params.get('address');
     var from = null;
     if (address && filtered.rows.length > 0) {
-      var attackers = buildAttackers(state, filtered.rows);
+      var attackers = buildAttackers(filtered.rows, filtered.blocks);
       var nets = rankShares(filtered.rows, function (r) { return r.network; }).map(function (s) { return s.name; });
       from = {
         attacker: attackers[0],
         addresses: attackers.length,
-        blocked_now: attackers.filter(function (a) { return a.blocked_until; }).length,
+        blocked_now: filtered.blocks.size,
         networks: nets,
         last: filtered.rows[0].at,
       };
@@ -832,217 +905,28 @@
 
   function getAttackers(state, params) {
     var filtered = filterAttacks(state, params);
-    var limit = parseIntParam(params.get('limit'), 50);
+    var limit = Math.min(MAX_ROWS, parseIntParam(params.get('limit'), MAX_ROWS));
     var skip = parseIntParam(params.get('skip'), 0);
-    var attackers = buildAttackers(state, filtered.rows);
+    var attackers = buildAttackers(filtered.rows, filtered.blocks);
     var knownSince = state.raw.attacks.length ? state.raw.attacks[state.raw.attacks.length - 1].at : null;
     return {
       known_since: knownSince,
       addresses: attackers.length,
-      blocked_now: attackers.filter(function (a) { return a.blocked_until; }).length,
+      blocked_now: filtered.blocks.size,
       rows: attackers.slice(skip, skip + limit),
     };
   }
 
-  function escapeHtml(text) {
-    return String(text)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function safeHttpUrl(url) {
-    var trimmed = String(url || '').trim();
-    return /^https?:\/\//i.test(trimmed) ? trimmed : '#';
-  }
-
-  function escapeJsonString(text) {
-    return JSON.stringify(String(text)).slice(1, -1);
-  }
-
-  function lookupVar(values, expr) {
-    var parts = expr.trim().split('.');
-    var cur = values;
-    for (var i = 0; i < parts.length; i += 1) {
-      if (cur === null || cur === undefined) return '';
-      cur = cur[parts[i]];
-    }
-    return cur === null || cur === undefined ? '' : cur;
-  }
-
-  function renderSimpleTemplate(tpl, values, isJson) {
-    var out = tpl;
-    out = out.replace(/\{% for link in links %\}([\s\S]*?)\{% endfor %\}/g, function (_, inner) {
-      return (values.links || [])
-        .map(function (link, idx) {
-          return inner
-            .replace(/\{% if not loop\.first %\}([\s\S]*?)\{% endif %\}/g, idx > 0 ? '$1' : '')
-            .replace(/\{\{\s*link\.url\s*\}\}/g, escapeHtml(safeHttpUrl(link.url)))
-            .replace(/\{\{\s*link\.title\s*\}\}/g, escapeHtml(link.title));
-        })
-        .join('');
-    });
-    out = out.replace(/\{% for thing in about %\}([\s\S]*?)\{% endfor %\}/g, function (_, inner) {
-      return (values.about || [])
-        .map(function (thing, idx) {
-          return inner
-            .replace(/\{% if not loop\.first %\}([\s\S]*?)\{% endif %\}/g, idx > 0 ? '$1' : '')
-            .replace(/\{\{\s*thing\.value\s*\}\}/g, escapeHtml(thing.value));
-        })
-        .join('');
-    });
-    out = out.replace(/\{% if (not )?([\w.]+) %\}([\s\S]*?)\{% endif %\}/g, function (_, negated, name, inner) {
-      var val = lookupVar(values, name);
-      var truthy = Array.isArray(val) ? val.length > 0 : Boolean(val);
-      return (negated ? !truthy : truthy) ? inner : '';
-    });
-    out = out.replace(/\{\{\s*([\w.]+)\s*\}\}/g, function (_, expr) {
-      var val = lookupVar(values, expr);
-      if (isJson) return escapeJsonString(Array.isArray(val) || typeof val === 'object' ? JSON.stringify(val) : val);
-      return escapeHtml(Array.isArray(val) || typeof val === 'object' ? JSON.stringify(val) : val);
-    });
-    return out;
-  }
-
-  var EXAMPLES = {
-    outage: {
-      source: 'gatus',
-      service: 'shop',
-      title: 'The checkout is down',
-      summary: 'shop.example.com/checkout answered 503 to the last 4 checks',
-      labels: { endpoint: 'checkout', status: '503' },
-      links: [{ title: 'Status page', url: 'https://status.example.com/shop' }],
-      about: [{ kind: 'site', value: 'shop.example.com' }, { kind: 'server', value: 'app-1' }],
-    },
-    degradation: {
-      source: 'prometheus',
-      service: 'db-1',
-      title: 'Disk space is low on db-1',
-      summary: '/var/lib/postgresql is at 89% (14.2 GB free)',
-      labels: { instance: 'db-1:9100', mount: '/var/lib/postgresql' },
-      links: [{ title: 'Disk metrics', url: 'https://metrics.example.com/d/disk-db-1' }],
-      about: [{ kind: 'server', value: 'db-1' }],
-    },
-    security: {
-      source: 'crowdsec',
-      service: 'edge-1',
-      title: 'Many failed logins on edge-1',
-      summary: '212 failed SSH attempts in 10 minutes from 9 addresses',
-      labels: { unit: 'sshd', user: 'root' },
-      links: [],
-      about: [{ kind: 'server', value: 'edge-1' }],
-    },
-    vulnerability: {
-      source: 'trivy',
-      service: 'acme/shop',
-      title: 'acme/shop 4.17.2 has CVE-2026-31337',
-      summary: 'Vulnerability in openssl (fixed in 3.0.99)',
-      labels: { image: 'acme/shop:4.17.2', cve: 'CVE-2026-31337', fixed_in: '3.0.99' },
-      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2026-31337' }],
-      about: [{ kind: 'image', value: 'acme/shop' }, { kind: 'advisory', value: 'CVE-2026-31337' }],
-    },
-    update: {
-      source: 'diun',
-      service: 'app-1',
-      title: 'acme/shop 4.18.0 is available',
-      summary: 'app-1 currently runs 4.17.2',
-      labels: { image: 'acme/shop', current: '4.17.2', latest: '4.18.0' },
-      links: [{ title: 'Release notes', url: 'https://github.example.com/acme/shop/releases/tag/v4.18.0' }],
-      about: [{ kind: 'image', value: 'acme/shop' }, { kind: 'server', value: 'app-1' }],
-    },
-    task: {
-      source: 'tls',
-      service: 'wiki',
-      title: 'Certificate for wiki.example.com expires in 9 days',
-      summary: 'Last automatic renewal failed: DNS-01 TXT record timed out',
-      labels: { domain: 'wiki.example.com', days_left: '9' },
-      links: [{ title: 'Certificate details', url: 'https://tls.example.com/certs/wiki.example.com' }],
-      about: [{ kind: 'site', value: 'wiki.example.com' }, { kind: 'server', value: 'edge-1' }],
-    },
-  };
-
   function handlePreview(state, body) {
-    var dest = state.raw.destinations.find(function (d) { return d.name === body.destination; }) || state.raw.destinations[0];
-    var inc = body.incident !== null && body.incident !== undefined ? state.byId.get(body.incident) : null;
-    var exampleNature = body.nature && EXAMPLES[body.nature] ? body.nature : 'outage';
-    var example = EXAMPLES[exampleNature];
-    var base = inc || Object.assign({
-      id: 42,
-      status: body.status || 'open',
-      nature: exampleNature,
-      severity: body.severity || 'critical',
-      count: 4,
-      episode: 1,
-      recurring_since: state.raw.generated_at,
-      first_seen: state.raw.generated_at,
-      last_seen: state.raw.generated_at,
-      resolved_at: body.status === 'resolved' ? state.raw.generated_at : null,
-      returned_as: null,
-      acknowledged_by: null,
-      silenced: null,
-    }, example);
-    var overrides = body.values || {};
-    var status = inc ? inc.status : body.status || base.status;
-    var severity = inc ? inc.severity : body.severity || base.severity;
-    var icon = status === 'resolved' ? '✅' : SEVERITY_ICON[severity] || '🔵';
-    var stateText = status === 'resolved'
-      ? '✅ Resolved after 12m'
-      : status === 'notice'
-        ? 'ℹ️ Notice'
-        : icon + ' ' + severity.charAt(0).toUpperCase() + severity.slice(1);
-    var values = Object.assign({}, base, overrides, {
-      icon: icon,
-      state: stateText,
-      color: NATURE_COLOR[base.nature] || '#0969da',
-      duration: status === 'resolved' ? '12m' : null,
-      quiet: null,
-      recurrence: base.episode > 1 ? 'Episode ' + base.episode : null,
-      still_open: status === 'open' ? '18m' : null,
-      continuation: null,
-    });
-    if (overrides.silenced_by) {
-      values.silenced = { by: overrides.silenced_by, until: overrides.silenced_until || null };
+    var channel = state.raw.destinations.find(function (d) { return d.name === body.destination; });
+    if (!channel) return textResponse('there is no such destination', 404);
+    var inc = body.incident === null || body.incident === undefined ? null : state.byId.get(body.incident);
+    if (inc === undefined) return textResponse('that alert is no longer kept', 404);
+    try {
+      return jsonResponse(preview(channel, inc, body, { page: location.origin, now: state.nowMs }));
+    } catch (err) {
+      return textResponse(err.message, 422);
     }
-    var isJson = dest.format === 'json';
-    var msgTpl = body.template !== null && body.template !== undefined ? body.template : dest.template;
-    var rendered = renderSimpleTemplate(msgTpl, values, isJson);
-    var titleLine = null;
-    var textBody = rendered;
-    if (dest.titled && !isJson) {
-      var idx = rendered.indexOf('\n');
-      if (idx >= 0) {
-        titleLine = rendered.slice(0, idx);
-        textBody = rendered.slice(idx + 1);
-      }
-    }
-    var subjectOut = null;
-    if (dest.subject !== null || body.subject !== null) {
-      var sTpl = body.subject !== null && body.subject !== undefined ? body.subject : dest.subject || '';
-      subjectOut = {
-        template: sTpl,
-        config: 'subject = ' + JSON.stringify(sTpl),
-        title: null,
-        text: renderSimpleTemplate(sTpl, values, false),
-        error: null,
-      };
-    }
-    return {
-      message: {
-        template: msgTpl,
-        config: 'template = ' + JSON.stringify(msgTpl),
-        title: titleLine,
-        text: textBody,
-        error: null,
-      },
-      subject: subjectOut,
-      table: dest.table,
-      format: dest.format,
-      titled: dest.titled,
-      tags: dest.tags,
-      nature: values.nature,
-      values: values,
-    };
   }
 
   function readJsonBody(input, init) {
@@ -1065,7 +949,7 @@
       if (p === '/playground/preview' && method === 'POST') {
         return readJsonBody(input, init).then(
           function (previewBody) {
-            return jsonResponse(handlePreview(state, previewBody));
+            return handlePreview(state, previewBody);
           },
           function () {
             return textResponse('Invalid JSON', 400);
@@ -1073,7 +957,7 @@
         );
       }
       if (p === '/playground/send' && method === 'POST') {
-        return textResponse('This is a static demo: nothing is sent.', 403);
+        return textResponse('the demo sends nothing', 502);
       }
 
       if (p === '/api/v1/overview') return jsonResponse(getOverview(state));
@@ -1090,11 +974,13 @@
       if (p === '/api/v1/incidents' && method === 'POST') {
         return readJsonBody(input, init).then(
           function (bulk) {
+            var refused = refuseAction(bulk.act);
+            if (refused) return textResponse(refused, 422);
             var updated = 0;
             (bulk.ids || []).forEach(function (id) {
               var inc = state.byId.get(id);
               if (inc && inc.status === 'open') {
-                applyAction(state, inc, bulk.act || {});
+                applyAction(state, inc, bulk.act);
                 updated += 1;
               }
             });
@@ -1116,7 +1002,7 @@
         var desc = parseBool(q.get('descending')) === true;
         var sorted = sortIncidents(filtered, open, sort, desc);
         var skip = parseIntParam(q.get('skip'), 0);
-        var limit = parseIntParam(q.get('limit'), 50);
+        var limit = Math.min(MAX_INCIDENTS, parseIntParam(q.get('limit'), MAX_INCIDENTS));
         var sliced = sorted.slice(skip, skip + limit);
         if (parseBool(q.get('rows')) === true) return jsonResponse(sliced.map(toRow));
         return jsonResponse(sliced);
@@ -1129,6 +1015,9 @@
         if (!actionInc) return textResponse('Not found', 404);
         return readJsonBody(input, init).then(
           function (actBody) {
+            var refused = refuseAction(actBody);
+            if (refused) return textResponse(refused, 422);
+            if (actionInc.status !== 'open') return textResponse('this alert has ended', 409);
             applyAction(state, actionInc, actBody);
             return jsonResponse(incidentPage(state, actionId));
           },

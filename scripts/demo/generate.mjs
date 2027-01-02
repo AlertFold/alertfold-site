@@ -66,83 +66,83 @@ const SOURCES = [
   { name: 'pbs', kind: 'pbs' },
 ];
 
+// What each channel says without a template of its own, as in Alertfold:
+// crates/alertfold-server/src/channels/standard.rs. People copy them from the page.
+const NEWS = `
+{%- if continuation %}
+{{ continuation }}
+{%- endif %}
+{%- if duration %}
+Resolved after {{ duration }}
+{%- endif %}
+{%- if quiet %}
+Closed: no news of it for {{ quiet }}
+{%- endif %}
+{%- if recurrence %}
+🔁 {{ recurrence }}
+{%- endif %}
+{%- if still_open %}
+⏰ {{ still_open }}
+{%- endif %}
+{%- if summary %}
+{{ summary }}
+{%- endif %}`;
+const ON_IT = `
+{%- if status == 'open' and acknowledged_by %}
+✋ {{ acknowledged_by }} is on it
+{%- endif %}
+{%- if status == 'open' and silenced %}
+🔕 Silenced by {{ silenced.by }} until {% if silenced.until %}{{ silenced.until|time }}{% else %}it ends{% endif %}
+{%- endif %}`;
+const ORIGIN = '{% if service %}{{ service }} · {% endif %}{{ source }}';
+const LINKS = `
+{%- if links %}
+{% for link in links %}{% if not loop.first %} · {% endif %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
+{%- endif %}`;
+const EMAIL = `<div style="max-width:560px;margin:0 auto;padding:4px 0 4px 16px;border-left:4px solid {{ color }}">
+<p style="margin:0;font-weight:600;color:{{ color }}">{{ state }}</p>
+<h1 style="margin:4px 0 12px;font-size:20px;line-height:1.3">{{ title }}</h1>
+{% if summary %}<p style="margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere">{{ summary }}</p>
+{% endif %}<p style="margin:0;font-size:14px;opacity:.75">{% if service %}{{ service }} · {% endif %}{{ source }} · since {{ first_seen|time('%Y-%m-%d %H:%M UTC') }}</p>
+{% if links %}<p style="margin:12px 0 0">{% for link in links %}{% if not loop.first %} · {% endif %}<a href="{{ link.url }}" style="color:#0969da">{{ link.title }}</a>{% endfor %}</p>
+{% endif %}</div>`;
+const WEBHOOK = `{
+  "id": {{ id }},
+  "source": {{ source }},
+  "status": {{ status }},
+  "nature": {{ nature }},
+  "severity": {{ severity }},
+  "title": {{ title }},
+  "summary": {{ summary }},
+  "service": {{ service }},
+  "labels": {{ labels }},
+  "links": {{ links }},
+  "about": {{ about }},
+  "count": {{ count }},
+  "episode": {{ episode }},
+  "recurring_since": {{ recurring_since }},
+  "first_seen": {{ first_seen }},
+  "last_seen": {{ last_seen }},
+  "resolved_at": {{ resolved_at }},
+  "returned_as": {{ returned_as }},
+  "acknowledged_by": {{ acknowledged_by }},
+  "silenced": {{ silenced }}
+}`;
+
+const destination = (name, table, label, tags, template, { format = 'message', titled = false, subject = null } = {}) => ({
+  name, waiting: 0, error: null, links: null, table, label, format, titled, tags, template, subject,
+});
 const DESTINATIONS = [
-  {
-    name: 'ops',
-    waiting: 0,
-    error: null,
-    links: null,
-    table: 'destinations.telegram',
-    format: 'message',
-    titled: true,
-    tags: ['b', 'i', 'code', 'pre', 'a'],
-    template:
-      '{{ icon }} <b>{{ title }}</b>\n{{ state }}{% if service %} · {{ service }}{% endif %}\n{% if summary %}{{ summary }}\n{% endif %}{% if links %}{% for link in links %}{% if not loop.first %} · {% endif %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}{% endif %}',
-    subject: null,
-  },
-  {
-    name: 'team',
-    waiting: 0,
-    error: null,
-    links: null,
-    table: 'destinations.slack',
-    format: 'message',
-    titled: true,
-    tags: ['b', 'i', 'code', 'pre', 'a'],
-    template:
-      '{{ icon }} <b>{{ title }}</b>\n{{ state }}{% if service %} · {{ service }}{% endif %}\n{{ summary }}',
-    subject: null,
-  },
-  {
-    name: 'community',
-    waiting: 0,
-    error: null,
-    links: null,
-    table: 'destinations.discord',
-    format: 'message',
-    titled: true,
-    tags: ['b', 'i', 'code', 'pre', 'a'],
-    template: '{{ icon }} <b>{{ title }}</b>\n{{ state }}\n{{ summary }}',
-    subject: null,
-  },
-  {
-    name: 'phone',
-    waiting: 0,
-    error: null,
-    links: null,
-    table: 'destinations.ntfy',
-    format: 'message',
-    titled: true,
-    tags: [],
-    template: '{{ state }}{% if service %} ({{ service }}){% endif %}\n{{ summary }}',
-    subject: '{{ icon }} {{ title }}',
-  },
-  {
-    name: 'mail',
-    waiting: 0,
-    error: null,
-    links: null,
-    table: 'destinations.email',
-    format: 'email',
-    titled: true,
-    tags: ['b', 'i', 'code', 'pre', 'a'],
-    template:
-      '<b>{{ title }}</b>\n{{ state }}\n\n{{ summary }}\n\nSource: {{ source }}\nOccurrences: {{ count }}',
-    subject: '[{{ severity }}] {{ title }}',
-  },
-  {
-    name: 'archive',
-    waiting: 0,
-    error: null,
-    links: null,
-    table: 'destinations.webhook',
-    format: 'json',
-    titled: false,
-    tags: [],
-    template:
-      '{\n  "id": {{ id }},\n  "source": "{{ source }}",\n  "status": "{{ status }}",\n  "nature": "{{ nature }}",\n  "severity": "{{ severity }}",\n  "title": "{{ title }}"\n}',
-    subject: null,
-  },
+  destination('ops', 'telegram', 'Telegram', ['b', 'i', 'u', 's', 'code', 'pre', 'blockquote', 'tg-spoiler', 'a'],
+    `{{ icon }} <b>{{ title }}</b>${NEWS}\n<i>${ORIGIN}</i>${LINKS}`),
+  destination('team', 'slack', 'Slack', ['b', 'i', 's', 'code', 'a'],
+    `{{ icon }} <b>{{ title }}</b>${NEWS}\n${ORIGIN}${ON_IT}${LINKS}`),
+  destination('community', 'discord', 'Discord', ['b', 'i', 'u', 's', 'code', 'pre', 'blockquote', 'tg-spoiler', 'a', 'footer'],
+    `{{ icon }} <b>{{ title }}</b>${NEWS}${ON_IT}${LINKS}\n<footer>${ORIGIN}</footer>`, { titled: true }),
+  destination('phone', 'ntfy', 'ntfy', [], `{{ icon }} {{ title }}${NEWS}\n${ORIGIN}${ON_IT}`, { titled: true }),
+  destination('mail', 'email', 'an email', ['b', 'i', 'u', 's', 'code', 'pre', 'blockquote', 'a'],
+    EMAIL, { format: 'email', subject: '[{{ nature }}] {{ title }}' }),
+  destination('archive', 'webhook', 'a webhook', [], WEBHOOK, { format: 'json' }),
 ];
 
 const PLACES = [
@@ -166,15 +166,15 @@ const WEBSITES = [
 ];
 
 const RULES = [
-  'crowdsecurity/ssh-bf',
-  'crowdsecurity/http-probing',
-  'crowdsecurity/http-cve',
-  'crowdsecurity/http-crawl-non_statics',
-  'crowdsecurity/http-bad-user-agent',
-  'crowdsecurity/http-admin-interface-probing',
-  'crowdsecurity/nginx-req-limit-exceeded',
+  'ssh-bf',
+  'http-probing',
+  'http-cve',
+  'http-crawl-non_statics',
+  'http-bad-user-agent',
+  'http-admin-interface-probing',
+  'nginx-req-limit-exceeded',
 ];
-const SIMULATED_RULE = 'crowdsecurity/http-crawl-non_statics';
+const SIMULATED_RULE = 'http-crawl-non_statics';
 const TARGETS = ['shop.example.com', 'api.example.com', 'alerts.example.com', 'wiki.example.com'];
 
 const NETWORKS = [
@@ -512,249 +512,8 @@ function buildDataset({ nowMs, seed }) {
     return inc;
   };
 
-  // --- 1. Historical recurring incidents across the last 88 days ---
-  for (const habit of HABITS) {
-    const totalTimes = Math.max(3, rng.jitter(habit.times, 0.18));
-    let previousEnd = null;
-    let episode = 0;
-    let recurringSince = null;
-    const step = (HISTORY_DAYS * DAY) / totalTimes;
-
-    for (let i = 0; i < totalTimes; i += 1) {
-      const startMs = Math.min(
-        nowMs - 2 * HOUR - rng.int(10, 90) * MINUTE,
-        nowMs - HISTORY_DAYS * DAY + Math.round(i * step + rng.next() * step * 0.72),
-      );
-      const durMs = Math.max(3 * MINUTE, rng.jitter(habit.minutes, 0.45) * MINUTE);
-      const endMs = Math.min(nowMs - 40 * MINUTE, startMs + durMs);
-      if (endMs <= startMs) continue;
-
-      const repeats = rng.int(1, Math.max(2, Math.round(durMs / (4 * MINUTE))));
-      const returnedSoon = previousEnd !== null && startMs - previousEnd < 24 * HOUR;
-      if (returnedSoon) {
-        episode += 1;
-      } else {
-        episode = 1;
-        recurringSince = startMs;
-      }
-      const escalated = rng.chance(0.14) && habit.severity === 'warning';
-      const finalSeverity = escalated ? 'critical' : habit.severity;
-      const acked = rng.chance(0.32) || finalSeverity === 'critical';
-      const ackBy = acked ? rng.pick(PEOPLE) : null;
-      const quietClose = !acked && rng.chance(0.1);
-      const lastSeenMs = startMs + Math.round((endMs - startMs) * (repeats > 1 ? 0.85 : 0.1));
-
-      const changes = [
-        { kind: 'opened', at: iso(startMs), last_at: iso(startMs), count: 1, severity: habit.severity, author: null },
-      ];
-      if (repeats > 1) {
-        changes.push({
-          kind: 'repeated',
-          at: iso(startMs + Math.round((endMs - startMs) * 0.2)),
-          last_at: iso(lastSeenMs),
-          count: repeats - 1,
-          severity: habit.severity,
-          author: null,
-        });
-      }
-      if (escalated) {
-        changes.push({
-          kind: 'severity',
-          at: iso(startMs + Math.round((endMs - startMs) * 0.45)),
-          last_at: iso(startMs + Math.round((endMs - startMs) * 0.45)),
-          count: 1,
-          severity: 'critical',
-          author: null,
-        });
-      }
-      if (ackBy) {
-        const ackAt = startMs + Math.round((endMs - startMs) * 0.55);
-        changes.push({
-          kind: 'acknowledged',
-          at: iso(ackAt),
-          last_at: iso(ackAt),
-          count: 1,
-          severity: finalSeverity,
-          author: ackBy,
-        });
-      }
-      changes.push({
-        kind: quietClose ? 'quiet' : 'resolved',
-        at: iso(endMs),
-        last_at: iso(endMs),
-        count: 1,
-        severity: finalSeverity,
-        author: null,
-      });
-
-      pushIncident(
-        {
-          source: habit.source,
-          status: 'resolved',
-          nature: habit.nature,
-          severity: finalSeverity,
-          title: habit.title,
-          summary: habit.summary,
-          service: habit.service,
-          labels: habit.labels,
-          links: habit.links,
-          about: habit.about,
-          count: repeats,
-          episode,
-          recurring_since: iso(recurringSince),
-          first_seen: iso(startMs),
-          last_seen: iso(lastSeenMs),
-          resolved_at: iso(endMs),
-          returned_as: returnedSoon ? habit.severity : null,
-          acknowledged_by: ackBy,
-        },
-        changes,
-      );
-      previousEnd = endMs;
-    }
-  }
-
-  // --- 2. Notices across updates, backups, renewals, Watchtower, PBS, Proxmox ---
-  const noticeTemplates = [
-    {
-      source: 'watchtower',
-      service: 'app-1',
-      nature: 'update',
-      severity: 'info',
-      title: 'Updated traefik on edge-1',
-      summary: 'traefik 3.9.0 -> 3.9.1',
-      about: [{ kind: 'image', value: 'traefik' }, { kind: 'server', value: 'edge-1' }],
-      labels: { image: 'traefik', from: '3.9.0', to: '3.9.1' },
-      links: [],
-    },
-    {
-      source: 'watchtower',
-      service: 'app-2',
-      nature: 'update',
-      severity: 'info',
-      title: 'Updated grafana on app-2',
-      summary: 'grafana 13.1.3 -> 13.1.4',
-      about: [{ kind: 'image', value: 'grafana' }, { kind: 'server', value: 'app-2' }],
-      labels: { image: 'grafana', from: '13.1.3', to: '13.1.4' },
-      links: [],
-    },
-    {
-      source: 'watchtower',
-      service: 'app-3',
-      nature: 'update',
-      severity: 'info',
-      title: 'Updated caddy on app-3',
-      summary: 'caddy 2.11.0 -> 2.11.2',
-      about: [{ kind: 'image', value: 'caddy' }, { kind: 'server', value: 'app-3' }],
-      labels: { image: 'caddy', from: '2.11.0', to: '2.11.2' },
-      links: [],
-    },
-    {
-      source: 'watchtower',
-      service: 'app-1',
-      nature: 'update',
-      severity: 'info',
-      title: 'Updated acme/shop on app-1',
-      summary: 'acme/shop 4.17.1 -> 4.17.2',
-      about: [{ kind: 'image', value: 'acme/shop' }, { kind: 'repository', value: 'acme/shop' }, { kind: 'server', value: 'app-1' }],
-      labels: { image: 'acme/shop', from: '4.17.1', to: '4.17.2' },
-      links: [],
-    },
-    {
-      source: 'cron',
-      service: 'backup-media',
-      nature: 'task',
-      severity: 'info',
-      title: 'backup-media is done',
-      summary: '318 GB checked, 2.1 GB uploaded',
-      about: [{ kind: 'server', value: 'backup-1' }],
-      labels: { job: 'backup-media' },
-      links: [],
-    },
-    {
-      source: 'healthchecks',
-      service: 'backup-1',
-      nature: 'task',
-      severity: 'info',
-      title: 'The backup of db-1 can be restored',
-      summary: 'Restore drill completed on backup-1: 42 GB in 12 minutes',
-      about: [{ kind: 'server', value: 'db-1' }, { kind: 'server', value: 'backup-1' }],
-      labels: { check: 'restore-drill' },
-      links: [],
-    },
-    {
-      source: 'pbs',
-      service: 'pbs-1',
-      nature: 'task',
-      severity: 'info',
-      title: 'PBS garbage collection finished',
-      summary: 'datastore-fra: freed 41.6 GiB in 6 minutes',
-      about: [{ kind: 'server', value: 'pbs-1' }],
-      labels: { datastore: 'datastore-fra', job: 'gc' },
-      links: [{ title: 'Proxmox Backup Server', url: 'https://pbs.example.com/#pbsGC' }],
-    },
-    {
-      source: 'proxmox',
-      service: 'pve-1',
-      nature: 'update',
-      severity: 'info',
-      title: 'Package updates available on pve-1',
-      summary: '7 packages waiting, including pve-qemu-kvm 10.1.4',
-      about: [{ kind: 'server', value: 'pve-1' }],
-      labels: { node: 'pve-1', updates: '7' },
-      links: [{ title: 'Updates', url: 'https://pve.example.com/#v1:0:=node%2Fpve-1:4:=apt' }],
-    },
-    {
-      source: 'tls',
-      service: 'shop',
-      nature: 'task',
-      severity: 'info',
-      title: 'Certificate renewed for shop.example.com',
-      summary: 'Renewed automatically 29 days before expiry (valid for 90 days)',
-      about: [{ kind: 'site', value: 'shop.example.com' }, { kind: 'server', value: 'edge-1' }],
-      labels: { domain: 'shop.example.com', issuer: 'Let\'s Encrypt' },
-      links: [{ title: 'Certificate', url: 'https://tls.example.com/certs/shop.example.com' }],
-    },
-    {
-      source: 'diun',
-      service: 'db-1',
-      nature: 'update',
-      severity: 'info',
-      title: 'postgres 18.3 was scanned',
-      summary: 'Running latest patch on db-1',
-      about: [{ kind: 'image', value: 'postgres' }, { kind: 'server', value: 'db-1' }],
-      labels: { image: 'postgres' },
-      links: [],
-    },
-    {
-      source: 'github',
-      service: 'acme/shop',
-      nature: 'task',
-      severity: 'info',
-      title: 'Release v4.17.2 deployed',
-      summary: 'Production workflow passed in 4m 18s',
-      about: [{ kind: 'repository', value: 'acme/shop' }, { kind: 'image', value: 'acme/shop' }],
-      labels: { workflow: 'release', tag: 'v4.17.2' },
-      links: [{ title: 'Release', url: 'https://github.example.com/acme/shop/releases/tag/v4.17.2' }],
-    },
-  ];
-
-  for (let i = 0; i < 46; i += 1) {
-    const tpl = noticeTemplates[i % noticeTemplates.length];
-    const atMs = nowMs - Math.round(((i + rng.next() * 0.8) / 46) * 40 * DAY) - rng.int(15, 90) * MINUTE;
-    pushIncident(
-      {
-        ...tpl,
-        status: 'notice',
-        count: 1,
-        first_seen: iso(atMs),
-        last_seen: iso(atMs),
-      },
-      [{ kind: 'opened', at: iso(atMs), last_at: iso(atMs), count: 1, severity: tpl.severity, author: null }],
-    );
-  }
-
-  // --- 3. Open alerts right now (10 rich alerts covering key workflows & all newer sources) ---
+  // --- 1. Open alerts right now, and the new versions that wait ---
+  // They go first: the address of each one is the same every day.
   const openSpecs = [
     {
       source: 'gatus',
@@ -779,16 +538,16 @@ function buildDataset({ nowMs, seed }) {
       service: 'acme/shop',
       nature: 'vulnerability',
       severity: 'critical',
-      title: 'acme/shop 4.17.2 has CVE-2026-31337',
+      title: 'acme/shop 4.17.2 has CVE-2099-31337',
       summary: 'Critical vulnerability in openssl (fixed in 3.0.99). Found on app-1 and app-3.',
       about: [
         { kind: 'image', value: 'acme/shop' },
         { kind: 'repository', value: 'acme/shop' },
-        { kind: 'advisory', value: 'CVE-2026-31337' },
+        { kind: 'advisory', value: 'CVE-2099-31337' },
         { kind: 'server', value: 'app-1' },
       ],
-      labels: { image: 'acme/shop:4.17.2', cve: 'CVE-2026-31337', fixed_in: '3.0.99' },
-      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2026-31337' }],
+      labels: { image: 'acme/shop:4.17.2', cve: 'CVE-2099-31337', fixed_in: '3.0.99' },
+      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2099-31337' }],
       agoMin: 6 * 60 + rng.int(0, 90),
       count: 2,
     },
@@ -864,15 +623,15 @@ function buildDataset({ nowMs, seed }) {
       service: 'acme/images',
       nature: 'vulnerability',
       severity: 'warning',
-      title: 'acme/images 2.3.0 has CVE-2026-31337',
+      title: 'acme/images 2.3.0 has CVE-2099-31337',
       summary: 'Shared openssl flaw also affects acme/images. Fixed in openssl 3.0.99.',
       about: [
         { kind: 'image', value: 'acme/images' },
-        { kind: 'advisory', value: 'CVE-2026-31337' },
+        { kind: 'advisory', value: 'CVE-2099-31337' },
         { kind: 'server', value: 'app-3' },
       ],
-      labels: { image: 'acme/images:2.3.0', cve: 'CVE-2026-31337', fixed_in: '3.0.99' },
-      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2026-31337' }],
+      labels: { image: 'acme/images:2.3.0', cve: 'CVE-2099-31337', fixed_in: '3.0.99' },
+      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2099-31337' }],
       agoMin: 18 * 60,
       count: 1,
     },
@@ -881,11 +640,11 @@ function buildDataset({ nowMs, seed }) {
       service: 'nginx',
       nature: 'vulnerability',
       severity: 'warning',
-      title: 'nginx 1.31 has CVE-2026-0420',
+      title: 'nginx 1.31 has CVE-2099-0420',
       summary: 'Medium/warning flaw in HTTP/3 parsing. No upstream fix available yet.',
-      about: [{ kind: 'image', value: 'nginx' }, { kind: 'advisory', value: 'CVE-2026-0420' }, { kind: 'server', value: 'edge-1' }],
-      labels: { image: 'nginx:1.31', cve: 'CVE-2026-0420' },
-      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2026-0420' }],
+      about: [{ kind: 'image', value: 'nginx' }, { kind: 'advisory', value: 'CVE-2099-0420' }, { kind: 'server', value: 'edge-1' }],
+      labels: { image: 'nginx:1.31', cve: 'CVE-2099-0420' },
+      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2099-0420' }],
       agoMin: 3 * 24 * 60,
       count: 1,
     },
@@ -895,8 +654,8 @@ function buildDataset({ nowMs, seed }) {
       nature: 'vulnerability',
       severity: 'warning',
       title: 'Dependabot: image-tools below 5.2.1 in acme/shop',
-      summary: 'High memory consumption on crafted WebP files (CVE-2026-2210). Fixed in 5.2.1.',
-      about: [{ kind: 'repository', value: 'acme/shop' }, { kind: 'advisory', value: 'CVE-2026-2210' }],
+      summary: 'High memory consumption on crafted WebP files (CVE-2099-2210). Fixed in 5.2.1.',
+      about: [{ kind: 'repository', value: 'acme/shop' }, { kind: 'advisory', value: 'CVE-2099-2210' }],
       labels: { package: 'image-tools', fixed_in: '5.2.1' },
       links: [{ title: 'Dependabot alert', url: 'https://github.example.com/acme/shop/security/dependabot/42' }],
       agoMin: 26 * 60,
@@ -970,7 +729,8 @@ function buildDataset({ nowMs, seed }) {
     pushIncident(
       {
         source: spec.source,
-        status: 'open',
+        // A new version is only told: nobody says that it ended.
+        status: spec.source === 'diun' ? 'notice' : 'open',
         nature: spec.nature,
         severity: spec.severity,
         title: spec.title,
@@ -992,9 +752,254 @@ function buildDataset({ nowMs, seed }) {
     );
   }
 
-  // --- 4. Attacks from CrowdSec and fail2ban (30 days, RFC 5737 documentation IPs) ---
+  // --- 2. Historical recurring incidents across the last 88 days ---
+  for (const habit of HABITS) {
+    const totalTimes = Math.max(3, rng.jitter(habit.times, 0.18));
+    let previousEnd = null;
+    let episode = 0;
+    let recurringSince = null;
+    const step = (HISTORY_DAYS * DAY) / totalTimes;
+
+    for (let i = 0; i < totalTimes; i += 1) {
+      const startMs = Math.min(
+        nowMs - 2 * HOUR - rng.int(10, 90) * MINUTE,
+        nowMs - HISTORY_DAYS * DAY + Math.round(i * step + rng.next() * step * 0.72),
+      );
+      const durMs = Math.max(3 * MINUTE, rng.jitter(habit.minutes, 0.45) * MINUTE);
+      const endMs = Math.min(nowMs - 40 * MINUTE, startMs + durMs);
+      if (endMs <= startMs) continue;
+
+      const repeats = rng.int(1, Math.max(2, Math.round(durMs / (4 * MINUTE))));
+      const returnedSoon = previousEnd !== null && startMs - previousEnd < 24 * HOUR;
+      if (returnedSoon) {
+        episode += 1;
+      } else {
+        episode = 1;
+        recurringSince = startMs;
+      }
+      const escalated = rng.chance(0.14) && habit.severity === 'warning';
+      const finalSeverity = escalated ? 'critical' : habit.severity;
+      const acked = rng.chance(0.32) || finalSeverity === 'critical';
+      const ackBy = acked ? rng.pick(PEOPLE) : null;
+      const quietClose = !acked && rng.chance(0.1);
+      const repeatedMs = startMs + Math.round((endMs - startMs) * 0.85);
+      // Its end is the last thing that is heard of it, unless nobody says it.
+      const lastSeenMs = quietClose ? (repeats > 1 ? repeatedMs : startMs) : endMs;
+
+      const changes = [
+        { kind: 'opened', at: iso(startMs), last_at: iso(startMs), count: 1, severity: habit.severity, author: null },
+      ];
+      if (repeats > 1) {
+        changes.push({
+          kind: 'repeated',
+          at: iso(startMs + Math.round((endMs - startMs) * 0.2)),
+          last_at: iso(repeatedMs),
+          count: repeats - 1,
+          severity: habit.severity,
+          author: null,
+        });
+      }
+      if (escalated) {
+        changes.push({
+          kind: 'severity',
+          at: iso(startMs + Math.round((endMs - startMs) * 0.45)),
+          last_at: iso(startMs + Math.round((endMs - startMs) * 0.45)),
+          count: 1,
+          severity: 'critical',
+          author: null,
+        });
+      }
+      if (ackBy) {
+        const ackAt = startMs + Math.round((endMs - startMs) * 0.55);
+        changes.push({
+          kind: 'acknowledged',
+          at: iso(ackAt),
+          last_at: iso(ackAt),
+          count: 1,
+          severity: finalSeverity,
+          author: ackBy,
+        });
+      }
+      changes.push({
+        kind: quietClose ? 'quiet' : 'resolved',
+        at: iso(endMs),
+        last_at: iso(endMs),
+        count: 1,
+        severity: finalSeverity,
+        author: null,
+      });
+
+      pushIncident(
+        {
+          source: habit.source,
+          status: 'resolved',
+          nature: habit.nature,
+          severity: finalSeverity,
+          title: habit.title,
+          summary: habit.summary,
+          service: habit.service,
+          labels: habit.labels,
+          links: habit.links,
+          about: habit.about,
+          count: repeats,
+          episode,
+          recurring_since: iso(recurringSince),
+          first_seen: iso(startMs),
+          last_seen: iso(lastSeenMs),
+          resolved_at: iso(endMs),
+          acknowledged_by: ackBy,
+        },
+        changes,
+      );
+      previousEnd = endMs;
+    }
+  }
+
+  // --- 3. Notices across updates, backups, renewals, Watchtower, PBS, Proxmox ---
+  const noticeTemplates = [
+    {
+      source: 'watchtower',
+      service: 'edge-1',
+      nature: 'update',
+      severity: 'info',
+      title: 'Updated traefik on edge-1',
+      daysAgo: 3,
+      summary: 'traefik 3.9.0 -> 3.9.1',
+      about: [{ kind: 'image', value: 'traefik' }, { kind: 'server', value: 'edge-1' }],
+      labels: { image: 'traefik', from: '3.9.0', to: '3.9.1' },
+      links: [],
+    },
+    {
+      source: 'watchtower',
+      service: 'app-2',
+      nature: 'update',
+      severity: 'info',
+      title: 'Updated grafana on app-2',
+      daysAgo: 6,
+      summary: 'grafana 13.1.3 -> 13.1.4',
+      about: [{ kind: 'image', value: 'grafana' }, { kind: 'server', value: 'app-2' }],
+      labels: { image: 'grafana', from: '13.1.3', to: '13.1.4' },
+      links: [],
+    },
+    {
+      source: 'watchtower',
+      service: 'app-3',
+      nature: 'update',
+      severity: 'info',
+      title: 'Updated caddy on app-3',
+      daysAgo: 11,
+      summary: 'caddy 2.11.0 -> 2.11.2',
+      about: [{ kind: 'image', value: 'caddy' }, { kind: 'server', value: 'app-3' }],
+      labels: { image: 'caddy', from: '2.11.0', to: '2.11.2' },
+      links: [],
+    },
+    {
+      source: 'watchtower',
+      service: 'app-1',
+      nature: 'update',
+      severity: 'info',
+      title: 'Updated acme/shop on app-1',
+      daysAgo: 8,
+      summary: 'acme/shop 4.17.1 -> 4.17.2',
+      about: [{ kind: 'image', value: 'acme/shop' }, { kind: 'repository', value: 'acme/shop' }, { kind: 'server', value: 'app-1' }],
+      labels: { image: 'acme/shop', from: '4.17.1', to: '4.17.2' },
+      links: [],
+    },
+    {
+      source: 'cron',
+      service: 'backup-media',
+      nature: 'task',
+      severity: 'info',
+      title: 'backup-media is done',
+      summary: '318 GB checked, 2.1 GB uploaded',
+      about: [{ kind: 'server', value: 'backup-1' }],
+      labels: { job: 'backup-media' },
+      links: [],
+    },
+    {
+      source: 'healthchecks',
+      service: 'backup-1',
+      nature: 'task',
+      severity: 'info',
+      title: 'The backup of db-1 can be restored',
+      summary: 'Restore drill completed on backup-1: 42 GB in 12 minutes',
+      about: [{ kind: 'server', value: 'db-1' }, { kind: 'server', value: 'backup-1' }],
+      labels: { check: 'restore-drill' },
+      links: [],
+    },
+    {
+      source: 'pbs',
+      service: 'pbs-1',
+      nature: 'task',
+      severity: 'info',
+      title: 'PBS garbage collection finished',
+      summary: 'datastore-fra: freed 41.6 GiB in 6 minutes',
+      about: [{ kind: 'server', value: 'pbs-1' }],
+      labels: { datastore: 'datastore-fra', job: 'gc' },
+      links: [{ title: 'Proxmox Backup Server', url: 'https://pbs.example.com/#pbsGC' }],
+    },
+    {
+      source: 'proxmox',
+      service: 'pve-1',
+      nature: 'update',
+      severity: 'info',
+      title: 'Package updates available on pve-1',
+      summary: '7 packages waiting, including pve-qemu-kvm 10.1.4',
+      about: [{ kind: 'server', value: 'pve-1' }],
+      labels: { node: 'pve-1', updates: '7' },
+      links: [{ title: 'Updates', url: 'https://pve.example.com/#v1:0:=node%2Fpve-1:4:=apt' }],
+    },
+    {
+      source: 'tls',
+      service: 'shop',
+      nature: 'task',
+      severity: 'info',
+      title: 'Certificate renewed for shop.example.com',
+      daysAgo: 19,
+      summary: 'Renewed automatically 29 days before expiry (valid for 90 days)',
+      about: [{ kind: 'site', value: 'shop.example.com' }, { kind: 'server', value: 'edge-1' }],
+      labels: { domain: 'shop.example.com', issuer: 'Let\'s Encrypt' },
+      links: [{ title: 'Certificate', url: 'https://tls.example.com/certs/shop.example.com' }],
+    },
+    {
+      source: 'github',
+      service: 'acme/shop',
+      nature: 'task',
+      severity: 'info',
+      title: 'Release v4.17.2 deployed',
+      daysAgo: 8,
+      summary: 'Production workflow passed in 4m 18s',
+      about: [{ kind: 'repository', value: 'acme/shop' }, { kind: 'image', value: 'acme/shop' }],
+      labels: { workflow: 'release', tag: 'v4.17.2' },
+      links: [{ title: 'Release', url: 'https://github.example.com/acme/shop/releases/tag/v4.17.2' }],
+    },
+  ];
+
+  const pushNotice = ({ daysAgo: _daysAgo, ...tpl }, atMs) => {
+    pushIncident(
+      {
+        ...tpl,
+        status: 'notice',
+        count: 1,
+        first_seen: iso(atMs),
+        last_seen: iso(atMs),
+      },
+      [{ kind: 'opened', at: iso(atMs), last_at: iso(atMs), count: 1, severity: tpl.severity, author: null }],
+    );
+  };
+  // Some happen once, and the rest every few days.
+  const regular = noticeTemplates.filter((tpl) => tpl.daysAgo === undefined);
+  for (const tpl of noticeTemplates) {
+    if (tpl.daysAgo !== undefined) pushNotice(tpl, nowMs - tpl.daysAgo * DAY - rng.int(15, 300) * MINUTE);
+  }
+  for (let i = 0; i < 40; i += 1) {
+    pushNotice(regular[i % regular.length], nowMs - Math.round((i + rng.next() * 0.8) * DAY) - rng.int(15, 90) * MINUTE);
+  }
+
+  // --- 4. Attacks from CrowdSec and fail2ban (30 days) ---
+  // All the addresses are of ranges that nobody can have: RFC 5737 and RFC 2544.
   const attacks = [];
-  const docPrefixes = ['192.0.2', '198.51.100', '203.0.113'];
+  const docPrefixes = ['192.0.2', '203.0.113'];
   const regularPool = Array.from({ length: 14 }, (_, i) => {
     const net = NETWORKS[i % NETWORKS.length];
     const city = net.cities[i % net.cities.length];
@@ -1006,7 +1011,6 @@ function buildDataset({ nowMs, seed }) {
       at: city,
       bothTools: i < 4,
       severalServers: i >= 2 && i < 6,
-      regular: true,
     };
   });
   // Neighbor cluster inside 198.51.100.0/24 so the "neighbors" finding always fires.
@@ -1022,8 +1026,7 @@ function buildDataset({ nowMs, seed }) {
   }));
 
   const attackCount = 560 + rng.int(0, 90);
-  const blockState = new Map();
-  let nextAttackId = 1;
+  const places = new Map();
   for (let i = 0; i < attackCount; i += 1) {
     // Bias more attacks toward recent days so 24h view looks active.
     const u = rng.next();
@@ -1037,9 +1040,9 @@ function buildDataset({ nowMs, seed }) {
     else {
       const net = rng.pick(NETWORKS);
       const city = rng.pick(net.cities);
-      const prefix = rng.pick(docPrefixes);
+      // Each network has its own ranges, so an address is always from the same place.
       actor = {
-        address: `${prefix}.${rng.int(1, 175)}`,
+        address: `198.18.${NETWORKS.indexOf(net) * 25 + rng.int(0, 24)}.${rng.int(1, 254)}`,
         country: net.code,
         network: net.name,
         at: city,
@@ -1054,92 +1057,38 @@ function buildDataset({ nowMs, seed }) {
     const rule = tool === 'fail2ban'
       ? (rng.chance(0.65) ? 'sshd' : 'traefik-auth')
       : rng.pick(RULES);
-    const outcome = rule === SIMULATED_RULE
-      ? 'simulated'
-      : (rng.chance(0.08) ? 'allowed' : 'blocked');
-    const target = rng.pick(TARGETS);
-    const events = rng.int(3, 68);
-    const server = actor.severalServers ? rng.pick(['edge-1', 'edge-2', 'app-1']) : 'edge-1';
-    const blockedHours = outcome === 'blocked' ? (rng.chance(0.18) ? 72 : 24) : 0;
+    const isBan = tool === 'fail2ban';
+    const outcome = rule === SIMULATED_RULE ? 'simulated' : !isBan && rng.chance(0.08) ? 'allowed' : 'blocked';
+    const server = rng.pick(actor.severalServers ? ['edge-1', 'edge-2', 'app-1'] : ['edge-1', 'edge-1', 'edge-2']);
+    const isSsh = rule === 'ssh-bf' || rule === 'sshd';
+    const target = isSsh ? `ssh on ${server}` : isBan ? server : rng.pick(TARGETS);
+    const place = places.get(actor.address) ?? { country: actor.country, network: actor.network, coord: actor.at };
+    places.set(actor.address, place);
 
     attacks.push({
-      id: nextAttackId++,
       at: iso(atMs),
       atMs,
-      title: `${rule} from ${actor.address}`,
       tool,
       address: actor.address,
-      country: actor.country,
-      network: actor.network,
-      coord: actor.at,
+      ...place,
       rule,
       target,
       outcome,
-      events,
+      events: rng.int(3, 68),
       server,
+      // How long it is blocked for. Nothing is for good.
+      hours: isBan && rng.chance(0.06) ? null : rng.chance(0.2) ? 24 : 4,
     });
-
-    if (outcome === 'blocked') {
-      const untilMs = atMs + blockedHours * HOUR;
-      const prev = blockState.get(actor.address);
-      const servers = prev ? [...new Set([...prev.servers, server])] : [server];
-      if (!prev || untilMs > prev.untilMs) {
-        blockState.set(actor.address, {
-          untilMs,
-          servers,
-          partial: prev ? prev.partial : tool === 'fail2ban',
-          forGood: Boolean(actor.regular && rng.chance(0.12)),
-        });
-      } else {
-        prev.servers = servers;
-      }
-    }
   }
   attacks.sort((a, b) => b.atMs - a.atMs);
 
-  // Also add a few CrowdSec/fail2ban incidents so Overview tallies show every single source kind!
-  const latestCrowdsec = attacks.find((a) => a.tool === 'crowdsec');
-  const latestFail2ban = attacks.find((a) => a.tool === 'fail2ban');
-  if (latestCrowdsec) {
-    pushIncident(
-      {
-        source: 'crowdsec',
-        status: 'notice',
-        nature: 'security',
-        severity: 'warning',
-        title: `Blocked ${latestCrowdsec.address} (${latestCrowdsec.rule})`,
-        summary: `CrowdSec blocked ${latestCrowdsec.address} on ${latestCrowdsec.target} for 24h.`,
-        service: latestCrowdsec.target,
-        labels: { ip: latestCrowdsec.address, rule: latestCrowdsec.rule, country: latestCrowdsec.country },
-        links: [],
-        about: [{ kind: 'address', value: latestCrowdsec.address }, { kind: 'site', value: latestCrowdsec.target }],
-        count: latestCrowdsec.events,
-        first_seen: latestCrowdsec.at,
-        last_seen: latestCrowdsec.at,
-      },
-      [{ kind: 'opened', at: latestCrowdsec.at, last_at: latestCrowdsec.at, count: 1, severity: 'warning', author: null }],
-    );
+  // fail2ban does not know where an address is from: only CrowdSec says it. The page makes an
+  // alert of each one, so they have the numbers that come after the others.
+  const located = new Set(attacks.filter((a) => a.tool === 'crowdsec').map((a) => a.address));
+  for (const attack of attacks) {
+    if (!located.has(attack.address)) Object.assign(attack, { country: null, network: null, coord: null });
   }
-  if (latestFail2ban) {
-    pushIncident(
-      {
-        source: 'fail2ban',
-        status: 'notice',
-        nature: 'security',
-        severity: 'info',
-        title: `Banned ${latestFail2ban.address} (${latestFail2ban.rule})`,
-        summary: `fail2ban banned ${latestFail2ban.address} after ${latestFail2ban.events} failed attempts.`,
-        service: latestFail2ban.server,
-        labels: { ip: latestFail2ban.address, jail: latestFail2ban.rule, country: latestFail2ban.country },
-        links: [],
-        about: [{ kind: 'address', value: latestFail2ban.address }, { kind: 'server', value: latestFail2ban.server }],
-        count: latestFail2ban.events,
-        first_seen: latestFail2ban.at,
-        last_seen: latestFail2ban.at,
-      },
-      [{ kind: 'opened', at: latestFail2ban.at, last_at: latestFail2ban.at, count: 1, severity: 'info', author: null }],
-    );
-  }
+  for (const attack of attacks.toReversed()) attack.id = nextId++;
 
   // --- 5. Websites uptime series synced with actual website incidents ---
   const buildWebsiteRange = (days) => {
@@ -1340,7 +1289,6 @@ function buildDataset({ nowMs, seed }) {
       checked_at: iso(nowMs - 45_000),
       problems: [
         { kind: 'silent_server', name: 'app-2', since: iso(nowMs - 5 * HOUR) },
-        { kind: 'untold', rule: SIMULATED_RULE, alerts: 18 },
       ],
       reading: {
         version: 'v1.8.3-demo',
@@ -1355,7 +1303,7 @@ function buildDataset({ nowMs, seed }) {
           name,
           watching: Math.max(0, 9 - idx),
           alerts: 240 >> idx,
-          told: name === SIMULATED_RULE ? 0 : Math.max(1, Math.round((240 >> idx) * 0.9)),
+          told: attacks.filter((a) => a.rule === name).length,
         })),
         blocks: [
           { origin: 'CAPI', count: 14_893 + rng.int(-300, 400) },
@@ -1378,7 +1326,9 @@ function buildDataset({ nowMs, seed }) {
   const sources = SOURCES.map((s) => {
     const latest = incidents
       .filter((inc) => inc.source === s.name)
-      .reduce((max, inc) => Math.max(max, Date.parse(inc.last_seen)), 0);
+      .map((inc) => Date.parse(inc.last_seen))
+      .concat(attacks.filter((a) => a.tool === s.kind).map((a) => a.atMs))
+      .reduce((max, at) => Math.max(max, at), 0);
     return {
       name: s.name,
       kind: s.kind,
@@ -1400,12 +1350,6 @@ function buildDataset({ nowMs, seed }) {
     changesById,
     copiesById,
     attacks: attacks.map(({ atMs: _atMs, ...rest }) => rest),
-    blocks: Object.fromEntries(
-      [...blockState.entries()].map(([address, info]) => [
-        address,
-        { until: iso(info.untilMs), servers: info.servers, partial: info.partial, forGood: info.forGood },
-      ]),
-    ),
     websitesByDays: {
       1: buildWebsiteRange(1),
       7: buildWebsiteRange(7),

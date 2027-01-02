@@ -15,7 +15,7 @@
     "demo:data": "node scripts/demo/generate.mjs",
     "demo:build": "node scripts/demo/build.mjs",
     "demo:serve": "wrangler dev -c wrangler.demo.jsonc --port 4392",
-    "demo:deploy": "node scripts/demo/build.mjs && wrangler deploy -c wrangler.demo.jsonc"
+    "demo:deploy": "node scripts/demo/build.mjs --rebuild && wrangler deploy -c wrangler.demo.jsonc"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",

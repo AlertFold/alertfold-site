@@ -16,9 +16,10 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { check } from './check.mjs';
 import { buildDataset } from './generate.mjs';
 
-const SHIM_PATH = fileURLToPath(new URL('./demo-shim.js', import.meta.url));
+const SCRIPTS = ['demo-shim.js', 'demo-playground.js'];
 const EXPECTED_SOURCE_KINDS = [
   'events', 'alertmanager', 'gatus', 'diun', 'watchtower', 'trivy',
   'crowdsec', 'fail2ban', 'beszel', 'healthchecks', 'uptimekuma',
@@ -79,7 +80,7 @@ function removeGzipFiles(dir) {
   }
 }
 
-function main() {
+async function main() {
   const { alertfold, out, rebuild, nowMs, seed } = parseArgs(process.argv.slice(2));
   const webDir = path.join(alertfold, 'web');
   const builtPagesDir = path.join(alertfold, 'crates', 'alertfold-server', 'pages');
@@ -95,10 +96,8 @@ function main() {
       '/usr/local/bin/bun',
       '/opt/homebrew/bin/bun',
     ]);
-    if (!existsSync(path.join(webDir, 'node_modules'))) {
-      console.log(`Installing web dependencies in ${webDir}...`);
-      execFileSync(bun, ['install', '--frozen-lockfile'], { cwd: webDir, stdio: 'inherit' });
-    }
+    console.log(`Installing web dependencies in ${webDir}...`);
+    execFileSync(bun, ['install', '--frozen-lockfile'], { cwd: webDir, stdio: 'inherit' });
     console.log(`Building Alertfold web UI in ${webDir}...`);
     execFileSync(bun, ['run', 'build'], { cwd: webDir, stdio: 'inherit' });
   } else {
@@ -110,7 +109,7 @@ function main() {
   cpSync(builtPagesDir, out, { recursive: true });
   removeGzipFiles(out);
 
-  // Inject the demo shim before the app module script so window.fetch is patched first.
+  // Modules run in order, so window.fetch is patched before the app starts.
   const indexPath = path.join(out, 'index.html');
   const html = readFileSync(indexPath, 'utf8');
   if (!html.includes('<script type="module"')) {
@@ -118,14 +117,15 @@ function main() {
   }
   const patched = html.replace(
     '<script type="module"',
-    '<script src="/demo-shim.js"></script>\n    <script type="module"',
+    '<script type="module" src="/demo-shim.js"></script>\n    <script type="module"',
   );
   writeFileSync(indexPath, patched);
 
   copyFileSync(themeJs, path.join(out, 'theme.js'));
-  copyFileSync(SHIM_PATH, path.join(out, 'demo-shim.js'));
+  for (const name of SCRIPTS) copyFileSync(fileURLToPath(new URL(name, import.meta.url)), path.join(out, name));
   writeFileSync(path.join(out, '_headers'), DEMO_HEADERS);
-  writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+  // They have to read the pages to see that X-Robots-Tag keeps them out of the results.
+  writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow:\n');
 
   const dataset = buildDataset({ nowMs, seed });
   validateDataset(dataset);
@@ -134,9 +134,11 @@ function main() {
   writeFileSync(dataPath, json);
 
   // Verify required output files.
-  for (const required of ['index.html', 'demo-shim.js', 'demo-data.json', 'theme.js', '_headers', 'robots.txt']) {
+  for (const required of ['index.html', ...SCRIPTS, 'demo-data.json', 'theme.js', '_headers', 'robots.txt']) {
     if (!existsSync(path.join(out, required))) throw new Error(`Missing demo output file: ${required}`);
   }
+
+  await check({ data: json, webDir });
 
   const openCount = dataset.incidents.filter((i) => i.status === 'open').length;
   const kb = (Buffer.byteLength(json, 'utf8') / 1024).toFixed(1);
@@ -150,7 +152,8 @@ function validateDataset(dataset) {
   for (const kind of EXPECTED_SOURCE_KINDS) {
     if (!presentKinds.has(kind)) throw new Error(`Demo dataset is missing source kind: ${kind}`);
     const names = new Set(dataset.sources.filter((s) => s.kind === kind).map((s) => s.name));
-    if (!dataset.incidents.some((inc) => names.has(inc.source))) {
+    // Those of CrowdSec and fail2ban are made from the attacks.
+    if (!dataset.incidents.some((inc) => names.has(inc.source)) && !dataset.attacks.some((a) => a.tool === kind)) {
       throw new Error(`Demo dataset has no incidents for source kind: ${kind}`);
     }
   }
@@ -166,4 +169,4 @@ function validateDataset(dataset) {
   if (!dataset.attacks.length) throw new Error('Demo dataset has no attacks');
 }
 
-main();
+await main();
