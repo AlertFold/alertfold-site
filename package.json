@@ -11,7 +11,11 @@
     "preview": "astro preview",
     "deploy": "node scripts/ready.mjs && pnpm build && wrangler deploy",
     "serve": "pnpm build && wrangler dev --port 4391",
-    "docs:sync": "node scripts/docs.mjs"
+    "docs:sync": "node scripts/docs.mjs",
+    "demo:data": "node scripts/demo/generate.mjs",
+    "demo:build": "node scripts/demo/build.mjs",
+    "demo:serve": "wrangler dev -c wrangler.demo.jsonc --port 4392",
+    "demo:deploy": "node scripts/demo/build.mjs && wrangler deploy -c wrangler.demo.jsonc"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
