@@ -46,6 +46,10 @@
             sourceKinds: sourceKinds,
             nowMs: Date.parse(raw.generated_at) || Date.now(),
           };
+        })
+        .catch(function (err) {
+          statePromise = null;
+          throw err;
         });
     }
     return statePromise;
@@ -623,7 +627,7 @@
           last: r.at,
           blocked_until: active ? blk.until : null,
           blocked_for_good: Boolean(active && blk.forGood),
-          blocked_on: active && blk.servers.length < 3 ? blk.servers : [],
+          blocked_on: active && blk.partial ? blk.servers : [],
           blocked_somewhere: false,
           block_unknown: false,
         };
@@ -690,6 +694,19 @@
     var both = attackers.filter(function (a) { return a.tools.length >= 2; }).map(function (a) { return a.address; });
     if (both.length > 0) findings.push({ kind: 'both', addresses: both });
 
+    var serversByIp = new Map();
+    rows.forEach(function (r) {
+      if (!r.server) return;
+      var set = serversByIp.get(r.address) || new Set();
+      set.add(r.server);
+      serversByIp.set(r.address, set);
+    });
+    var multiServer = [];
+    serversByIp.forEach(function (set, ip) {
+      if (set.size >= 2) multiServer.push(ip);
+    });
+    if (multiServer.length > 0) findings.push({ kind: 'several_servers', addresses: multiServer });
+
     var simByRule = new Map();
     rows.forEach(function (r) {
       var item = simByRule.get(r.rule) || { sim: 0, other: 0, addrs: new Set() };
@@ -736,8 +753,11 @@
     rows.forEach(function (r) { addCount(counts, r.outcome); });
     var attackers = buildAttackers(state, rows);
     var blockedNow = attackers.filter(function (a) { return a.blocked_until; }).length;
+    var lightsHours = Math.min(24, filtered.days * 24);
+    var lightsSinceMs = state.nowMs - lightsHours * 3600_000;
     var lightsMap = new Map();
     rows.forEach(function (r) {
+      if (Date.parse(r.at) < lightsSinceMs) return;
       var key = r.coord ? r.coord[0] + ',' + r.coord[1] : r.country || '';
       var entry = lightsMap.get(key);
       if (!entry) {
@@ -763,7 +783,7 @@
       countries: rankShares(rows, function (r) { return r.country; }),
       networks: rankShares(rows, function (r) { return r.network; }),
       lights: {
-        hours: Math.min(24, filtered.days * 24),
+        hours: lightsHours,
         places: Array.from(lightsMap.values()).sort(function (a, b) { return b.attacks - a.attacks; }),
       },
       attackers: attackers.slice(0, limit),
@@ -832,6 +852,15 @@
       .replace(/"/g, '&quot;');
   }
 
+  function safeHttpUrl(url) {
+    var trimmed = String(url || '').trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : '#';
+  }
+
+  function escapeJsonString(text) {
+    return JSON.stringify(String(text)).slice(1, -1);
+  }
+
   function lookupVar(values, expr) {
     var parts = expr.trim().split('.');
     var cur = values;
@@ -849,7 +878,7 @@
         .map(function (link, idx) {
           return inner
             .replace(/\{% if not loop\.first %\}([\s\S]*?)\{% endif %\}/g, idx > 0 ? '$1' : '')
-            .replace(/\{\{\s*link\.url\s*\}\}/g, escapeHtml(link.url))
+            .replace(/\{\{\s*link\.url\s*\}\}/g, escapeHtml(safeHttpUrl(link.url)))
             .replace(/\{\{\s*link\.title\s*\}\}/g, escapeHtml(link.title));
         })
         .join('');
@@ -863,34 +892,86 @@
         })
         .join('');
     });
-    out = out.replace(/\{% if ([\w.]+) %\}([\s\S]*?)\{% endif %\}/g, function (_, name, inner) {
+    out = out.replace(/\{% if (not )?([\w.]+) %\}([\s\S]*?)\{% endif %\}/g, function (_, negated, name, inner) {
       var val = lookupVar(values, name);
-      if (Array.isArray(val) ? val.length > 0 : Boolean(val)) return inner;
-      return '';
+      var truthy = Array.isArray(val) ? val.length > 0 : Boolean(val);
+      return (negated ? !truthy : truthy) ? inner : '';
     });
     out = out.replace(/\{\{\s*([\w.]+)\s*\}\}/g, function (_, expr) {
       var val = lookupVar(values, expr);
-      if (isJson) return String(val).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      if (isJson) return escapeJsonString(Array.isArray(val) || typeof val === 'object' ? JSON.stringify(val) : val);
       return escapeHtml(Array.isArray(val) || typeof val === 'object' ? JSON.stringify(val) : val);
     });
     return out;
   }
 
-  function handlePreview(state, body) {
-    var dest = state.raw.destinations.find(function (d) { return d.name === body.destination; }) || state.raw.destinations[0];
-    var inc = body.incident !== null && body.incident !== undefined ? state.byId.get(body.incident) : null;
-    var base = inc || {
-      id: 42,
+  var EXAMPLES = {
+    outage: {
       source: 'gatus',
-      status: body.status || 'open',
-      nature: body.nature || 'outage',
-      severity: body.severity || 'critical',
+      service: 'shop',
       title: 'The checkout is down',
       summary: 'shop.example.com/checkout answered 503 to the last 4 checks',
-      service: 'shop',
       labels: { endpoint: 'checkout', status: '503' },
       links: [{ title: 'Status page', url: 'https://status.example.com/shop' }],
       about: [{ kind: 'site', value: 'shop.example.com' }, { kind: 'server', value: 'app-1' }],
+    },
+    degradation: {
+      source: 'prometheus',
+      service: 'db-1',
+      title: 'Disk space is low on db-1',
+      summary: '/var/lib/postgresql is at 89% (14.2 GB free)',
+      labels: { instance: 'db-1:9100', mount: '/var/lib/postgresql' },
+      links: [{ title: 'Disk metrics', url: 'https://metrics.example.com/d/disk-db-1' }],
+      about: [{ kind: 'server', value: 'db-1' }],
+    },
+    security: {
+      source: 'crowdsec',
+      service: 'edge-1',
+      title: 'Many failed logins on edge-1',
+      summary: '212 failed SSH attempts in 10 minutes from 9 addresses',
+      labels: { unit: 'sshd', user: 'root' },
+      links: [],
+      about: [{ kind: 'server', value: 'edge-1' }],
+    },
+    vulnerability: {
+      source: 'trivy',
+      service: 'acme/shop',
+      title: 'acme/shop 4.17.2 has CVE-2026-31337',
+      summary: 'Vulnerability in openssl (fixed in 3.0.99)',
+      labels: { image: 'acme/shop:4.17.2', cve: 'CVE-2026-31337', fixed_in: '3.0.99' },
+      links: [{ title: 'Advisory', url: 'https://advisories.example.com/CVE-2026-31337' }],
+      about: [{ kind: 'image', value: 'acme/shop' }, { kind: 'advisory', value: 'CVE-2026-31337' }],
+    },
+    update: {
+      source: 'diun',
+      service: 'app-1',
+      title: 'acme/shop 4.18.0 is available',
+      summary: 'app-1 currently runs 4.17.2',
+      labels: { image: 'acme/shop', current: '4.17.2', latest: '4.18.0' },
+      links: [{ title: 'Release notes', url: 'https://github.example.com/acme/shop/releases/tag/v4.18.0' }],
+      about: [{ kind: 'image', value: 'acme/shop' }, { kind: 'server', value: 'app-1' }],
+    },
+    task: {
+      source: 'tls',
+      service: 'wiki',
+      title: 'Certificate for wiki.example.com expires in 9 days',
+      summary: 'Last automatic renewal failed: DNS-01 TXT record timed out',
+      labels: { domain: 'wiki.example.com', days_left: '9' },
+      links: [{ title: 'Certificate details', url: 'https://tls.example.com/certs/wiki.example.com' }],
+      about: [{ kind: 'site', value: 'wiki.example.com' }, { kind: 'server', value: 'edge-1' }],
+    },
+  };
+
+  function handlePreview(state, body) {
+    var dest = state.raw.destinations.find(function (d) { return d.name === body.destination; }) || state.raw.destinations[0];
+    var inc = body.incident !== null && body.incident !== undefined ? state.byId.get(body.incident) : null;
+    var exampleNature = body.nature && EXAMPLES[body.nature] ? body.nature : 'outage';
+    var example = EXAMPLES[exampleNature];
+    var base = inc || Object.assign({
+      id: 42,
+      status: body.status || 'open',
+      nature: exampleNature,
+      severity: body.severity || 'critical',
       count: 4,
       episode: 1,
       recurring_since: state.raw.generated_at,
@@ -900,7 +981,7 @@
       returned_as: null,
       acknowledged_by: null,
       silenced: null,
-    };
+    }, example);
     var overrides = body.values || {};
     var status = inc ? inc.status : body.status || base.status;
     var severity = inc ? inc.severity : body.severity || base.severity;
@@ -964,14 +1045,32 @@
     };
   }
 
-  function handleRequest(method, url, init) {
+  function readJsonBody(input, init) {
+    var raw = init && init.body !== undefined
+      ? Promise.resolve(String(init.body))
+      : input instanceof Request
+        ? input.clone().text()
+        : Promise.resolve('');
+    return raw.then(function (text) {
+      if (!text) return {};
+      return JSON.parse(text);
+    });
+  }
+
+  function handleRequest(method, url, input, init) {
     return loadState().then(function (state) {
       var p = url.pathname;
       var q = url.searchParams;
 
       if (p === '/playground/preview' && method === 'POST') {
-        var previewBody = init && init.body ? JSON.parse(String(init.body)) : {};
-        return jsonResponse(handlePreview(state, previewBody));
+        return readJsonBody(input, init).then(
+          function (previewBody) {
+            return jsonResponse(handlePreview(state, previewBody));
+          },
+          function () {
+            return textResponse('Invalid JSON', 400);
+          },
+        );
       }
       if (p === '/playground/send' && method === 'POST') {
         return textResponse('This is a static demo: nothing is sent.', 403);
@@ -989,16 +1088,22 @@
       if (p === '/api/v1/crowdsec/health') return jsonResponse(state.raw.crowdsecHealth);
 
       if (p === '/api/v1/incidents' && method === 'POST') {
-        var bulk = init && init.body ? JSON.parse(String(init.body)) : { ids: [], act: {} };
-        var updated = 0;
-        (bulk.ids || []).forEach(function (id) {
-          var inc = state.byId.get(id);
-          if (inc && inc.status === 'open') {
-            applyAction(state, inc, bulk.act || {});
-            updated += 1;
-          }
-        });
-        return jsonResponse(updated);
+        return readJsonBody(input, init).then(
+          function (bulk) {
+            var updated = 0;
+            (bulk.ids || []).forEach(function (id) {
+              var inc = state.byId.get(id);
+              if (inc && inc.status === 'open') {
+                applyAction(state, inc, bulk.act || {});
+                updated += 1;
+              }
+            });
+            return jsonResponse(updated);
+          },
+          function () {
+            return textResponse('Invalid JSON', 400);
+          },
+        );
       }
 
       if (p === '/api/v1/incidents') {
@@ -1022,9 +1127,15 @@
         var actionId = Number(actionMatch[1]);
         var actionInc = state.byId.get(actionId);
         if (!actionInc) return textResponse('Not found', 404);
-        var actBody = init && init.body ? JSON.parse(String(init.body)) : {};
-        applyAction(state, actionInc, actBody);
-        return jsonResponse(incidentPage(state, actionId));
+        return readJsonBody(input, init).then(
+          function (actBody) {
+            applyAction(state, actionInc, actBody);
+            return jsonResponse(incidentPage(state, actionId));
+          },
+          function () {
+            return textResponse('Invalid JSON', 400);
+          },
+        );
       }
 
       var incMatch = /^\/api\/v1\/incidents\/(\d+)$/.exec(p);
@@ -1056,7 +1167,7 @@
       (url.pathname.indexOf('/api/v1/') === 0 || url.pathname.indexOf('/playground/') === 0)
     ) {
       var method = (init && init.method) || (input instanceof Request ? input.method : 'GET');
-      return handleRequest(method.toUpperCase(), url, init);
+      return handleRequest(method.toUpperCase(), url, input, init);
     }
     return originalFetch(input, init);
   };

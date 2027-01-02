@@ -15,10 +15,18 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDataset } from './generate.mjs';
 
+const SHIM_PATH = fileURLToPath(new URL('./demo-shim.js', import.meta.url));
+const EXPECTED_SOURCE_KINDS = [
+  'events', 'alertmanager', 'gatus', 'diun', 'watchtower', 'trivy',
+  'crowdsec', 'fail2ban', 'beszel', 'healthchecks', 'uptimekuma',
+  'jobs', 'github', 'tls', 'proxmox', 'pbs',
+];
+
 const DEMO_HEADERS = `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -115,11 +123,12 @@ function main() {
   writeFileSync(indexPath, patched);
 
   copyFileSync(themeJs, path.join(out, 'theme.js'));
-  copyFileSync(path.resolve('scripts/demo/demo-shim.js'), path.join(out, 'demo-shim.js'));
+  copyFileSync(SHIM_PATH, path.join(out, 'demo-shim.js'));
   writeFileSync(path.join(out, '_headers'), DEMO_HEADERS);
   writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 
   const dataset = buildDataset({ nowMs, seed });
+  validateDataset(dataset);
   const dataPath = path.join(out, 'demo-data.json');
   const json = JSON.stringify(dataset);
   writeFileSync(dataPath, json);
@@ -134,6 +143,27 @@ function main() {
   console.log(
     `Built ${out}: demo-data.json ${kb} KB (${dataset.sources.length} sources, ${openCount} open alerts, ${dataset.attacks.length} attacks, seed=${seed})`,
   );
+}
+
+function validateDataset(dataset) {
+  const presentKinds = new Set(dataset.sources.map((s) => s.kind));
+  for (const kind of EXPECTED_SOURCE_KINDS) {
+    if (!presentKinds.has(kind)) throw new Error(`Demo dataset is missing source kind: ${kind}`);
+    const names = new Set(dataset.sources.filter((s) => s.kind === kind).map((s) => s.name));
+    if (!dataset.incidents.some((inc) => names.has(inc.source))) {
+      throw new Error(`Demo dataset has no incidents for source kind: ${kind}`);
+    }
+  }
+  for (const days of [1, 7, 30]) {
+    const range = dataset.websitesByDays[days];
+    if (!range || range.sites.length === 0) throw new Error(`Demo dataset is missing websites for ${days}d`);
+    for (const site of range.sites) {
+      if (range.parts.length !== site.website.parts.length + 1) {
+        throw new Error(`Website ${site.website.id} (${days}d) parts length mismatch`);
+      }
+    }
+  }
+  if (!dataset.attacks.length) throw new Error('Demo dataset has no attacks');
 }
 
 main();

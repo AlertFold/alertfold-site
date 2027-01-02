@@ -29,7 +29,7 @@ function hashSeed(input) {
 function makeRng(seedText) {
   let state = hashSeed(String(seedText)) || 0x9e3779b9;
   const next = () => {
-    state = (state + 0x6d2b79f5) | 0;
+    state = (state + 0x6d2b79f5) >>> 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -43,7 +43,7 @@ function makeRng(seedText) {
   };
 }
 
-const PEOPLE = ['Mira', 'Teo', 'Ines', 'Jonas'];
+const PEOPLE = ['Mira', 'Teo', 'Clara', 'Jonas'];
 
 /** All 16 Alertfold source kinds (17 configured sources: two Gatus regions). */
 const SOURCES = [
@@ -838,7 +838,7 @@ function buildDataset({ nowMs, seed }) {
       nature: 'task',
       severity: 'warning',
       title: 'PBS verify job datastore-fra has 1 corrupt snapshot',
-      summary: 'vm/102/2026-12-31T02:00:00Z failed chunk integrity check',
+      summary: `vm/102/${iso(nowMs - 2 * DAY).slice(0, 10)}T02:00:00Z failed chunk integrity check`,
       about: [{ kind: 'server', value: 'pbs-1' }, { kind: 'server', value: 'backup-1' }],
       labels: { datastore: 'datastore-fra', job: 'verify-nightly' },
       links: [{ title: 'Proxmox Backup Server', url: 'https://pbs.example.com/#pbsVerifyJobs' }],
@@ -1060,6 +1060,7 @@ function buildDataset({ nowMs, seed }) {
     const target = rng.pick(TARGETS);
     const events = rng.int(3, 68);
     const server = actor.severalServers ? rng.pick(['edge-1', 'edge-2', 'app-1']) : 'edge-1';
+    const blockedHours = outcome === 'blocked' ? (rng.chance(0.18) ? 72 : 24) : 0;
 
     attacks.push({
       id: nextAttackId++,
@@ -1076,18 +1077,21 @@ function buildDataset({ nowMs, seed }) {
       outcome,
       events,
       server,
-      blocked_hours: outcome === 'blocked' ? (rng.chance(0.18) ? 72 : 24) : 0,
     });
 
     if (outcome === 'blocked') {
-      const untilMs = atMs + (rng.chance(0.18) ? 72 : 24) * HOUR;
+      const untilMs = atMs + blockedHours * HOUR;
       const prev = blockState.get(actor.address);
+      const servers = prev ? [...new Set([...prev.servers, server])] : [server];
       if (!prev || untilMs > prev.untilMs) {
         blockState.set(actor.address, {
           untilMs,
-          servers: prev ? [...new Set([...prev.servers, server])] : [server],
+          servers,
+          partial: prev ? prev.partial : tool === 'fail2ban',
           forGood: Boolean(actor.regular && rng.chance(0.12)),
         });
+      } else {
+        prev.servers = servers;
       }
     }
   }
@@ -1163,6 +1167,12 @@ function buildDataset({ nowMs, seed }) {
           let failedChecks = 0;
           for (const inc of siteIncidents) {
             if (inc.nature !== 'outage' && inc.nature !== 'degradation') continue;
+            // Global outages hit both watchers; region-specific alerts match their own watcher.
+            const matchesWatcher =
+              inc.source === watcher.source ||
+              (inc.source === 'gatus' && inc.nature === 'outage') ||
+              (inc.source === 'uptimekuma' && wIdx === 0);
+            if (!matchesWatcher) continue;
             const iStart = Date.parse(inc.first_seen);
             const iEnd = inc.resolved_at ? Date.parse(inc.resolved_at) : nowMs;
             const overlap = Math.min(pEnd, iEnd) - Math.max(pStart, iStart);
@@ -1209,18 +1219,18 @@ function buildDataset({ nowMs, seed }) {
           acc.up += p.up;
           acc.checks += p.checks;
           acc.ok += p.ok;
-          if (p.average !== null) {
-            acc._sum += p.average;
-            acc._cnt += 1;
+          if (p.average !== null && p.ok > 0) {
+            acc._weightedSum += p.average * p.ok;
+            acc._weight += p.ok;
           }
           if (p.slowest !== null) acc.slowest = Math.max(acc.slowest ?? 0, p.slowest);
           return acc;
         },
-        { known: 0, up: 0, checks: 0, ok: 0, average: null, slowest: null, _sum: 0, _cnt: 0 },
+        { known: 0, up: 0, checks: 0, ok: 0, average: null, slowest: null, _weightedSum: 0, _weight: 0 },
       );
-      total.average = total._cnt ? Math.round(total._sum / total._cnt) : null;
-      delete total._sum;
-      delete total._cnt;
+      total.average = total._weight ? Math.round(total._weightedSum / total._weight) : null;
+      delete total._weightedSum;
+      delete total._weight;
 
       const views = WATCHERS.map((watcher, wIdx) => {
         const down = Boolean(openOutage);
@@ -1389,11 +1399,11 @@ function buildDataset({ nowMs, seed }) {
     incidents,
     changesById,
     copiesById,
-    attacks: attacks.map(({ atMs: _atMs, blocked_hours: _bh, ...rest }) => rest),
+    attacks: attacks.map(({ atMs: _atMs, ...rest }) => rest),
     blocks: Object.fromEntries(
       [...blockState.entries()].map(([address, info]) => [
         address,
-        { until: iso(info.untilMs), servers: info.servers, forGood: info.forGood },
+        { until: iso(info.untilMs), servers: info.servers, partial: info.partial, forGood: info.forGood },
       ]),
     ),
     websitesByDays: {
