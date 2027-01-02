@@ -22,6 +22,11 @@ pnpm run deploy # publishes it by hand
   `.github/workflows/publish.yml`. Pull requests are built and checked only.
   `.github/workflows/codeql.yml` scans workflows and JavaScript/TypeScript, and
   `.github/workflows/audit.yml` runs an advisory `pnpm audit`.
+- **The demo:** `demo.alertfold.com` is the real web interface of the last release of
+  [Alertfold](https://github.com/AlertFold/alertfold) (AGPL-3.0), with invented data and
+  `scripts/demo/demo-shim.js` in place of the server. `pnpm demo:build` makes it from
+  `../alertfold` and checks its answers, and `pnpm demo:serve` shows it at
+  http://localhost:4392. `.github/workflows/demo.yml` publishes it every day.
 - **The sheet:** `--f` in `global.css` goes from 0 (flat) to 1 (folded), and
   everything else is computed from it. The build fails if there are not 42 alerts.
 - **Security:** `public/_headers` only allows files of our own, so there can be no

@@ -1,0 +1,3 @@
+[default.extend-words]
+# As in 2nd.
+nd = "nd"

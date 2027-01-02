@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Only static files: the live demo runs in the browser against generated JSON.
+  "name": "alertfold-demo",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "demo.alertfold.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist-demo",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "single-page-application"
+  }
+}
