@@ -344,7 +344,7 @@ function isPlainStyle(given) {
   const style = decode(given).toLowerCase();
   const control = Array.from(style).some((one) => one < ' ' && one !== '\n');
   return !control && !/[\\@{}<>]|\/\*/.test(style)
-    && style.split('(').slice(0, -1).every((before) => STYLES.includes(/[\p{L}\p{N}-]*$/u.exec(before)[0]));
+    && style.split('(').slice(0, -1).every((before) => STYLES.includes(before.split(/[^\p{L}\p{N}-]/u).at(-1)));
 }
 
 /** The name of a tag and all its attributes, also those that are twice. */
