@@ -157,7 +157,7 @@ function validateDataset(dataset) {
       throw new Error(`Demo dataset has no incidents for source kind: ${kind}`);
     }
   }
-  for (const days of [1, 7, 30]) {
+  for (const days of [1, 7, 30, 90]) {
     const range = dataset.websitesByDays[days];
     if (!range || range.sites.length === 0) throw new Error(`Demo dataset is missing websites for ${days}d`);
     for (const site of range.sites) {

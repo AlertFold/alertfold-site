@@ -217,14 +217,17 @@ export function render(source, values, print) {
     if (before) own = own.trimEnd();
     if (own) parts.push({ text: own });
   };
-  for (const found of source.matchAll(/\{([{%#])(-?)([\s\S]*?)(-?)([}%#])\}/g)) {
-    const [all, open, before, inside, after, close] = found;
+  for (const found of source.matchAll(/\{([{%#])([\s\S]*?)([}%#])\}/g)) {
+    const [all, open, whole, close] = found;
+    const before = whole.startsWith('-');
+    const after = whole.length > 1 && whole.endsWith('-');
+    const inside = whole.slice(before ? 1 : 0, after ? -1 : undefined);
     if (close !== { '{': '}', '%': '%', '#': '#' }[open]) throw new Error('syntax error: a block is closed as another');
     text(source.slice(end, found.index), before);
     if (open === '{') parts.push({ value: expression(inside) });
     if (open === '%') parts.push({ tag: inside.trim() });
     end = found.index + all.length;
-    trims = Boolean(after);
+    trims = after;
   }
   const rest = source.slice(end);
   if (/\{[{%#]/.test(rest)) throw new Error('syntax error: unexpected end of input, expected end of block');
@@ -263,8 +266,9 @@ export function render(source, values, print) {
     };
   }
   function loop(written) {
-    const [, name, from] = /^\s+([A-Za-z_]\w*)\s+in\s+([\s\S]+)$/.exec(written) ?? [];
-    if (!name) throw new Error('syntax error: the demo only knows {% for name in list %}');
+    const [name, word, ...others] = written.trim().split(/\s+/);
+    const from = others.join(' ');
+    if (!/^[A-Za-z_]\w*$/.test(name) || word !== 'in' || !from) throw new Error('syntax error: the demo only knows {% for name in list %}');
     const list = expression(from);
     const inside = block(['else', 'endfor']);
     const otherwise = parts[at++].tag === 'else' ? block(['endfor']) : undefined;
@@ -305,7 +309,7 @@ export function check(html, { label, tags, format }) {
       continue;
     }
     const [, tag, given] = /^([a-z][a-z0-9-]*)((?:\s+[a-z]+="[^"]*")*)\s*\/?$/.exec(written) ?? [];
-    const attributes = Object.fromEntries([...(given ?? '').matchAll(/([a-z]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+    const attributes = Object.fromEntries([...(given ?? '').matchAll(/\b([a-z]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
     const keys = Object.keys(attributes);
     const simple = tags.includes(SAME[tag] ?? tag) && (tag === 'a' ? keys.join() === 'href' : !keys.length);
     const fits = (key) => key === 'style' || (key === 'href' && tag === 'a') || (OF_CELLS.includes(key) && CELLS.includes(tag));

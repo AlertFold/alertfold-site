@@ -45,6 +45,10 @@ export async function check({ data, webDir }) {
   typed('History', await api('history?days=1&general=true'));
   const software = typed('Software', await api('software'));
   must(software.things.some(({ updates }) => updates.length > 0), 'no new version waits');
+  for (const days of [1, 7, 30, 90]) {
+    const { parts } = typed('WebsitesPage', await api(`websites?days=${days}`));
+    must(Date.parse(parts.at(-1)) - Date.parse(parts[0]) === days * DAY, `the websites do not have ${days} days`);
+  }
   const { websites } = typed('WebsitesPage', await api('websites?days=1'));
   for (const { id } of websites) typed('WebsitePage', await api(`websites/${id}?days=7`));
   typed('EngineHealth[]', await api('crowdsec/health'));
@@ -61,14 +65,35 @@ export async function check({ data, webDir }) {
   typed('AttackerList', await api('attacks/addresses?days=1&blocked=true&limit=50'));
   typed('AttackList', await api('attacks/list?days=30&limit=50&address=198.51.100.0/24'));
 
+  const tallies = await api('alert-tallies');
+  for (const app of ['shop', 'shop.example.com', 'postgres', 'acme/shop']) {
+    const found = await Promise.all([true, false].map((isOpen) => api(`incidents?open=${isOpen}&selection=true&app=${app}`)));
+    const counted = tallies.filter((tally) => tally.app.includes(app)).reduce((sum, { count }) => sum + count, 0);
+    must(counted > 0 && found.flat().length === counted, `the filter does not find ${app}`);
+  }
+  for (const [first, second] of [[false, true], [true, false]]) {
+    const handled = (await api(`incidents?open=true&sort=handled&descending=${first}`)).map((one) => Boolean(one.acknowledged_by ?? one.silenced));
+    must(handled[0] === first && handled.at(-1) === second, 'the alerts are not in the order of who handles them');
+  }
+
   // What visitors do.
+  const [asleep] = await api('incidents?open=true&silenced=true');
+  const silence = { action: 'silence', seconds: 60 };
+  must((await api('incidents', { ids: [asleep.id, open[0].id], act: silence })) === 1, 'a silence is replaced by another');
+  must((await api(`incidents/${asleep.id}`)).incident.silenced.until === asleep.silenced.until, 'a silence changed');
+  const now = Date.now;
+  Date.now = () => now() + 61_000;
+  must((await api(`incidents/${open[0].id}`)).incident.silenced === null, 'a silence does not end');
+  Date.now = now;
   const [{ id }] = open;
   const act = (body) => api(`incidents/${id}/actions`, body);
   must(typed('IncidentPage', await act({ action: 'acknowledge' })).incident.acknowledged_by, 'an alert is not acknowledged');
   must((await act({ action: 'silence', seconds: 3600 })).incident.silenced?.until, 'an alert is not silenced');
   must((await act({ action: 'unsilence' })).incident.silenced === null, 'an alert is still silenced');
+  await act({ action: 'acknowledge' });
   const selected = await api('incidents?open=true&status=open&general=true&selection=true');
-  must((await api('incidents', { ids: selected, act: { action: 'release' } })) === selected.length, 'not all are released');
+  const taken = (await api('incidents?open=true&acknowledged=true&general=true')).length;
+  must((await api('incidents', { ids: selected, act: { action: 'release' } })) === taken, 'not all are released');
   const [ended] = await api('incidents?open=false&status=resolved&limit=1');
   const late = await ask(`/api/v1/incidents/${ended.id}/actions`, { action: 'acknowledge' });
   must(late.status === 409, 'an alert that ended can be acknowledged');

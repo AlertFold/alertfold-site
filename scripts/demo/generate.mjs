@@ -1354,6 +1354,7 @@ function buildDataset({ nowMs, seed }) {
       1: buildWebsiteRange(1),
       7: buildWebsiteRange(7),
       30: buildWebsiteRange(30),
+      90: buildWebsiteRange(90),
     },
     crowdsecHealth,
   };

@@ -156,6 +156,15 @@ import { preview } from './demo-playground.js';
     return out;
   }
 
+  /** The websites and apps of an alert: what it is about, its service and its labels. */
+  function appsOf(inc) {
+    var names = subjectsOf(inc, ['site', 'repository', 'image']);
+    [inc.service, inc.labels.app, inc.labels.application, inc.labels['app.kubernetes.io/name']].forEach(function (name) {
+      if (name && names.indexOf(name) < 0) names.push(name);
+    });
+    return names;
+  }
+
   function filterIncidents(state, params, forcedOpen) {
     var status = params.get('status') || undefined;
     var nature = params.get('nature') || undefined;
@@ -180,7 +189,7 @@ import { preview } from './demo-playground.js';
       if (silenced !== undefined && Boolean(inc.silenced) !== silenced) return false;
       if (server && subjectsOf(inc, ['server']).indexOf(server) < 0) return false;
       if (software && subjectsOf(inc, ['image', 'repository']).indexOf(software) < 0) return false;
-      if (app && inc.service !== app) return false;
+      if (app && appsOf(inc).indexOf(app) < 0) return false;
       return true;
     });
   }
@@ -264,7 +273,7 @@ import { preview } from './demo-playground.js';
       };
       var servers = subjectsOf(inc, ['server']).sort(byName);
       var software = subjectsOf(inc, ['image', 'repository']).sort(byName);
-      var app = inc.service ? [inc.service] : [];
+      var app = appsOf(inc).sort(byName);
       var ack = Boolean(inc.acknowledged_by);
       var sil = Boolean(inc.silenced);
       var key = [
@@ -383,6 +392,13 @@ import { preview } from './demo-playground.js';
       return 'a silence is from a second to 31 days, or until it ends';
     }
     return null;
+  }
+
+  /** One action for many leaves those that are already so: a silence keeps its time. */
+  function isAlready(inc, action) {
+    if (action === 'acknowledge') return Boolean(inc.acknowledged_by);
+    if (action === 'release') return !inc.acknowledged_by;
+    return action === 'silence' ? Boolean(inc.silenced) : !inc.silenced;
   }
 
   function applyAction(state, inc, body) {
@@ -559,6 +575,7 @@ import { preview } from './demo-playground.js';
   }
 
   function pickWebsiteRange(state, days) {
+    if (days >= 90) return state.raw.websitesByDays[90];
     if (days >= 30) return state.raw.websitesByDays[30];
     if (days >= 7) return state.raw.websitesByDays[7];
     return state.raw.websitesByDays[1];
@@ -979,7 +996,7 @@ import { preview } from './demo-playground.js';
             var updated = 0;
             (bulk.ids || []).forEach(function (id) {
               var inc = state.byId.get(id);
-              if (inc && inc.status === 'open') {
+              if (inc && inc.status === 'open' && !isAlready(inc, bulk.act.action)) {
                 applyAction(state, inc, bulk.act);
                 updated += 1;
               }
