@@ -113,6 +113,14 @@ export async function check({ data, webDir }) {
   for (const template of ['{{ nothing }}', '{% if title %}', '<b>{{ title }}', '<img src="x">', '<a href="javascript:x">x</a>']) {
     must((await preview({ template })).message.error, `nothing is wrong with ${template}`);
   }
+  const link = '<a href="https://example.com/?q={{ title|urlencode }}">search</a>';
+  must((await preview({ template: link })).message.text?.includes('?q=Shop%20is%20failing"'), 'urlencode does not work');
+  for (const template of ['<p style="a:url(x)" style="color:red">x</p>', '<a href="javascript:x" href="https://example.com">x</a>']) {
+    must((await preview({ destination: 'mail', template })).message.error, `nothing is wrong with ${template}`);
+  }
+  // It takes no time, unless each part is worked out twice.
+  const long = `{{ title${' or title'.repeat(40)} }}{{ service${' and service'.repeat(40)} }}`;
+  must((await preview({ template: long })).message.text === 'Shop is failingshop', 'a long condition does not work');
   must(!(await ask('/playground/send', attempt)).ok, 'the demo says that it sends');
 
   // It is built once a day, and has to look as if it were now.

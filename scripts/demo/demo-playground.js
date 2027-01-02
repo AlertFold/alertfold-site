@@ -33,9 +33,29 @@ function isTrue(value) {
   return Boolean(value);
 }
 
+/** Lists and objects are written as Jinja does, with the quotes of Python. */
+function inside(value) {
+  if (isMissing(value)) return 'None';
+  if (typeof value === 'string') return value.includes("'") ? JSON.stringify(value) : `'${value}'`;
+  return asText(value);
+}
+
 function asText(value) {
   if (isMissing(value)) return '';
-  return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (typeof value === 'boolean') return value ? 'True' : 'False';
+  if (Array.isArray(value)) return `[${value.map(inside).join(', ')}]`;
+  if (typeof value === 'object') return `{${Object.entries(value).map(([key, one]) => `${inside(key)}: ${inside(one)}`).join(', ')}}`;
+  return String(value);
+}
+
+/** What goes in an address. A slash stays, and an object is its keys and values. */
+function urlencode(value) {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    return Object.entries(value).filter(([, one]) => !isMissing(one)).map((pair) => pair.map(urlencode).join('=')).join('&');
+  }
+  return encodeURIComponent(asText(value))
+    .replace(/[!'()*~]/g, (one) => `%${one.codePointAt(0).toString(16).toUpperCase()}`)
+    .replaceAll('%2F', '/');
 }
 
 /** "3d 4h", "2h 5m", "12m", "40s". */
@@ -77,6 +97,7 @@ const FILTERS = {
   default: (value, other = '') => (value === undefined ? other : value),
   upper: (value) => asText(value).toUpperCase(),
   lower: (value) => asText(value).toLowerCase(),
+  urlencode,
   trim: (value) => asText(value).trim(),
   length: (value) => (value && typeof value === 'object' ? Object.keys(value).length : Array.from(asText(value)).length),
   first: (value) => value?.[0],
@@ -188,7 +209,10 @@ function expression(source) {
     let value = opposite();
     while (take('and')) {
       const [left, right] = [value, opposite()];
-      value = (scope) => (isTrue(left(scope)) ? right(scope) : left(scope));
+      value = (scope) => {
+        const first = left(scope);
+        return isTrue(first) ? right(scope) : first;
+      };
     }
     return value;
   }
@@ -196,7 +220,10 @@ function expression(source) {
     let value = both();
     while (take('or')) {
       const [left, right] = [value, both()];
-      value = (scope) => (isTrue(left(scope)) ? left(scope) : right(scope));
+      value = (scope) => {
+        const first = left(scope);
+        return isTrue(first) ? first : right(scope);
+      };
     }
     return value;
   }
@@ -205,6 +232,9 @@ function expression(source) {
   if (at < tokens.length) throw wrong();
   return value;
 }
+
+const OPENS = /\{[{%#]/;
+const BLOCK_NAMES = { '{': 'input, expected end of variable block', '%': 'input, expected end of block', '#': 'comment' };
 
 /** Writes a template. `print` says how each value is written. */
 export function render(source, values, print) {
@@ -217,20 +247,22 @@ export function render(source, values, print) {
     if (before) own = own.trimEnd();
     if (own) parts.push({ text: own });
   };
-  for (const found of source.matchAll(/\{([{%#])([\s\S]*?)([}%#])\}/g)) {
-    const [all, open, whole, close] = found;
+  for (let start = source.search(OPENS); start >= 0; start = source.slice(end).search(OPENS)) {
+    start += end;
+    const open = source[start + 1];
+    const close = source.indexOf(`${open === '{' ? '}' : open}}`, start + 2);
+    if (close < 0) throw new Error(`syntax error: unexpected end of ${BLOCK_NAMES[open]}`);
+    const whole = source.slice(start + 2, close);
     const before = whole.startsWith('-');
     const after = whole.length > 1 && whole.endsWith('-');
-    const inside = whole.slice(before ? 1 : 0, after ? -1 : undefined);
-    if (close !== { '{': '}', '%': '%', '#': '#' }[open]) throw new Error('syntax error: a block is closed as another');
-    text(source.slice(end, found.index), before);
-    if (open === '{') parts.push({ value: expression(inside) });
-    if (open === '%') parts.push({ tag: inside.trim() });
-    end = found.index + all.length;
+    const written = whole.slice(before ? 1 : 0, after ? -1 : undefined);
+    text(source.slice(end, start), before);
+    if (open === '{') parts.push({ value: expression(written) });
+    if (open === '%') parts.push({ tag: written.trim() });
+    end = close + 2;
     trims = after;
   }
   const rest = source.slice(end);
-  if (/\{[{%#]/.test(rest)) throw new Error('syntax error: unexpected end of input, expected end of block');
   text(rest, false);
 
   let at = 0;
@@ -293,8 +325,78 @@ const OF_EMAIL = [...BLOCKS, 'a', 'b', 'code', 'del', 'em', 'i', 's', 'small', '
 const CELLS = ['table', 'td', 'th', 'tr'];
 const OF_CELLS = ['align', 'valign', 'width', 'colspan'];
 
+const STYLES = ['rgb', 'rgba', 'hsl', 'hsla', 'calc'];
+const ANY_ADDRESS = ['telegram'];
+const SCRIPTS = /^(javascript|vbscript|data|file):/i;
+
+/** The text of some HTML, as a browser reads what is written in an attribute. */
+function decode(text) {
+  const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  return text.replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|([a-z]+));/gi, (all, hex, number, name) => {
+    if (name) return named[name.toLowerCase()] ?? all;
+    const code = hex ? Number.parseInt(hex, 16) : Number(number);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : all;
+  });
+}
+
+/** Only colors, sizes and the like: nothing that loads something. */
+function isPlainStyle(given) {
+  const style = decode(given).toLowerCase();
+  const control = Array.from(style).some((one) => one < ' ' && one !== '\n');
+  return !control && !/[\\@{}<>]|\/\*/.test(style)
+    && style.split('(').slice(0, -1).every((before) => STYLES.includes(/[\p{L}\p{N}-]*$/u.exec(before)[0]));
+}
+
+/** The name of a tag and all its attributes, also those that are twice. */
+function readTag(written) {
+  const own = (written.endsWith('/') ? written.slice(0, -1) : written).trimEnd();
+  const [tag] = own.split(/\s/, 1);
+  const attributes = [];
+  let rest = own.slice(tag.length).trimStart();
+  while (rest) {
+    const [name] = rest.split(/[="\s]/, 1);
+    const after = rest.slice(name.length);
+    if (!name) return null;
+    if (after.startsWith('="')) {
+      const end = after.indexOf('"', 2);
+      if (end < 0 || /^\S/.test(after.slice(end + 1))) return null;
+      attributes.push([name, after.slice(2, end)]);
+      rest = after.slice(end + 1).trimStart();
+    } else {
+      if (after && !/^\s/.test(after)) return null;
+      attributes.push([name, null]);
+      rest = after.trimStart();
+    }
+  }
+  return { tag, attributes };
+}
+
+function isTaken({ tag, attributes }, { tags, format }) {
+  const isLink = attributes.length === 1 && attributes[0][0] === 'href' && attributes[0][1] !== null;
+  if (tags.includes(SAME[tag] ?? tag) && (tag === 'a' ? isLink : !attributes.length)) return true;
+  const fits = ([name, value]) => value !== null
+    && ((name === 'style' && isPlainStyle(value))
+      || (name === 'href' && tag === 'a')
+      || (OF_CELLS.includes(name) && CELLS.includes(tag)));
+  return format === 'email' && OF_EMAIL.includes(tag) && attributes.every(fits)
+    && (tag !== 'a' || attributes.some(([name]) => name === 'href'));
+}
+
+function checkAddress(given, table) {
+  const url = decode(given).trim();
+  // Telegram only refuses those that run something.
+  if (ANY_ADDRESS.includes(table)) {
+    if (SCRIPTS.test(url.replace(/\s/g, ''))) throw new Error(`the address of a link cannot be ${JSON.stringify(url)}`);
+    return;
+  }
+  const starts = ['https://', 'http://', ...(table === 'email' ? ['mailto:'] : [])];
+  if (url && !starts.some((start) => url.toLowerCase().startsWith(start))) {
+    throw new Error(`the address of a link has to start with ${starts.join(' or ')}, and there is ${JSON.stringify(url)}`);
+  }
+}
+
 /** Refuses what the channel does not take, as the page shows the rest as HTML. */
-export function check(html, { label, tags, format }) {
+export function check(html, channel) {
   const open = [];
   let rest = html;
   for (let start = rest.indexOf('<'); start >= 0; start = rest.indexOf('<')) {
@@ -308,18 +410,12 @@ export function check(html, { label, tags, format }) {
       if (last !== written.slice(1)) throw new Error(`<${written}> comes before </${last}>`);
       continue;
     }
-    const [, tag, given] = /^([a-z][a-z0-9-]*)((?:\s+[a-z]+="[^"]*")*)\s*\/?$/.exec(written) ?? [];
-    const attributes = Object.fromEntries([...(given ?? '').matchAll(/\b([a-z]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
-    const keys = Object.keys(attributes);
-    const simple = tags.includes(SAME[tag] ?? tag) && (tag === 'a' ? keys.join() === 'href' : !keys.length);
-    const fits = (key) => key === 'style' || (key === 'href' && tag === 'a') || (OF_CELLS.includes(key) && CELLS.includes(tag));
-    const ofEmail = format === 'email' && OF_EMAIL.includes(tag) && keys.every(fits)
-      // Nothing that loads something.
-      && !/url|@|\\|expression/i.test(attributes.style ?? '');
-    if (!tag || !(simple || ofEmail)) throw new Error(`${label} does not take <${written}>`);
-    if (attributes.href && !/^(https?:\/\/|mailto:)/i.test(attributes.href.trim())) {
-      throw new Error(`the address of a link has to start with https:// or http://, and there is ${JSON.stringify(attributes.href)}`);
-    }
+    const read = readTag(written);
+    if (!read || !isTaken(read, channel)) throw new Error(`${channel.label} does not take <${written}>`);
+    const { tag, attributes } = read;
+    const address = attributes.find(([name]) => name === 'href');
+    if (address) checkAddress(address[1], channel.table);
+    if (tag === 'a' && open.includes('a')) throw new Error('a link cannot be inside another');
     if (!EMPTY.includes(tag)) open.push(tag);
   }
   if (open.length) throw new Error(`<${open.pop()}> is not closed`);
